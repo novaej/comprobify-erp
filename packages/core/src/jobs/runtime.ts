@@ -69,6 +69,11 @@ export function createJobs(options: JobsOptions): Jobs {
     logger.error('Job queue error', { event: 'jobs.error', err });
     reportError?.(err);
   });
+  // Bloated indexes, slow queries, vacuum falling behind: logged so they're seen; the next deploy
+  // rebuilds bloated indexes (ADR-005). The message only, not the data pg-boss attaches.
+  boss.on('warning', ({ message }) => {
+    logger.warn(message, { event: 'jobs.warning' });
+  });
 
   return {
     boss,
@@ -112,8 +117,9 @@ export function createJobs(options: JobsOptions): Jobs {
   };
 }
 
-// Migrate step only, as the owner role. Schema upgrades and queues live here.
-export async function installJobs(connectionString: string): Promise<void> {
+// Migrate step only, as the owner role. Schema upgrades and queues live here. Returns the
+// REINDEX statements for pg-boss's bloated indexes, which the app role can't rebuild (ADR-005).
+export async function installJobs(connectionString: string): Promise<{ reindex: string[] }> {
   const boss = new PgBoss({
     connectionString,
     schema: SCHEMA,
@@ -131,6 +137,7 @@ export async function installJobs(connectionString: string): Promise<void> {
       delete changeable.policy;
       await boss.updateQueue(name, changeable);
     }
+    return { reindex: await boss.getReindexCommands() };
   } finally {
     await boss.stop();
   }

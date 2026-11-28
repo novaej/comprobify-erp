@@ -1,6 +1,6 @@
 # Deployment
 
-How the system runs locally, on staging and in production (ADR-048). Backups and the restore drill join in Milestone 10.
+How the system runs locally, on staging and in production (ADR-048). Backups, restoring and the quarterly drill are in [docs/guides/backups-and-restore.md](guides/backups-and-restore.md).
 
 ## Environments
 
@@ -150,7 +150,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_TYPE`, `BANK_TRANSFER_ACCOUNT_NUMBER`, `BANK_TRANSFER_ACCOUNT_HOLDER`, `BANK_TRANSFER_IDENTIFICATION` | web | The operator's account companies transfer to, shown with each payment: all five or none. Unset, the page asks the company to contact support for them. |
 | `PAYPHONE_API_URL` | web, worker | Payphone's API, `https://paymentbox.payphonetodoesposible.com` by default |
 | `PAYPHONE_CONFIRM_TIMEOUT_MS` | web, worker | The confirm call's limit, `10000` by default; it holds the attempt's lock |
-| `AUTH_SECRET` | web | At least 32 characters. Signs session cookies and tokens; rotating it signs everyone out. |
+| `AUTH_SECRET` | web | At least 32 characters. Signs session cookies and tokens, and encrypts each account's two-step secret and backup codes: changing it signs everyone out and breaks every two-step setup. Never rotate it casually, and keep a copy outside GitHub. |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | worker | Required outside `local`. Locally, emails are logged instead. |
 | `MAILGUN_REGION` | worker | `us` (default) or `eu` |
 | `EMAIL_PROVIDER` | worker | `mailgun` sends, `log` writes each email to the log (local only), `none` sends nothing. Unset: `mailgun` with the keys, `log` locally without them (ADR-015) |

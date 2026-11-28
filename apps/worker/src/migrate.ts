@@ -9,7 +9,7 @@ import {
   syncPrices,
 } from '@comprobify/core';
 import { createDatabase } from '@comprobify/db';
-import { runMigrations } from '@comprobify/db/migrator';
+import { rebuildIndexes, runMigrations } from '@comprobify/db/migrator';
 
 const env = loadMigrateEnv();
 const logger = createLogger({
@@ -20,7 +20,16 @@ const logger = createLogger({
 });
 
 await runMigrations(env.MIGRATION_DATABASE_URL);
-await installJobs(env.MIGRATION_DATABASE_URL);
+const jobs = await installJobs(env.MIGRATION_DATABASE_URL);
+// ADR-005: the worker only reports bloat in pg-boss's indexes; the owner rebuilds them here.
+const rebuild = await rebuildIndexes(env.MIGRATION_DATABASE_URL, jobs.reindex);
+for (const statement of rebuild.rebuilt)
+  logger.info(`Rebuilt: ${statement}`, { event: 'jobs.reindexed' });
+for (const { statement, error } of rebuild.failed)
+  logger.warn(`Not rebuilt, left for the next deploy: ${statement}`, {
+    event: 'jobs.reindex_failed',
+    reason: error,
+  });
 
 const owner = createDatabase({ connectionString: env.MIGRATION_DATABASE_URL, logger });
 try {
