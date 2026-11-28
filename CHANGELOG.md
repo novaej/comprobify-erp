@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `docs/guides/backups-and-restore.md`: what is backed up and for how long, the settings that keep a restored copy from reaching buyers, payments or SRI, the quarterly restore drill on staging with its log, restoring production (and moving the sequentials past what SRI already holds), and pg-boss's index rebuilds.
+- The migrate step rebuilds pg-boss's bloated indexes as the owner on every deploy, and the worker logs pg-boss's warnings (`jobs.warning`), which went unheard before (ADR-005).
 - Sentry in the browser: errors on any screen are reported, with the DSN read from the server when the page loads, so one image still serves every environment (ADR-008).
 - `CERT_ENCRYPTION_KEY` can be rotated without a pause in signing: stored keys name the key that wrote them (`v2:<key id>:…`), `CERT_ENCRYPTION_KEY_PREVIOUS` is read during a rotation, and `rotate-cert-key` re-encrypts every stored key under the current one, a dry run unless `--commit`, all or none (PRD 9.3, ADR-052, `docs/guides/certificate-key-rotation.md`).
 - Dependabot: weekly updates for pnpm packages, GitHub Actions and the image's base, each release 14 days old at least; minor and patch grouped, majors and the core libraries on their own. The Terraform providers and Caddy are updated by hand (`docs/guides/git-flow.md`).

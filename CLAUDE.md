@@ -233,6 +233,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `Dockerfile`, `infra/compose.yaml` | The image and the local stack |
 | `infra/terraform/`, `infra/deploy/`, `.github/workflows/` | Staging and production: the droplet and the stack on it (ADR-048); the pipeline: `ci.yml` (pull requests), `main.yml` (a merge to `main`: E2E and staging's Terraform), `deploy-staging.yml` (staging, by hand), `production.yml` (a Release), `infrastructure.yml` and `infrastructure-job.yml`, `deploy.yml` (ADR-051); `apps/web/src/lib/hosts.ts` splits the landing and app hosts |
 | `docs/guides/git-flow.md` | Branches, pull requests, releases, hotfixes and the GitHub rulesets |
+| `docs/guides/backups-and-restore.md` | What is backed up, the restored copy's safety settings, the quarterly drill, restoring production, pg-boss's index rebuilds |
 | `apps/docs/` | The docs site at docs.comprobify.com (VitePress, a placeholder until the public API), published by `docs.yml` (ADR-051) |
 | `.github/workflows/ci.yml` | CI |
 | `docs/architecture.md`, `docs/guides/` | How the system fits together, and how to work in it; `guides/repo-structure.md` explains the folders and layers and why |

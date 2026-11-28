@@ -38,7 +38,7 @@ await withTenant(ctx, async (tx) => {
 
 Milestone 0 proves the wiring with one `system.heartbeat` queue and schedule. It proves a rollback removes the job, and that the worker runs as `comprobify_app` with no DDL rights. If maintenance turns out to need `CREATE` on the `pgboss` schema, that single grant is the fallback, recorded here.
 
-Checked in Milestone 0: maintenance runs as the app role without that grant. The one exception is automatic `REINDEX`, which needs table ownership, so the worker sets `reindex: false`. Bloat detection stays on, and rebuilds are a manual owner task if it reports any.
+Checked in Milestone 0: maintenance runs as the app role without that grant. The one exception is automatic `REINDEX`, which needs table ownership, so the worker sets `reindex: false`. Bloat detection stays on: the worker logs pg-boss's warnings (`jobs.warning`), and the migrate step, as the owner, runs `getReindexCommands()` on every deploy and rebuilds what is bloated with `REINDEX CONCURRENTLY` (Milestone 10). A rebuild that waits more than 5 seconds for its lock is logged and left for the next deploy, so it never fails one. `docs/guides/backups-and-restore.md` says what to do between releases.
 
 ## Consequences
 
