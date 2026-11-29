@@ -2898,7 +2898,8 @@
       "voidReason": "Reason",
       "voidReasonHint": "For example: it was recorded twice."
     },
-    "download": "Download CSV"
+    "download": "Download CSV",
+    "pagination": "Receivables pages"
   },
   "receivablesError": {
     "PAYMENT_EXCEEDS_BALANCE": "The payment is more than is owed. Reload the page: another may already have been recorded.",

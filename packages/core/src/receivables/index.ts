@@ -1,4 +1,11 @@
-export { agingFilters, agingReport, AGING_BUCKETS, bucketOf } from './aging';
+export {
+  agingFilters,
+  agingPage,
+  agingReport,
+  AGING_BUCKETS,
+  AGING_PAGE_SIZE,
+  bucketOf,
+} from './aging';
 export type { AgingBucket, AgingFilters, AgingReport, AgingRow } from './aging';
 export {
   getReceivable,
