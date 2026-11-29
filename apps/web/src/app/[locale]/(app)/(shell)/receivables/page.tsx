@@ -1,5 +1,6 @@
 import {
   agingFilters,
+  agingPage,
   agingReport,
   AGING_BUCKETS,
   hasFeature,
@@ -11,6 +12,7 @@ import { Download, HandCoins } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EmptyState } from '@/components/empty-state';
 import { FeatureLocked } from '@/components/feature-locked';
+import { ListPager } from '@/components/list-pager';
 import { NoAccess } from '@/components/no-access';
 import { PageHeader } from '@/components/page-header';
 import {
@@ -45,7 +47,7 @@ export default async function ReceivablesPage({
   searchParams,
 }: {
   params: Promise<{ locale: string }>;
-  searchParams: Promise<{ bucket?: string; buyer?: string }>;
+  searchParams: Promise<{ bucket?: string; buyer?: string; after?: string; before?: string }>;
 }) {
   const [{ locale }, search] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
@@ -61,6 +63,16 @@ export default async function ReceivablesPage({
   });
   const filters: AgingFilters = parsed.success ? parsed.data : {};
   const report = await agingReport(actor, db, filters);
+  // A page at a time: the buckets and the total above still count every open invoice.
+  const page = agingPage(report.rows, { after: search.after, before: search.before });
+  const filterQuery = {
+    ...(filters.bucket ? { bucket: filters.bucket } : {}),
+    ...(filters.buyer ? { buyer: filters.buyer } : {}),
+  };
+  const pageHref = (cursor: { after?: string; before?: string }) => ({
+    pathname: '/receivables' as const,
+    query: { ...filterQuery, ...cursor },
+  });
   const t = await getTranslations('receivables');
   const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
     style: 'currency',
@@ -168,7 +180,7 @@ export default async function ReceivablesPage({
               </StackRow>
             </StackHeader>
             <StackBody>
-              {report.rows.map((row) => (
+              {page.rows.map((row) => (
                 <StackRow key={row.id}>
                   <StackCell heading className="pl-4">
                     <Link
@@ -215,6 +227,11 @@ export default async function ReceivablesPage({
           </StackTable>
         )}
       </TableCard>
+      <ListPager
+        label={t('pagination')}
+        previous={page.previous ? pageHref({ before: page.previous }) : null}
+        next={page.next ? pageHref({ after: page.next }) : null}
+      />
     </div>
   );
 }

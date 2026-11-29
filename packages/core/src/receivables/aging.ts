@@ -1,7 +1,17 @@
 import { type Database } from '@comprobify/db';
 import { z } from 'zod';
 import { receivableInvoices } from '../documents';
-import { Dec, daysBetween, ecuadorDate, toSriAmount, type ActorContext } from '../kernel';
+import {
+  Dec,
+  daysBetween,
+  decodeCursor,
+  ecuadorDate,
+  encodeCursor,
+  toSriAmount,
+  type ActorContext,
+  type KeysetPage,
+  type KeysetRequest,
+} from '../kernel';
 import { balanceOf, canRead, paidBy } from './payments';
 
 // FR-SAL-10 (ADR-024): what clients owe, by how late it is.
@@ -101,4 +111,47 @@ export async function agingReport(
       ),
     };
   });
+}
+
+// The screen shows the report a page at a time, oldest due first: rendering every open invoice
+// took seconds at 10,000 and held up the web (ADR-024, ADR-053). The report is already worked out
+// in memory, so a page is a slice of it, found from the row its cursor names; the buckets, the
+// total and the CSV still cover every row.
+export const AGING_PAGE_SIZE = 50;
+
+const keyOf = (row: AgingRow): [string, string, string] => [row.dueDate, row.number, row.id];
+const compare = (a: readonly string[], b: readonly string[]) => {
+  for (let i = 0; i < a.length; i++) {
+    const order = a[i]!.localeCompare(b[i]!);
+    if (order !== 0) return order;
+  }
+  return 0;
+};
+
+export function agingPage(
+  rows: AgingRow[],
+  request: KeysetRequest = {},
+  size = AGING_PAGE_SIZE,
+): KeysetPage<AgingRow> {
+  const at = (text: string | undefined) => {
+    const values = decodeCursor(text, 3);
+    return values?.every((value) => typeof value === 'string') ? values : null;
+  };
+  const after = at(request.after);
+  const before = after ? null : at(request.before);
+  let start = 0;
+  if (after) {
+    const index = rows.findIndex((row) => compare(keyOf(row), after) > 0);
+    start = index === -1 ? rows.length : index;
+  } else if (before) {
+    const index = rows.findIndex((row) => compare(keyOf(row), before) >= 0);
+    start = Math.max((index === -1 ? rows.length : index) - size, 0);
+  }
+  const page = rows.slice(start, start + size);
+  const end = start + page.length;
+  return {
+    rows: page,
+    previous: start > 0 && page.length > 0 ? encodeCursor(keyOf(page[0]!)) : null,
+    next: end < rows.length && page.length > 0 ? encodeCursor(keyOf(page.at(-1)!)) : null,
+  };
 }

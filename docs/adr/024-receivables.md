@@ -43,7 +43,7 @@ FR-SAL-10 asks for basic receivables: an invoice's payment status (unpaid, parti
 ### Negative
 
 - The report reads every authorized invoice and sums payments and credit notes for them. Since Milestone 10's load test it reads only the columns a balance needs, never the XML, and passes the invoices' ids as one array, which Postgres's 65,535-parameter limit doesn't reach (ADR-053). At 10,000 invoices it takes about 100 ms. An open-invoices filter in SQL is still the place to optimize further.
-- The page renders every open invoice: with 10,000 unpaid, about 3 seconds a request, which the web's one process makes every other page wait behind. Paging it, most overdue first, comes before the staging load test.
+- The page shows 50 open invoices at a time, most overdue first, with the shared pager. The report is worked out in memory, so a page is a slice of it, found from the row its cursor names (due date, number, id), never an `OFFSET`. Rendering all of them took 3 seconds a request at 10,000, and every other page waited behind it in the web's one process (ADR-053). The bucket totals, the total and the CSV still cover every open invoice.
 - Payments aren't split across several invoices: a client paying two invoices with one transfer is two payments with the same reference.
 - Late fees, reminders, statements and write-offs are not here; they belong to full collections management, after the MVP.
 

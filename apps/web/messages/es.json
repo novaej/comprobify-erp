@@ -2898,7 +2898,8 @@
       "voidReason": "Motivo",
       "voidReasonHint": "Por ejemplo: se registró dos veces."
     },
-    "download": "Descargar CSV"
+    "download": "Descargar CSV",
+    "pagination": "Páginas de cuentas por cobrar"
   },
   "receivablesError": {
     "PAYMENT_EXCEEDS_BALANCE": "El cobro supera lo que se debe. Recarga la página: puede que ya se haya registrado otro.",

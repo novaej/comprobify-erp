@@ -39,7 +39,9 @@ The load generator shares the one vCPU with the web and the worker, so the figur
 **What the first runs found and changed.** Local runs on the E2E database:
 - **pg-boss capped every queue at 2.5 jobs a second.** Each worker took one job, then waited the 2-second poll, so the handlers' speed didn't matter. That is about 9,000 invoices an hour, below PRD 9.1's peak of 20,000. Workers now fetch again at once while a backlog is waiting (ADR-005).
 - **The receivables read loaded every authorized invoice whole,** signed and authorized XML included. It also passed their ids as separate parameters, which Postgres refuses past 65,535, so the page would have failed at that size. It now reads the columns a balance needs and passes the ids as one array (ADR-024).
-- **The receivables page renders every open invoice.** At 10,000 that is 3 seconds of rendering a request, and the web's one process makes every other page wait behind it. Paging it comes before the staging run (ADR-024).
+- **The receivables page rendered every open invoice.** At 10,000 that was 3 seconds of rendering a request, and the web's one process made every other page wait behind it: with 10 users, every page's p95 was 2.5 to 3.4 seconds. It now shows 50 at a time (ADR-024).
+
+After the three, locally (Apple M3 Pro) with 10,000 invoices and 10 users for a minute: the worst page p95 was 216 ms (the dashboard), receivables 202 ms, and invoice creation 37 ms at p95. The staging run is the one the gate counts.
 
 ## Consequences
 
