@@ -2,6 +2,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { SECURITY_HEADERS } from './src/lib/security-headers';
 
 // Local only: the repo has one .env at its root. Real env vars, as in containers,
 // always win. (next dev rejects --env-file in the NODE_OPTIONS it passes on.)
@@ -26,6 +27,8 @@ const nextConfig: NextConfig = {
   ],
   // Onboarding uploads a P12 and a logo; a transfer's proof is up to five files of 2 MB.
   experimental: { serverActions: { bodySizeLimit: '11mb' } },
+  headers: () => Promise.resolve([{ source: '/:path*', headers: [...SECURITY_HEADERS] }]),
+  poweredByHeader: false,
 };
 
 export default withNextIntl(nextConfig);

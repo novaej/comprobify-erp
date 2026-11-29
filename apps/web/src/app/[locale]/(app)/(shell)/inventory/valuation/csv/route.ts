@@ -1,11 +1,7 @@
-import { isDomainError, recordDataExport, stockValuation } from '@comprobify/core';
+import { isDomainError, recordDataExport, stockValuation, toCsv } from '@comprobify/core';
 import { getTranslations } from 'next-intl/server';
 import { getRuntime } from '@/server/runtime';
 import { loadShell } from '@/server/shell';
-
-// A cell as spreadsheets read it: quoted when it holds the delimiter, a quote or a line break.
-const cell = (value: string, delimiter: string) =>
-  value.includes(delimiter) || /["\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
 
 // FR-INV-5: the valuation's lines, in the format the locale's spreadsheet opens directly.
 export async function GET(request: Request, { params }: { params: Promise<{ locale: string }> }) {
@@ -34,22 +30,18 @@ export async function GET(request: Request, { params }: { params: Promise<{ loca
       'averageCost',
       'value',
     ].map((key) => t(key as 'branch'));
-    const lines = valuation.lines.map((line) =>
-      [
-        line.branchCode,
-        line.warehouseName,
-        line.code,
-        line.name,
-        line.unit ?? '',
-        number(line.onHand),
-        number(line.reserved),
-        number(line.averageCost),
-        number(line.value),
-      ]
-        .map((value) => cell(value, delimiter))
-        .join(delimiter),
-    );
-    const body = `\uFEFF${[header.join(delimiter), ...lines].join('\r\n')}\r\n`;
+    const lines = valuation.lines.map((line) => [
+      line.branchCode,
+      line.warehouseName,
+      line.code,
+      line.name,
+      line.unit ?? '',
+      number(line.onHand),
+      number(line.reserved),
+      number(line.averageCost),
+      number(line.value),
+    ]);
+    const body = toCsv([header, ...lines], delimiter);
     return new Response(body, {
       headers: {
         'Content-Type': 'text/csv; charset=utf-8',

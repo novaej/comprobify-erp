@@ -88,3 +88,16 @@ describe('toCsv', () => {
     }
   });
 });
+
+describe('a value a spreadsheet would run as a formula', () => {
+  it('is written as text, and read back as it was', () => {
+    const rows = [
+      ['=HYPERLINK("https://evil.test","x")', '+1+1', '@SUM(A1)', '-12,50', '-3', 'Ana'],
+    ];
+    const text = toCsv(rows, ';');
+    expect(text).toBe(
+      `\uFEFF"'=HYPERLINK(""https://evil.test"",""x"")";'+1+1;'@SUM(A1);-12,50;-3;Ana\r\n`,
+    );
+    expect(parseCsv(text).rows).toEqual(rows);
+  });
+});

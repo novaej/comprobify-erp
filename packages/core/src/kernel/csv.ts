@@ -42,8 +42,11 @@ export function parseCsv(text: string, unwrapped = false): Csv {
     row.push(field);
     rows.push(row);
   }
-  // Blank lines, which spreadsheets leave at the end, are not rows.
-  const kept = rows.filter((cells) => cells.some((cell) => cell.trim() !== ''));
+  // Blank lines, which spreadsheets leave at the end, are not rows. The apostrophe toCsv puts
+  // before a formula-like value comes off, so an exported file imports as it was.
+  const kept = rows
+    .filter((cells) => cells.some((cell) => cell.trim() !== ''))
+    .map((cells) => cells.map((cell) => cell.replace(/^'(?=[=+\-@\t\r])/, '')));
   // A file opened with the wrong delimiter and saved again holds each whole line as one quoted
   // cell, tabs or semicolons inside: every row has a single cell and the header's cell holds the
   // delimiter. Read the cells' contents as the lines they are.
@@ -63,9 +66,20 @@ export function csvDecimal(value: string, delimiter: Csv['delimiter']): string {
   return delimiter === ',' ? trimmed : trimmed.replace(',', '.');
 }
 
+// Text a spreadsheet would run as a formula: a name typed as =HYPERLINK(…) must stay text in the
+// accountant's Excel (OWASP CSV injection). Numbers such as -12,50 are left as they are.
+const FORMULA_START = /^[=+\-@\t\r]/;
+const NUMBER = /^[-+]?\d[\d.,]*$/;
+const inert = (value: string) =>
+  FORMULA_START.test(value) && !NUMBER.test(value) ? `'${value}` : value;
+
 // A cell as spreadsheets read it: quoted when it holds the delimiter, a quote or a line break.
-const cell = (value: string, delimiter: string) =>
-  value.includes(delimiter) || /["\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value;
+const cell = (raw: string, delimiter: string) => {
+  const value = inert(raw);
+  return value.includes(delimiter) || /["\r\n]/.test(value)
+    ? `"${value.replaceAll('"', '""')}"`
+    : value;
+};
 
 // The file a spreadsheet opens directly: a byte-order mark so Excel reads UTF-8, CRLF lines.
 export function toCsv(rows: string[][], delimiter: Csv['delimiter']): string {
