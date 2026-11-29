@@ -6,10 +6,17 @@ describe('safeNextPath', () => {
     expect(safeNextPath('/invite?token=abc')).toBe('/invite?token=abc');
   });
 
-  it.each(['https://evil.test', '//evil.test', '/\\evil.test', 'invite', '', null, undefined])(
-    'refuses %j',
-    (next) => {
-      expect(safeNextPath(next)).toBeNull();
-    },
-  );
+  it.each([
+    'https://evil.test',
+    '//evil.test',
+    '/\\evil.test',
+    '/\t/evil.test',
+    '/\n/evil.test',
+    'invite',
+    '',
+    null,
+    undefined,
+  ])('refuses %j', (next) => {
+    expect(safeNextPath(next)).toBeNull();
+  });
 });

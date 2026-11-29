@@ -26,7 +26,6 @@ Open work only: nothing finished stays here. Remove a step in the change that fi
 Steps in order; the gate is in PRD section 15.
 
 - [ ] Owner, GitHub settings (`docs/guides/git-flow.md`): **Dependabot alerts** and **security updates**, **secret scanning** and **push protection** on (Settings → Code security, the commands in `docs/guides/git-flow.md`); squash merges only with branches deleted after merge (merge commits and rebase are still on), and the release-tag ruleset (only `main`'s exists). `staging-plan` holds the full tokens: swap them for read-only ones (`docs/deployment.md`, step 4); `production-plan` gets read-only ones from the start.
-- [ ] Security review, written up with each finding and its fix, rechecking the accepted audit findings (`docs/guides/git-flow.md`).
 - [ ] Load test on staging: NFR-PERF-1, then the 10,000-item batch (NFR-PERF-3) and the bulk caps; `pnpm bench:signing` on the droplet into ADR-013.
 - [ ] Owner: the restore drill on staging (`docs/guides/backups-and-restore.md`), recorded in its log; and the `.env` of each environment kept in a password manager.
 - [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
@@ -47,7 +46,7 @@ Steps in order; the gate is in PRD section 15.
 
 Hardening deferred by an earlier milestone. Add an item whenever a milestone puts one off, with where it's recorded. Milestone 10 works through the list, and its gate needs it empty or each remaining item accepted by the owner.
 
-Nothing open.
+- **A CSP that limits scripts** (`docs/security-review.md`, finding 4): a nonce-based `script-src`, with the origins Payphone's widget loads, seen in the browser's console during the owner's test-card run (`docs/guides/payphone-test-card.md`). Until then the CSP blocks framing, plugins and `<base>` only.
 
 ## Before the old repositories are deleted
 

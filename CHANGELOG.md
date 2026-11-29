@@ -4,8 +4,15 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Security
+
+- Every response carries security headers: no page can be framed by another site, plus `nosniff`, a Referrer-Policy, a Permissions-Policy and HSTS; `X-Powered-By` is gone (PRD 9.3).
+- CSV downloads write a value that starts like a formula (`=`, `+`, `-`, `@`) as text, so a name such as `=HYPERLINK(…)` can't run in Excel; importing the file back reads it as it was.
+- The sign-in's return path refuses tabs and line breaks.
+
 ### Added
 
+- `docs/security-review.md`: the Milestone 10 security review, each finding with its severity and what was done, and what was checked and found sound.
 - `docs/guides/backups-and-restore.md`: what is backed up and for how long, the settings that keep a restored copy from reaching buyers, payments or SRI, the quarterly restore drill on staging with its log, restoring production (and moving the sequentials past what SRI already holds), and pg-boss's index rebuilds.
 - The migrate step rebuilds pg-boss's bloated indexes as the owner on every deploy, and the worker logs pg-boss's warnings (`jobs.warning`), which went unheard before (ADR-005).
 - Sentry in the browser: errors on any screen are reported, with the DSN read from the server when the page loads, so one image still serves every environment (ADR-008).
