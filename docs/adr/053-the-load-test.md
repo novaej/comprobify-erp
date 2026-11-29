@@ -1,0 +1,59 @@
+# ADR-053: The load test
+
+## Status
+Accepted
+
+## Date
+2026-11-29
+
+## Context
+
+Milestone 10's gate needs a load test that meets NFR-PERF-1 and NFR-PERF-3 (PRD section 15):
+- NFR-PERF-1: p95 page server time under 300 ms for lists and detail pages, and p95 invoice creation under 800 ms, signing included and SRI excluded.
+- NFR-PERF-3: a 10,000-invoice batch must not raise another company's p95 single invoice by more than 2×.
+
+`pnpm test:bulk-gate` proved NFR-PERF-3 locally at 1,000 items, with an in-process worker (ADR-026). Neither figure had been measured on the production droplet size (1 vCPU, 2 GB), nor with a company's history at the size PRD 9.1 assumes.
+
+Questions the PRD leaves open: where the load comes from, at what size, against which SRI, and with whose data.
+
+## Decision
+
+**One operator command, `perf`, from the worker's image on the droplet.** It is `pnpm perf` locally, and `docker compose run --rm worker node --import tsx src/perf.ts` on staging, like `rotate-cert-key`. It has four parts:
+- **`seed`** gives the load test its own account (`carga@example.com`) and two companies, Carga Grande and Carga Pequeña, each with the features the measured pages need, granted by the named super admin. Carga Grande's test copy gets a history of invoices, 50,000 by default, made through `createInvoice` and sent by the real worker. Both copies get 2,000 clients and 500 products. Run again, it carries on from what is there.
+- **`pages`** signs in through Better Auth and puts the session on Carga Grande's test copy. Users (20 by default) then fetch the list and detail pages from the web on the droplet's own network, one every 0.5 to 1.5 seconds, for 5 minutes. Beside them it creates an invoice every 2 seconds. It prints p50 and p95 per page, and the invoice creation times.
+- **`bulk`** times 20 single invoices in Carga Pequeña, from creation to authorization, with nothing else running. Then it starts a 10,000-row CSV batch in Carga Grande and times 20 more beside it, as the gate does.
+- **`signing`** is `bench:signing` without vitest, which the image leaves out.
+
+**The test copies, so the measure is the app's and nothing else.** A test copy has no quota and its ambiente is always 1. The command refuses `APP_ENV=production`, and refuses anything but `SRI_MOCK_MODE=true`: a 10,000-invoice batch must never reach SRI's test service. With the mock, the bulk figures measure our queues, not SRI. Staging is deleted at the cutover (`docs/deployment.md`), and its rows with it, so nothing is cleaned up.
+
+**At the size of one large company.** PRD 9.1 sizes the system at 300,000 documents a month over 1,000 companies. That is about 7,000 a company in two years, and a large one has several times that. Lists and reports are read per company through indexes that lead with `tenant_id` (NFR-PERF-5), so one company's history is what a page's cost depends on, not the table's total. 50,000 invoices in one company covers the large case.
+
+All of them carry today's date, since the issue date is the transmission day. So the dashboard and this month's reports read the whole history as one month. That is a harsher case than any real month.
+
+**Measured past Cloudflare and Caddy, on the same droplet.** The users fetch `http://web:3000` from the stack's network. The figure is then the server's time, as NFR-PERF-1 means it, not the internet's.
+
+The load generator shares the one vCPU with the web and the worker, so the figures are slightly pessimistic. Invoice creation is timed in the command itself, through the same core function the web's server action calls.
+
+`docs/guides/load-test.md` is the procedure, with the results.
+
+**What the first runs found and changed.** Local runs on the E2E database:
+- **pg-boss capped every queue at 2.5 jobs a second.** Each worker took one job, then waited the 2-second poll, so the handlers' speed didn't matter. That is about 9,000 invoices an hour, below PRD 9.1's peak of 20,000. Workers now fetch again at once while a backlog is waiting (ADR-005).
+- **The receivables read loaded every authorized invoice whole,** signed and authorized XML included. It also passed their ids as separate parameters, which Postgres refuses past 65,535, so the page would have failed at that size. It now reads the columns a balance needs and passes the ids as one array (ADR-024).
+- **The receivables page renders every open invoice.** At 10,000 that is 3 seconds of rendering a request, and the web's one process makes every other page wait behind it. Paging it comes before the staging run (ADR-024).
+
+## Consequences
+
+### Positive
+- The gate is measured on the production size, with the image that will run there.
+- The command can be run again after a change, at any size.
+- Nothing it does can reach SRI, a buyer or a payment.
+
+### Negative
+- The mock answers at once, so the bulk run measures our side only. What SRI itself accepts sets the bulk caps later, from production's own figures (ADR-026).
+- One process both drives the load and shares the CPU it measures.
+- The seeded history all falls in one month.
+
+### Alternatives considered
+- **k6 or another HTTP load tool from outside.** It would measure Cloudflare and the network too. It also needs a session made outside the app, and can't time invoice creation apart from SRI.
+- **A separate load-test droplet and database.** It costs another cluster and measures a copy rather than staging, which is the production rehearsal.
+- **Seeding with SQL.** It's faster, but it skips the pipeline (numbering, XML, signing) whose rows the pages read, and rule 13 and the module boundaries apply to scripts too.

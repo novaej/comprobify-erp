@@ -1,0 +1,42 @@
+# The load test
+
+Milestone 10's load test on staging, for the owner (ADR-053). It checks NFR-PERF-1 (pages and invoice creation) and NFR-PERF-3 (a 10,000-invoice batch beside another company), and measures signing on the droplet for ADR-013.
+
+**Before you start:**
+- Staging runs the latest `main`.
+- Its `RUNTIME_ENV` has `SRI_MOCK_MODE=true`. The command refuses to run otherwise, so no batch reaches SRI's test service. If you change it, run **Deploy to staging** before you go on.
+- You know the super admin's email: it grants the load companies their features.
+
+## On the droplet
+
+```bash
+ssh -i ~/.ssh/comprobify_staging <deploy user>@<droplet IP>
+cd /opt/comprobify
+alias perf='docker compose run --rm worker node --import tsx src/perf.ts'
+```
+
+1. **Signing**, a minute: `perf signing`. Copy the figures into ADR-013, under the M3 Pro's.
+2. **Seed**, about an hour for 50,000 invoices. Run it detached, so it survives the SSH session:
+   ```bash
+   docker compose run -d --name perf-seed worker node --import tsx src/perf.ts seed --super-admin <your email>
+   docker logs -f perf-seed
+   ```
+   It prints the rate every 1,000 invoices and ends with `Seeded`. Stopped halfway, it carries on from where it was when run again. Then remove the container: `docker rm perf-seed`.
+3. **Pages**, 5 minutes: `perf pages`. It waits until the worker has sent everything the seed made, then prints a table per page and `PERF PAGES RESULTS`. The last line is `NFR-PERF-1: met` or `NOT met`.
+   - In another SSH session, `docker stats` shows the web's and worker's CPU while it runs.
+   - `--users 40` doubles the load, for a look past the target.
+4. **Bulk**, about three hours, so detached again:
+   ```bash
+   docker compose run -d --name perf-bulk worker node --import tsx src/perf.ts bulk
+   docker logs -f perf-bulk
+   ```
+   It prints the batch's counts every minute, then `PERF BULK RESULTS` and `NFR-PERF-3: met` or `NOT met`. Remove it after: `docker rm perf-bulk`.
+5. **Send me the output** of steps 1, 3 and 4. I record it below and in ADR-013 and ADR-026, and set the bulk caps from it.
+
+The load companies are **Carga Grande S.A.** and **Carga Pequeña S.A.**, owned by `carga@example.com`. Their rows stay on staging, which is deleted at the cutover.
+
+## Results
+
+| Date | Run | Size | Result |
+|---|---|---|---|
+| | | | |

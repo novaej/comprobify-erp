@@ -20,7 +20,34 @@ export type ReceivableInvoice = {
   credited: string;
 };
 
-type Row = typeof schema.documents.$inferSelect;
+// What a balance needs, never the XML: the aging report reads every authorized invoice.
+const COLUMNS = {
+  id: schema.documents.id,
+  revision: schema.documents.revision,
+  documentType: schema.documents.documentType,
+  status: schema.documents.status,
+  series: schema.documents.series,
+  sequential: schema.documents.sequential,
+  issueDate: schema.documents.issueDate,
+  clientId: schema.documents.clientId,
+  buyerName: schema.documents.buyerName,
+  buyerIdentification: schema.documents.buyerIdentification,
+  total: schema.documents.total,
+};
+type Row = {
+  id: string;
+  revision: number;
+  series: string;
+  sequential: number;
+  issueDate: string;
+  clientId: string | null;
+  buyerName: string;
+  buyerIdentification: string;
+  total: string;
+};
+
+// One array parameter, however many invoices: a list of parameters stops at Postgres's 65,535.
+const anyOf = (ids: string[]) => sql`ANY(${sql.param(ids)}::uuid[])`;
 
 // An invoice's due date from the longest plazo of its payment lines (ADR-024).
 export async function dueDates(tx: Tx, rows: Row[]): Promise<Map<string, string>> {
@@ -37,10 +64,7 @@ export async function dueDates(tx: Tx, rows: Row[]): Promise<Map<string, string>
     .from(documentPayments)
     .where(
       and(
-        inArray(
-          documentPayments.documentId,
-          rows.map((row) => row.id),
-        ),
+        sql`${documentPayments.documentId} = ${anyOf(rows.map((row) => row.id))}`,
         sql`${documentPayments.term} IS NOT NULL`,
       ),
     );
@@ -70,7 +94,7 @@ async function creditedBy(tx: Tx, ids: string[]): Promise<Map<string, Dec>> {
       and(
         eq(documents.documentType, '04'),
         eq(documents.status, 'AUTHORIZED'),
-        inArray(documents.relatedDocumentId, ids),
+        sql`${documents.relatedDocumentId} = ${anyOf(ids)}`,
       ),
     )
     .groupBy(documents.relatedDocumentId);
@@ -106,7 +130,7 @@ const visible = (ctx: ActorContext) =>
 export async function receivableInvoices(ctx: ActorContext, tx: Tx): Promise<ReceivableInvoice[]> {
   const { documents } = schema;
   const rows = await tx.db
-    .select()
+    .select(COLUMNS)
     .from(documents)
     .where(
       and(
@@ -129,7 +153,7 @@ export async function receivableInvoice(
 ): Promise<ReceivableInvoice> {
   const { documents } = schema;
   const query = tx.db
-    .select()
+    .select(COLUMNS)
     .from(documents)
     .where(and(eq(documents.id, id), eq(documents.tenantId, ctx.tenantId), visible(ctx)));
   const [row] = options.lock ? await query.for('update') : await query;

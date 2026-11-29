@@ -268,6 +268,29 @@ export const certKeyRotationEnvSchema = z.object({
   CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
 });
 
+// The Milestone 10 load test (ADR-053), from the worker's image on staging. It signs in to the web
+// as its own account, so it reads AUTH_SECRET too. Never on production, and only on the mock SRI:
+// a 10,000-invoice batch must not reach SRI's test service.
+export const perfEnvSchema = z
+  .object({
+    ...runtimeShape,
+    // The session cookie's name follows it: __Secure- on https, as the web expects.
+    APP_URL: z.url(),
+    AUTH_SECRET: z.string().min(32),
+    CERT_ENCRYPTION_KEY: certificateKey,
+    CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
+    OPERATOR_RUC: operatorRuc,
+    CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
+    // The web as the droplet's own network reaches it, past Cloudflare and Caddy.
+    PERF_WEB_URL: z.url().default('http://web:3000'),
+  })
+  .superRefine((env, ctx) => {
+    if (env.APP_ENV === 'production')
+      ctx.addIssue({ code: 'custom', path: ['APP_ENV'], message: 'must not be production' });
+    if (!env.SRI_MOCK_MODE)
+      ctx.addIssue({ code: 'custom', path: ['SRI_MOCK_MODE'], message: 'must be true' });
+  });
+
 // Tests truncate and probe freely, so they can only run on a *_test database.
 const testDatabaseUrl = postgresUrl.refine((url) => new URL(url).pathname.endsWith('_test'), {
   message: 'database name must end in _test',
@@ -294,6 +317,7 @@ export type WorkerEnv = z.output<typeof workerEnvSchema>;
 export type MigrateEnv = z.output<typeof migrateEnvSchema>;
 export type CertKeyRotationEnv = z.output<typeof certKeyRotationEnvSchema>;
 export type LegacyImportEnv = z.output<typeof legacyImportEnvSchema>;
+export type PerfEnv = z.output<typeof perfEnvSchema>;
 export type TestEnv = z.output<typeof testEnvSchema>;
 export type E2eEnv = z.output<typeof e2eEnvSchema>;
 
@@ -347,6 +371,9 @@ export const loadCertKeyRotationEnv = (source: Source = process.env): CertKeyRot
 
 export const loadLegacyImportEnv = (source: Source = process.env): LegacyImportEnv =>
   parseEnv(legacyImportEnvSchema, source);
+
+export const loadPerfEnv = (source: Source = process.env): PerfEnv =>
+  parseEnv(perfEnvSchema, source);
 
 export const loadTestEnv = (source: Source = process.env): TestEnv =>
   parseEnv(testEnvSchema, source);

@@ -7,6 +7,7 @@ import {
   loadE2eEnv,
   loadLegacyImportEnv,
   loadMigrateEnv,
+  loadPerfEnv,
   loadTestEnv,
   loadWebEnv,
   loadWorkerEnv,
@@ -272,5 +273,23 @@ describe('the SRI mock and email in automated runs', () => {
     expect(stack).toMatch(/^ {6}EMAIL_PROVIDER: log$/m);
     expect(read('.env.example')).toMatch(/^SRI_MOCK_MODE=true$/m);
     expect(read('.github/workflows/ci.yml')).not.toMatch(/SRI_(TEST|PRODUCTION)_URL/);
+  });
+});
+
+// ADR-053: the load test runs on staging's mock SRI, never production or SRI itself.
+describe('loadPerfEnv', () => {
+  const perf = { ...web, SRI_MOCK_MODE: 'true' };
+
+  it('loads with the mock, the web on the stack network by default', () => {
+    expect(loadPerfEnv(perf).PERF_WEB_URL).toBe('http://web:3000');
+  });
+
+  it('refuses a real SRI, and production', () => {
+    expect(() => loadPerfEnv({ ...perf, SRI_MOCK_MODE: 'false' })).toThrow(
+      /SRI_MOCK_MODE: must be true/,
+    );
+    expect(() => loadPerfEnv({ ...perf, APP_ENV: 'production' })).toThrow(
+      /APP_ENV: must not be production/,
+    );
   });
 });
