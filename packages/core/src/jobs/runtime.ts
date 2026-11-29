@@ -48,6 +48,11 @@ export type JobsOptions = {
   reportError?: (err: unknown) => void;
 };
 
+// ADR-005: each worker fetches one job, then waits pg-boss's 2 s poll, which capped a queue at
+// 2.5 jobs a second whatever the handlers cost. With a backlog it fetches again at once instead.
+const STATS_SECONDS = 10;
+const BURST_WHEN_READY_EXCEEDS = 1;
+
 function bossOptions({ connectionString, role }: JobsOptions): ConstructorOptions {
   const worker = role === 'worker';
   return {
@@ -59,6 +64,15 @@ function bossOptions({ connectionString, role }: JobsOptions): ConstructorOption
     reindex: false,
     schedule: worker,
     supervise: worker,
+    // The backlog the workers' burst reads (below): counted by the supervisor's pass and cached,
+    // both often enough to react in seconds rather than pg-boss's minute.
+    ...(worker
+      ? {
+          monitorIntervalSeconds: STATS_SECONDS,
+          superviseIntervalSeconds: STATS_SECONDS,
+          queueCacheIntervalSeconds: STATS_SECONDS,
+        }
+      : {}),
   };
 }
 
@@ -92,7 +106,11 @@ export function createJobs(options: JobsOptions): Jobs {
 
     work: async <Name extends QueueName>(queue: Name, handler: JobHandler<Name>) => {
       const { payload, concurrency } = queues[queue];
-      await boss.work(queue, { localConcurrency: concurrency }, async (jobs) => {
+      const options = {
+        localConcurrency: concurrency,
+        burstWhenReadyExceeds: BURST_WHEN_READY_EXCEEDS,
+      };
+      await boss.work(queue, options, async (jobs) => {
         for (const job of jobs) {
           try {
             await handler({ id: job.id, data: payload.parse(job.data) as QueuePayload<Name> });

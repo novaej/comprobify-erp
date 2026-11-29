@@ -7,3 +7,4 @@ export { sampleNotaCredito } from './nota-credito';
 export { serveMockSri } from './mock-sri-server';
 export { createFakePayphone } from './payphone';
 export type { FakeCharge } from './payphone';
+export { measureSigningCost } from './signing-cost';

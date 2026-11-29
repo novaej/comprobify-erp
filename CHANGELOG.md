@@ -12,6 +12,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `pnpm perf`: the Milestone 10 load test, run from the worker's image on staging. `seed` builds a large company's history, `pages` times the list and detail pages under concurrent users beside invoice creation (NFR-PERF-1), `bulk` times another company's invoices beside a 10,000-invoice batch (NFR-PERF-3), and `signing` measures signing on the droplet. It refuses production and a real SRI (ADR-053, `docs/guides/load-test.md`).
 - `docs/security-review.md`: the Milestone 10 security review, each finding with its severity and what was done, and what was checked and found sound.
 - `docs/guides/backups-and-restore.md`: what is backed up and for how long, the settings that keep a restored copy from reaching buyers, payments or SRI, the quarterly restore drill on staging with its log, restoring production (and moving the sequentials past what SRI already holds), and pg-boss's index rebuilds.
 - The migrate step rebuilds pg-boss's bloated indexes as the owner on every deploy, and the worker logs pg-boss's warnings (`jobs.warning`), which went unheard before (ADR-005).
@@ -205,6 +206,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The worker fetches the next job at once while a queue has a backlog. Each worker used to wait 2 seconds between jobs, which capped every queue at 2.5 jobs a second, about 9,000 invoices an hour (ADR-005).
+- Receivables no longer loads each invoice's XML to work out balances, and keeps working past 65,535 invoices, where Postgres refused the query (ADR-024).
 - node-forge 1.4.3, the signer's RSA library: it read keys of more than two primes as two-prime ones, and their signatures leaked a factor of the modulus (GHSA-w73w-hhm4-q25p, low; SRI certificates are two-prime).
 - The Docs workflow publishes with the docs package's own pinned wrangler; wrangler-action's install failed in the pnpm workspace (ADR-051).
 - A manual re-issue's timeline entry says it was manual; it always said "next day".
