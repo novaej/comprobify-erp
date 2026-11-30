@@ -113,4 +113,14 @@ The two signed subtrees, `SignedInfo` and `SignedProperties`, are digested with 
 | 20 | 0.25 | 3.3 | 0.74 | about 4 |
 | 200 | 1.7 | 4.1 | 0.78 | about 7 |
 
-The XSD check costs most, and signing is flat: one RSA signature over two digests, whatever the size. Even on a server core a few times slower, a worker signs well over a hundred invoices a second, while the bulk feeder sends about one a second per company (ADR-026). SRI, not signing, sets the pace. Worker concurrency stays a setting for SRI's sake, not for the CPU. Run the bench again on the production droplet during the Milestone 10 load test and add its figures here.
+The XSD check costs most, and signing is flat: one RSA signature over two digests, whatever the size. Even on a server core a few times slower, a worker signs well over a hundred invoices a second, while the bulk feeder sends about one a second per company (ADR-026). SRI, not signing, sets the pace. Worker concurrency stays a setting for SRI's sake, not for the CPU.
+
+On staging's droplet (`perf signing`, 2026-11-29), the production size: 1 vCPU, "DO-Regular". In milliseconds per invoice:
+
+| Lines | Build | XSD | Sign | Total |
+|---|---|---|---|---|
+| 1 | 0.35 | 11.7 | 2.9 | about 15 |
+| 20 | 1.25 | 16.5 | 3.6 | about 21 |
+| 200 | 8.2 | 17.8 | 3.9 | about 30 |
+
+About four times the M3 Pro's, as expected of a shared server core. One core still builds, checks and signs about 65 one-line invoices a second, more than SRI is likely to take from one company, so the conclusion stands (ADR-053).

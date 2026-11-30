@@ -1,12 +1,13 @@
 # Staging and production on one droplet (ADR-048): Caddy, then web and worker on one image, after
-# the migrate step. The deploy workflow copies this directory to /opt/comprobify, writes .env
-# beside it and sets IMAGE (the image built for the commit). Postgres is the environment's managed
-# cluster.
+# the migrate step. The deploy workflow copies this directory to /opt/comprobify and writes two
+# files beside it: app.env, the app's environment (RUNTIME_ENV), and .env, Compose's own variables
+# (IMAGE, SITE_HOSTS, the limits), which Compose reads by itself, so a command run by hand on the
+# droplet runs the same image. Postgres is the environment's managed cluster.
 name: comprobify
 
 x-app: &app
   image: ${IMAGE:?IMAGE is set by the deploy}
-  env_file: .env
+  env_file: app.env
   restart: unless-stopped
   # The managed cluster's CA, written by the deploy: the database URLs verify the server against
   # it (sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt).

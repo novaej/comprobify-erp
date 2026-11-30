@@ -4,16 +4,18 @@ Milestone 10's load test on staging, for the owner (ADR-053). It checks NFR-PERF
 
 **Before you start:**
 - Staging runs the latest `main`.
-- Its `RUNTIME_ENV` has `SRI_MOCK_MODE=true`. The command refuses to run otherwise, so no batch reaches SRI's test service. If you change it, run **Deploy to staging** before you go on.
+- Its `RUNTIME_ENV` has `SRI_MOCK_MODE=true` (on the droplet: `grep SRI_MOCK_MODE /opt/comprobify/app.env`). The command refuses to run otherwise, so no batch reaches SRI's test service. If you change it, run **Deploy to staging** before you go on.
 - You know the super admin's email: it grants the load companies their features.
 
 ## On the droplet
 
 ```bash
-ssh -i ~/.ssh/comprobify_staging <deploy user>@<droplet IP>
+ssh -i ~/.ssh/comprobify_staging cpfydeploy3s@<droplet IP>
 cd /opt/comprobify
 alias perf='docker compose run --rm worker node --import tsx src/perf.ts'
 ```
+
+`docker compose` reads the released image and the limits from `.env`, which the deploy writes.
 
 1. **Signing**, a minute: `perf signing`. Copy the figures into ADR-013, under the M3 Pro's.
 2. **Seed**, about an hour for 50,000 invoices. Run it detached, so it survives the SSH session:
@@ -39,4 +41,4 @@ The load companies are **Carga Grande S.A.** and **Carga Pequeña S.A.**, owned 
 
 | Date | Run | Size | Result |
 |---|---|---|---|
-| | | | |
+| 2026-11-29 | `signing` | 1, 20 and 200 lines | About 15, 21 and 30 ms an invoice, the XSD check most of it (ADR-013) |
