@@ -9,7 +9,8 @@
 # Per GitHub Environment (staging, production):
 #   secrets  DROPLET_IP            the reserved IP (terraform output reserved_ip)
 #            INFRA_SSH_PRIVATE_KEY the deploy key's private half
-#            RUNTIME_ENV           the whole .env of the environment, one variable per line
+#            RUNTIME_ENV           the app's whole environment, one variable per line, written to
+#                                  app.env on the droplet
 #                                  (docs/deployment.md lists them)
 #            DATABASE_CA_CERT      the managed cluster's CA certificate (ca-certificate.crt)
 # Everything else (the deploy user, the hostnames, the containers' limits) comes from the
@@ -125,7 +126,11 @@ jobs:
             set -euo pipefail
             cd /opt/comprobify
             umask 077
-            printf '%s\n' "$RUNTIME_ENV" > .env
+            printf '%s\n' "$RUNTIME_ENV" > app.env
+            # Compose's own variables, read by every docker compose command here, including one run
+            # by hand (docs/guides/load-test.md), so it gets this image and these limits.
+            printf '%s\n' "IMAGE=$IMAGE" "SITE_HOSTS=$SITE_HOSTS" "WEB_MEMORY=$WEB_MEMORY" \
+              "WORKER_MEMORY=$WORKER_MEMORY" "WORKER_CPUS=$WORKER_CPUS" > .env
             # Public, not secret: readable by the containers' own user.
             if [ -z "$DATABASE_CA_CERT" ]; then echo 'DATABASE_CA_CERT is not set'; exit 1; fi
             (umask 022; printf '%s\n' "$DATABASE_CA_CERT" > db-ca.crt)

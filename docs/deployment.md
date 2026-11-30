@@ -48,7 +48,7 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
      - `DROPLET_IP`: the reserved IP.
      - `INFRA_SSH_PRIVATE_KEY`: the private key file.
      - `DATABASE_CA_CERT`: the cluster's CA certificate, `ca-certificate.crt` from its connection details. The deploy writes it beside the stack and mounts it in migrate, web and worker.
-     - `RUNTIME_ENV`: the whole `.env`, one `NAME=value` per line. See [Environment](#environment): `APP_ENV`, `APP_URL`, `LANDING_URL`, both database URLs on the cluster's private host ending in `?sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt`, `AUTH_SECRET`, `CERT_ENCRYPTION_KEY`, Mailgun, `OPERATOR_RUC` and the rest.
+     - `RUNTIME_ENV`: the whole `.env`, one `NAME=value` per line. The deploy writes it to `/opt/comprobify/app.env` on the droplet; `/opt/comprobify/.env` holds only what Compose itself reads (the image, the hostnames, the limits). See [Environment](#environment): `APP_ENV`, `APP_URL`, `LANDING_URL`, both database URLs on the cluster's private host ending in `?sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt`, `AUTH_SECRET`, `CERT_ENCRYPTION_KEY`, Mailgun, `OPERATOR_RUC` and the rest.
    - No variables: the deploy reads the deploy user, the hostnames Caddy serves and the containers' limits (`web_memory`, `worker_memory`, `worker_cpus`) from the environment's `terraform.tfvars`, the one place they are set.
 7. **First deploy.** Staging: run **Deploy to staging** (`gh workflow run deploy-staging.yml`). Production: publish a Release (`docs/guides/git-flow.md`).
 8. **Check.** `https://app-staging.comprobify.com/health` answers `{"status":"ok"}`, and the public pages answer on the landing host. Then make the operator account a super admin (below).

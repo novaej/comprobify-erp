@@ -206,6 +206,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A `docker compose` command run by hand on a droplet, such as the key rotation or the load test, gets the released image and limits: the deploy writes them to Compose's own `.env`, and the app's environment to `app.env` (ADR-048).
 - The worker fetches the next job at once while a queue has a backlog. Each worker used to wait 2 seconds between jobs, which capped every queue at 2.5 jobs a second, about 9,000 invoices an hour (ADR-005).
 - **Cuentas por cobrar** shows 50 open invoices at a time, most overdue first, with **Anterior** and **Siguiente**; the summary, the total and the CSV still count them all. Rendering every one took seconds at 10,000 and held up every other page (ADR-024, ADR-053).
 - Receivables no longer loads each invoice's XML to work out balances, and keeps working past 65,535 invoices, where Postgres refused the query (ADR-024).
