@@ -5,6 +5,7 @@ Milestone 10's load test on staging, for the owner (ADR-053). It checks NFR-PERF
 **Before you start:**
 - Staging runs the latest `main`.
 - Its `RUNTIME_ENV` has `SRI_MOCK_MODE=true` (on the droplet: `grep SRI_MOCK_MODE /opt/comprobify/app.env`). The command refuses to run otherwise, so no batch reaches SRI's test service. If you change it, run **Deploy to staging** before you go on.
+- It also has `EMAIL_PROVIDER=none`, so nothing is emailed while the load runs. The seed turns off the load account's emails too, but a deploy midway leaves other notices queued, and Mailgun disables an account that sends past its limit (ADR-055).
 - You know the super admin's email: it grants the load companies their features.
 
 ## On the droplet

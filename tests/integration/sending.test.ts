@@ -299,7 +299,7 @@ describe('sending to SRI', () => {
       expect.any(String),
       expect.objectContaining({
         event: 'documents.authorization_overdue',
-        accessKey: document.accessKey,
+        tenantId: twinId,
       }),
     );
     at('2026-11-12T15:00:00Z');

@@ -205,6 +205,31 @@ describe('the SRI client against the mock', () => {
     ]);
   });
 
+  it('recalls through a restart what it had received, as SRI would hold it (ADR-055)', async () => {
+    const key = sampleFactura().accessKey;
+    const xml = signed();
+    await createSriClient({ transport: createMockSri().transport }).send(xml, '1');
+    // A new process: nothing in memory, the database still has it as received.
+    const asked: string[] = [];
+    const restarted = createSriClient({
+      transport: createMockSri({
+        recall: (accessKey) => {
+          asked.push(accessKey);
+          return Promise.resolve(accessKey === key ? xml : null);
+        },
+      }).transport,
+    });
+    const authorized = await restarted.authorization(key, '1');
+    expect(authorized).toMatchObject({ status: 'AUTHORIZED', authorizationNumber: key });
+    expect(authorized.status === 'AUTHORIZED' && authorized.authorizationXml).toBe(xml);
+    await expect(restarted.authorization(OTHER_KEY, '1')).resolves.toMatchObject({
+      status: 'PENDING',
+    });
+    // Asked once: what it recalls, it holds.
+    await restarted.authorization(key, '1');
+    expect(asked).toEqual([key, OTHER_KEY]);
+  });
+
   it('reads unknown keys as voided for the web in mock mode (ADR-014)', async () => {
     const web = createSriClient({ transport: createMockSri({ unknownKeys: 'VOIDED' }).transport });
     await expect(web.validity(sampleFactura().accessKey, '1')).resolves.toMatchObject({

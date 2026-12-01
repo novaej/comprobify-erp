@@ -21,7 +21,9 @@ import {
   isDomainError,
   listOrganizations,
   onboardOrganization,
+  notificationPreferences,
   resolveActor,
+  setNotificationPreference,
   resolvePlatformActor,
   setActiveTenant,
   setOverride,
@@ -251,6 +253,12 @@ async function seed(db: Database, jobs: Jobs): Promise<void> {
   }
 
   const { big, small, bigPoint } = await setup(db);
+  // The load makes notices by the thousand: in the app only, never an email (ADR-055).
+  for (const ctx of [big, small])
+    for (const row of await notificationPreferences(ctx, db))
+      for (const { channel, enabled, locked } of row.channels)
+        if (channel === 'EMAIL' && enabled && !locked)
+          await setNotificationPreference(ctx, db, { type: row.type, channel, enabled: false });
   for (const ctx of [big, small]) {
     const have = new Set(
       (

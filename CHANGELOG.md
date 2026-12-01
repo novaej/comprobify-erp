@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A day of SRI's silence sent one email per document: a company with 300 invoices waiting got 300. The 24-hour overdue notice is now one per company and pass, with the count and a link to the documents SRI still holds; one document still links to itself (FR-DOC-5, ADR-055).
+- The mock SRI forgot on a restart what it had received, so on staging a deploy left documents waiting on it for good. The worker's mock now finds them in the database and answers for them (ADR-055).
+- An email template whose placeholders change gets today's text as its next version on deploy, so a stale one is never sent (ADR-055).
 - The web and the worker could ask Postgres for more connections than the cluster allows, so a large batch could get a user's page refused. Each process now has its own share, which together fit the smallest cluster's 22: `WEB_DATABASE_CONNECTIONS` (8) and `WORKER_DATABASE_CONNECTIONS` (9), with pg-boss's part inside them. A request waits up to 10 seconds for a free connection, then fails (ADR-054).
 
 ### Security

@@ -1,4 +1,4 @@
-import { eq, schema, type Database, type Tx } from '@comprobify/db';
+import { and, eq, schema, type Database, type Tx } from '@comprobify/db';
 import { z } from 'zod';
 import { requirePermission, type ActorContext } from '../kernel';
 
@@ -54,4 +54,17 @@ export async function documentByAccessKey(tx: Tx['db'], key: string): Promise<In
     .from(documents)
     .where(eq(documents.accessKey, accessKey));
   return row ?? null;
+}
+
+// ADR-055: for the worker's mock SRI only, which forgets on a restart what it received. The signed
+// XML of a document SRI received and hasn't answered, whichever company issued it.
+export async function receivedSignedXml(db: Database, key: string): Promise<string | null> {
+  const { documents } = schema;
+  const [row] = await db.withSystem('mock SRI: recall a document it received', ({ db: tx }) =>
+    tx
+      .select({ signedXml: documents.signedXml })
+      .from(documents)
+      .where(and(eq(documents.accessKey, key), eq(documents.status, 'RECEIVED'))),
+  );
+  return row?.signedXml ?? null;
 }
