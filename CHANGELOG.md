@@ -13,6 +13,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Security
 
+- node-forge 1.4.4, the signer's RSA library: 1.4.3 read multi-prime RSA keys as two-prime ones (GHSA-w73w-hhm4-q25p, low).
+- ws 8.23.0 for the docs site's deploy tool (GHSA-37g9-w4hg-h9qr, high), and cross-spawn 7.1.2 for eslint (GHSA-ghv9-86vm-4v8m, critical on Windows); neither reaches the app.
 - minimatch 11.0.9 in place of 11.0.5, which Sentry's bundler plugin brought through glob: it compiled long wildcard patterns in quadratic time (GHSA-cf2h-pxjq-68xw, high).
 - Every response carries security headers: no page can be framed by another site, plus `nosniff`, a Referrer-Policy, a Permissions-Policy and HSTS; `X-Powered-By` is gone (PRD 9.3).
 - CSV downloads write a value that starts like a formula (`=`, `+`, `-`, `@`) as text, so a name such as `=HYPERLINK(…)` can't run in Excel; importing the file back reads it as it was.

@@ -60,8 +60,7 @@ CI fails on a high or critical finding in a production dependency (`pnpm audit -
 |---|---|---|
 | esbuild ≤0.24, any site can read its dev server (moderate) | better-auth → drizzle-kit → `@esbuild-kit` | The flaw is in esbuild's dev server, which nothing here starts. `@esbuild-kit` is abandoned, so overriding its esbuild could break `db:generate` |
 | vite ≤6.4.3, several dev-server file and editor flaws (1 high, 7 moderate) | vitepress, the docs site | Dev only, on a developer's machine; the published site is static files. vitepress 1.6 is built for vite 5 |
-| minimatch, denial of service through glob patterns (moderate) | eslint | Dev tool; it reads only this repo's own patterns |
-| node-forge ≤1.4.3, multi-prime RSA keys read as two-prime, and their signatures leak a factor of the modulus (low, GHSA-w73w-hhm4-q25p) | `packages/core`, the signer | The certificates SRI's issuers sell hold two-prime keys, which it reads correctly. 1.4.4 fixes it and is taken once past the 14-day cooldown, from 2026-12-07 |
+| minimatch 10, denial of service through glob patterns, and `escape()` matching more or less than its input (moderate, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4) | shadcn → ts-morph | Dev tool; it reads only this repo's own patterns. The fix is in minimatch 11, a major ts-morph doesn't support |
 
 ## Releasing to production
 
