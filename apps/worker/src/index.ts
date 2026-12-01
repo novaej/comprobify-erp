@@ -1,6 +1,7 @@
 import { emailProviderOf, loadWorkerEnv } from '@comprobify/config/env';
 import { createLogger } from '@comprobify/config/logger';
 import {
+  JOBS_CONNECTIONS,
   createJobs,
   createLogProvider,
   createKeyCipher,
@@ -30,7 +31,12 @@ if (env.SENTRY_DSN) {
   Sentry.init({ dsn: env.SENTRY_DSN, environment: env.APP_ENV });
 }
 
-const db = createDatabase({ connectionString: env.DATABASE_URL, logger });
+// ADR-054: the worker's share of the cluster's connections, pg-boss's part included.
+const db = createDatabase({
+  connectionString: env.DATABASE_URL,
+  logger,
+  maxConnections: env.WORKER_DATABASE_CONNECTIONS - JOBS_CONNECTIONS.worker,
+});
 await db.assertSafeConnection();
 
 // ADR-015. The env allows log only locally and the redirect never in production.
@@ -69,6 +75,7 @@ if (env.SRI_MOCK_MODE) logger.warn('SRI mock mode: nothing is sent to SRI', { ev
 const jobs = createJobs({
   connectionString: env.DATABASE_URL,
   role: 'worker',
+  maxConnections: JOBS_CONNECTIONS.worker,
   logger,
   reportError: (err) => Sentry.captureException(err),
 });

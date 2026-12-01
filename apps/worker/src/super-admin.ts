@@ -13,7 +13,11 @@ if (!email || (flag && flag !== '--revoke')) {
 
 const env = loadMigrateEnv();
 const logger = createLogger({ service: 'super-admin', level: 'warn' });
-const db = createDatabase({ connectionString: env.MIGRATION_DATABASE_URL, logger });
+const db = createDatabase({
+  connectionString: env.MIGRATION_DATABASE_URL,
+  logger,
+  maxConnections: 1,
+});
 try {
   const grant = flag !== '--revoke';
   if (!(await setSuperAdmin(db.identity, email, grant))) {

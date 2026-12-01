@@ -30,7 +30,7 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
 
 1. **DigitalOcean.**
    - Check that the Project exists (`Comprobify Staging`, `Comprobify Production`): Terraform looks it up and never creates it.
-   - Create the Postgres cluster in `nyc1` (PostgreSQL 18, the smallest size for staging), with its two roles and database ([Database roles](#database-roles-on-a-new-server)), and add the droplet to its trusted sources once it exists.
+   - Create the Postgres cluster in `nyc1` (PostgreSQL 18, the smallest size for staging, 22 connections: [ADR-054](adr/054-the-connection-budget.md) sets each process's share), with its two roles and database ([Database roles](#database-roles-on-a-new-server)), and add the droplet to its trusted sources once it exists.
    - Create a Spaces key for this repo's Terraform state (`comprobify-terraform-state`).
 2. **Deploy key.** Run `ssh-keygen -t ed25519 -C comprobify-deploy-<env> -f ~/.ssh/comprobify_<env>`. Use one key per environment, never shared.
 3. **GitHub, repository.** Set the secrets `TERRAFORM_SPACES_ACCESS_KEY_ID` and `TERRAFORM_SPACES_SECRET_ACCESS_KEY`.
@@ -138,6 +138,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `SENTRY_DSN` | all | Optional. Errors from the web server, the browser and the worker; no tracing. The browser reads it at runtime (ADR-008). |
 | `DATABASE_URL` | web, worker | `comprobify_app` |
 | `MIGRATION_DATABASE_URL` | migrate | `comprobify_owner` |
+| `WEB_DATABASE_CONNECTIONS`, `WORKER_DATABASE_CONNECTIONS` | web, worker | What each may hold of the cluster's connections, pg-boss's included: `8` and `9` by default, which with 5 spare fit the smallest cluster's 22. Raise them with a larger cluster, keeping the sum 5 under its limit (ADR-054). |
 | `APP_URL` | web, worker | Public URL. Email links point here, the worker's billing emails too. |
 | `LANDING_URL` | web | The public pages' own address when they live apart from the app (`https://comprobify.com` beside `APP_URL=https://app.comprobify.com`). Unset, one host serves both (ADR-048). |
 | `CERT_ENCRYPTION_KEY` | web, worker | 64 hex characters (`openssl rand -hex 32`). Encrypts each company's stored certificate private key; never signs anything itself. The worker decrypts a company's key with it to sign that company's re-issues; losing it makes every stored key unusable, so back it up with the database credentials. Rotated with `docs/guides/certificate-key-rotation.md` (ADR-052). |

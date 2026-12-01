@@ -9,6 +9,7 @@ import {
   createSriClient,
   createIdentity,
   sessionIdleMinutes,
+  JOBS_CONNECTIONS,
   createJobs,
   createRateLimiter,
   systemClock,
@@ -71,10 +72,20 @@ async function start(): Promise<Runtime> {
     pretty: env.LOG_FORMAT === 'pretty',
     betterstackSourceToken: env.BETTERSTACK_SOURCE_TOKEN,
   });
-  const db = createDatabase({ connectionString: env.DATABASE_URL, logger });
+  // ADR-054: the web's share of the cluster's connections, pg-boss's part included.
+  const db = createDatabase({
+    connectionString: env.DATABASE_URL,
+    logger,
+    maxConnections: env.WEB_DATABASE_CONNECTIONS - JOBS_CONNECTIONS.web,
+  });
   await db.assertSafeConnection();
   // Web only sends (ADR-005).
-  const jobs = createJobs({ connectionString: env.DATABASE_URL, role: 'web', logger });
+  const jobs = createJobs({
+    connectionString: env.DATABASE_URL,
+    role: 'web',
+    maxConnections: JOBS_CONNECTIONS.web,
+    logger,
+  });
   await jobs.start();
 
   // Links point at our pages, which check on GET and consume on POST (FR-ONB-1).

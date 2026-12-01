@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- The web and the worker could ask Postgres for more connections than the cluster allows, so a large batch could get a user's page refused. Each process now has its own share, which together fit the smallest cluster's 22: `WEB_DATABASE_CONNECTIONS` (8) and `WORKER_DATABASE_CONNECTIONS` (9), with pg-boss's part inside them. A request waits up to 10 seconds for a free connection, then fails (ADR-054).
+
 ### Security
 
 - Every response carries security headers: no page can be framed by another site, plus `nosniff`, a Referrer-Policy, a Permissions-Policy and HSTS; `X-Powered-By` is gone (PRD 9.3).

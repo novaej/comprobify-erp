@@ -539,8 +539,14 @@ async function bulk(db: Database, jobs: Jobs): Promise<void> {
 if (command === 'signing') {
   console.log(JSON.stringify(await measureSigningCost(), null, 2));
 } else {
-  const db = createDatabase({ connectionString: env.DATABASE_URL, logger, maxConnections: 8 });
-  const jobs = createJobs({ connectionString: env.DATABASE_URL, role: 'web', logger });
+  // ADR-054: 4 of the cluster's spare connections; its users go through the web's pool.
+  const db = createDatabase({ connectionString: env.DATABASE_URL, logger, maxConnections: 3 });
+  const jobs = createJobs({
+    connectionString: env.DATABASE_URL,
+    role: 'web',
+    maxConnections: 1,
+    logger,
+  });
   try {
     await db.assertSafeConnection();
     await jobs.start();

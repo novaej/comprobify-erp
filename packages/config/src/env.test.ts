@@ -276,6 +276,23 @@ describe('the SRI mock and email in automated runs', () => {
   });
 });
 
+// ADR-054: each process's share of the cluster's connections.
+describe('the connection budget', () => {
+  it('defaults to 8 for the web and 9 for the worker', () => {
+    expect(loadWebEnv(web).WEB_DATABASE_CONNECTIONS).toBe(8);
+    expect(loadWorkerEnv(worker).WORKER_DATABASE_CONNECTIONS).toBe(9);
+  });
+
+  it("refuses less than pg-boss's part leaves room for", () => {
+    expect(() => loadWebEnv({ ...web, WEB_DATABASE_CONNECTIONS: '2' })).toThrow(
+      /WEB_DATABASE_CONNECTIONS/,
+    );
+    expect(() => loadWorkerEnv({ ...worker, WORKER_DATABASE_CONNECTIONS: '3' })).toThrow(
+      /WORKER_DATABASE_CONNECTIONS/,
+    );
+  });
+});
+
 // ADR-053: the load test runs on staging's mock SRI, never production or SRI itself.
 describe('loadPerfEnv', () => {
   const perf = { ...web, SRI_MOCK_MODE: 'true' };

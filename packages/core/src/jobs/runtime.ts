@@ -43,6 +43,8 @@ export type JobsOptions = {
   connectionString: string;
   // Web only sends; the worker owns handlers, cron and maintenance (ADR-005).
   role: 'web' | 'worker';
+  // pg-boss's own pool, part of the process's connection budget (ADR-054); pg's 10 when unset.
+  maxConnections?: number;
   logger: Logger;
   // Sentry, injected so core stays vendor-free.
   reportError?: (err: unknown) => void;
@@ -53,10 +55,11 @@ export type JobsOptions = {
 const STATS_SECONDS = 10;
 const BURST_WHEN_READY_EXCEEDS = 1;
 
-function bossOptions({ connectionString, role }: JobsOptions): ConstructorOptions {
+function bossOptions({ connectionString, role, maxConnections }: JobsOptions): ConstructorOptions {
   const worker = role === 'worker';
   return {
     connectionString,
+    ...(maxConnections ? { max: maxConnections } : {}),
     schema: SCHEMA,
     // The app role has no DDL rights (NFR-SEC-4), and REINDEX needs table ownership.
     migrate: false,
@@ -135,11 +138,16 @@ export function createJobs(options: JobsOptions): Jobs {
   };
 }
 
+// What a process's budget gives pg-boss (ADR-054). The web only sends; the worker also fetches and
+// completes jobs and runs the supervisor. The rest goes to the process's queries.
+export const JOBS_CONNECTIONS = { web: 2, worker: 3 } as const;
+
 // Migrate step only, as the owner role. Schema upgrades and queues live here. Returns the
 // REINDEX statements for pg-boss's bloated indexes, which the app role can't rebuild (ADR-005).
 export async function installJobs(connectionString: string): Promise<{ reindex: string[] }> {
   const boss = new PgBoss({
     connectionString,
+    max: 2,
     schema: SCHEMA,
     migrate: true,
     createSchema: false,
