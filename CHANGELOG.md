@@ -13,6 +13,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Security
 
+- minimatch 11.0.9 in place of 11.0.5, which Sentry's bundler plugin brought through glob: it compiled long wildcard patterns in quadratic time (GHSA-cf2h-pxjq-68xw, high).
 - Every response carries security headers: no page can be framed by another site, plus `nosniff`, a Referrer-Policy, a Permissions-Policy and HSTS; `X-Powered-By` is gone (PRD 9.3).
 - CSV downloads write a value that starts like a formula (`=`, `+`, `-`, `@`) as text, so a name such as `=HYPERLINK(…)` can't run in Excel; importing the file back reads it as it was.
 - The sign-in's return path refuses tabs and line breaks.
