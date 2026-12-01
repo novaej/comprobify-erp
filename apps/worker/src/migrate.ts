@@ -31,7 +31,12 @@ for (const { statement, error } of rebuild.failed)
     reason: error,
   });
 
-const owner = createDatabase({ connectionString: env.MIGRATION_DATABASE_URL, logger });
+// It runs while the old web and worker still hold their share (ADR-054).
+const owner = createDatabase({
+  connectionString: env.MIGRATION_DATABASE_URL,
+  logger,
+  maxConnections: 2,
+});
 try {
   // ADR-011: new feature keys, and starting modules and plans missing by key.
   const catalog = await syncCatalog(owner);

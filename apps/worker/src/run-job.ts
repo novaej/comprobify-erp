@@ -23,7 +23,12 @@ if (env.APP_ENV === 'production') {
   process.exit(1);
 }
 const logger = createLogger({ service: 'run-job', level: 'warn' });
-const jobs = createJobs({ connectionString: env.DATABASE_URL, role: 'web', logger });
+const jobs = createJobs({
+  connectionString: env.DATABASE_URL,
+  role: 'web',
+  maxConnections: 1,
+  logger,
+});
 await jobs.start();
 try {
   const id = await jobs.enqueueWithoutTransaction(

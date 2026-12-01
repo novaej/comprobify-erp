@@ -148,6 +148,7 @@ Found while setting up this repo:
 28. Redirecting from a server action that changes the organization or its mode without `revalidatePath(`/${locale}`, 'layout')`. Pages in `(shell)` share its layout, which the client reuses, so the badge, banners and switcher stay stale.
 29. Expecting RLS to refuse a write. A policy-denied `UPDATE` matches no rows and succeeds. Guard writes that must fail loud with a trigger that raises, as `app_protect_platform_table` does.
 30. Importing a constant from a `'use client'` file into a server component. It arrives as a client reference, not the value, so a lookup quietly returns `undefined`. Shared constants go in a plain module both can import.
+31. Leaving a database pool's size unset. node-postgres allows 10 a pool, and each process has two (its queries' and pg-boss's), which is more than the smallest cluster's 22 together. Every pool takes its share of the budget (ADR-054).
 
 **Left behind on purpose** (never port): reserved API keys and pool, `requireInternalService` and the BFF secret, P12-based recovery and `alreadyLinked`, promotion key mirroring, tenant = API key identity, duplicated rows across databases, the notification-sync webhook receiver, the `sandbox` schema and `tenants.sandbox`, RabbitMQ with `pending_effects` and its sweep, droplet cron jobs, two migration tools.
 

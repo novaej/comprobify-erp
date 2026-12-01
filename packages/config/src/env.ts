@@ -4,6 +4,10 @@ const appEnv = z.enum(['local', 'staging', 'production']);
 const logLevel = z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']);
 const postgresUrl = z.url({ protocol: /^postgres(ql)?$/ });
 const flag = z.enum(['true', 'false']).transform((value) => value === 'true');
+// ADR-054: what one process may hold of Postgres's connections, its queries' pool and pg-boss's
+// together. The processes' budgets add up to the cluster's limit, so none is refused a connection.
+const connections = (min: number, fallback: number) =>
+  z.coerce.number().int().min(min).max(200).default(fallback);
 
 const sharedShape = {
   APP_ENV: appEnv,
@@ -198,6 +202,7 @@ export const webEnvSchema = z
       .regex(/^\+?[0-9][0-9 ()-]{6,20}$/, 'must be a phone number, like +593 99 123 4567')
       .optional(),
     CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
+    WEB_DATABASE_CONNECTIONS: connections(3, 8),
     ...payphoneShape,
     ...bankShape,
   })
@@ -234,6 +239,7 @@ export const workerEnvSchema = z
     CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
     OPERATOR_RUC: operatorRuc,
     CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
+    WORKER_DATABASE_CONNECTIONS: connections(4, 9),
     ...payphoneShape,
   })
   .superRefine((env, ctx) => {

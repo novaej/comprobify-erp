@@ -74,3 +74,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [051](051-release-pipeline-and-docs-site.md) | The release pipeline and the docs site | Accepted |
 | [052](052-certificate-key-rotation.md) | Rotating the certificate key | Accepted |
 | [053](053-the-load-test.md) | The load test | Accepted |
+| [054](054-the-connection-budget.md) | The connection budget | Accepted |

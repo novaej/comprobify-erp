@@ -39,6 +39,9 @@ export type DatabaseOptions = {
   maxConnections?: number;
 };
 
+// A full pool makes a request wait for a connection; past this it fails rather than hang (ADR-054).
+const CONNECT_TIMEOUT_MS = 10_000;
+
 const uuid = z.uuid();
 
 async function inTransaction<T>(
@@ -72,7 +75,11 @@ async function inTransaction<T>(
 // NFR-SEC-2: the only ways to reach the database.
 export function createDatabase(options: DatabaseOptions): Database {
   const { connectionString, logger, maxConnections } = options;
-  const pool = new Pool({ connectionString, max: maxConnections });
+  const pool = new Pool({
+    connectionString,
+    max: maxConnections,
+    connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
+  });
   pool.on('error', (err) => logger.error('Idle database client failed', { err }));
 
   return {
