@@ -10,6 +10,7 @@ import {
   createNoEmailProvider,
   createPayphoneGateway,
   createSriClient,
+  receivedSignedXml,
   registerHandlers,
   systemClock,
   withRedirect,
@@ -62,7 +63,10 @@ if (env.APP_ENV !== 'production') emailProvider = withTestBanner(emailProvider, 
 
 // ADR-014: the mock answers like SRI; the env refuses it in production.
 const sri = env.SRI_MOCK_MODE
-  ? createSriClient({ transport: createMockSri().transport })
+  ? createSriClient({
+      // Through restarts, as SRI would (ADR-055).
+      transport: createMockSri({ recall: (key) => receivedSignedXml(db, key) }).transport,
+    })
   : createSriClient({
       baseUrls: {
         ...(env.SRI_TEST_URL ? { '1': env.SRI_TEST_URL } : {}),

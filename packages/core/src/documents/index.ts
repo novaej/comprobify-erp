@@ -73,7 +73,7 @@ export { voidDeadline, voidDocument, voidInput } from './void';
 export type { VoidInput } from './void';
 export { receivableInvoice, receivableInvoices } from './receivables';
 export type { ReceivableInvoice } from './receivables';
-export { documentByAccessKey, findByAccessKey } from './lookup';
+export { documentByAccessKey, findByAccessKey, receivedSignedXml } from './lookup';
 export type { InvoiceByKey } from './lookup';
 export { documentRide, emailDocument, resendDocumentEmail, ridesOfAuthorized } from './ride';
 export type { DocumentEmailDeps } from './ride';

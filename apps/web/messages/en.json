@@ -3406,8 +3406,8 @@
       },
       "DOCUMENT_OVERDUE": {
         "label": "No answer from SRI",
-        "title": "SRI has not answered",
-        "body": "24 hours have passed since SRI received document {number} and it still has not answered."
+        "title": "{count, plural, one {SRI has not answered} other {SRI has not answered for # documents}}",
+        "body": "{count, plural, one {24 hours have passed since SRI received document {number} and it still has not answered.} other {24 hours have passed since SRI received # documents, the first {number}, and it still has not answered.}}"
       },
       "DOCUMENT_REISSUED": {
         "label": "Document issued again",

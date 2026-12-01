@@ -106,10 +106,10 @@ export const DEFAULT_COPY: Record<EmailLocale, Record<EmailTemplate, Copy>> = {
       footer: '',
     },
     documentOverdue: {
-      subject: 'El SRI no responde por el documento {number} de {organization}',
-      heading: 'El SRI aún no responde por {number}',
-      body: 'Pasaron 24 horas desde que el SRI recibió el documento {number} y no hay respuesta. Sigue siendo del SRI: lo revisamos de nuevo cada cierto tiempo.',
-      button: 'Ver el documento',
+      subject: 'Documentos de {organization} sin respuesta del SRI: {count}',
+      heading: 'El SRI aún no responde',
+      body: 'Pasaron 24 horas desde que el SRI recibió estos documentos y no hay respuesta (en total: {count}; el primero, {number}). Siguen siendo del SRI: los revisamos de nuevo cada cierto tiempo.',
+      button: 'Ver los documentos',
       footer: '',
     },
     documentReissueSkipped: {
@@ -283,10 +283,10 @@ export const DEFAULT_COPY: Record<EmailLocale, Record<EmailTemplate, Copy>> = {
       footer: '',
     },
     documentOverdue: {
-      subject: 'SRI has not answered for document {number} of {organization}',
-      heading: 'SRI has not answered for {number} yet',
-      body: '24 hours have passed since SRI received document {number} and there is no answer. SRI still holds it: we check again from time to time.',
-      button: 'View the document',
+      subject: 'Documents of {organization} with no answer from SRI: {count}',
+      heading: 'SRI has not answered yet',
+      body: '24 hours have passed since SRI received these documents and there is no answer ({count} in all; the first, {number}). SRI still holds them: we check again from time to time.',
+      button: 'View the documents',
       footer: '',
     },
     documentReissueSkipped: {
@@ -395,7 +395,8 @@ export const TEMPLATE_PLACEHOLDERS: Record<
   },
   documentRejected: { allowed: ['organization', 'number'], required: ['number'] },
   documentSendFailed: { allowed: ['organization', 'number'], required: ['number'] },
-  documentOverdue: { allowed: ['organization', 'number'], required: ['number'] },
+  // ADR-055: one notice for all of a company's documents in a pass.
+  documentOverdue: { allowed: ['organization', 'number', 'count'], required: ['count'] },
   documentReissueSkipped: { allowed: ['organization', 'number'], required: ['number'] },
   batchCompleted: { allowed: ['organization', 'count'], required: ['count'] },
   certificateExpiring: {

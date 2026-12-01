@@ -348,12 +348,13 @@ export async function checkAuthorization(deps: SendingDeps, ref: DocumentRef): P
   });
 }
 
-// FR-DOC-5: alert once per document with no final answer 24 hours after RECEIVED: a notification
-// to the company, and a log line for the operator.
+// FR-DOC-5 (ADR-055): each document with no final answer 24 hours after RECEIVED is counted once,
+// in one notice per company and pass, so a day of SRI's silence doesn't send one email a document.
+// A log line per company for the operator.
 export async function alertOverdueAuthorizations(deps: SendingDeps): Promise<number> {
   const now = deps.clock.now();
   const cutoff = new Date(now.getTime() - AUTHORIZATION_OVERDUE_AFTER);
-  const overdue = await deps.db.withSystem(
+  const byTenant = await deps.db.withSystem(
     'mark documents with no SRI answer 24 hours after reception',
     async (tx) => {
       const marked = await tx.db
@@ -365,19 +366,37 @@ export async function alertOverdueAuthorizations(deps: SendingDeps): Promise<num
         .returning({
           id: schema.documents.id,
           tenantId: schema.documents.tenantId,
-          accessKey: schema.documents.accessKey,
           series: schema.documents.series,
           sequential: schema.documents.sequential,
         });
-      for (const document of marked) await tell(deps.jobs, tx, document, 'DOCUMENT_OVERDUE');
-      return marked;
+      const groups = new Map<string, typeof marked>();
+      for (const document of marked)
+        groups.set(document.tenantId, [...(groups.get(document.tenantId) ?? []), document]);
+      for (const documents of groups.values()) {
+        const [oldest] = documents.toSorted(
+          (a, b) => a.series.localeCompare(b.series) || a.sequential - b.sequential,
+        );
+        const count = String(documents.length);
+        if (documents.length === 1)
+          await tell(deps.jobs, tx, oldest!, 'DOCUMENT_OVERDUE', { count });
+        else
+          await announce(deps.jobs, tx, {
+            tenantId: oldest!.tenantId,
+            type: 'DOCUMENT_OVERDUE',
+            params: { number: documentNumber(oldest!), count },
+            link: '/documents?status=RECEIVED',
+          });
+      }
+      return groups;
     },
   );
-  for (const document of overdue)
-    deps.logger.warn('No SRI answer 24 hours after reception', {
+  let total = 0;
+  for (const [tenantId, documents] of byTenant) {
+    total += documents.length;
+    deps.logger.warn(`${documents.length} with no SRI answer 24 hours after reception`, {
       event: 'documents.authorization_overdue',
-      tenantId: document.tenantId,
-      accessKey: document.accessKey,
+      tenantId,
     });
-  return overdue.length;
+  }
+  return total;
 }

@@ -7,7 +7,7 @@ import {
   schema,
   type Database,
 } from '@comprobify/db';
-import { DEFAULT_COPY, type Copy } from './copy';
+import { DEFAULT_COPY, placeholderProblems, type Copy } from './copy';
 import type { EmailLocale, EmailTemplate } from './templates';
 
 // FR-NOT-3 (ADR-037): which text an email is written from.
@@ -59,28 +59,36 @@ export async function loadCopy(
 }
 
 // The migrate step: today's texts as version 1 for every template and language that has none, so
-// a new database sends what the code says until the super admin publishes something else.
+// a new database sends what the code says until the super admin publishes something else. A
+// template whose placeholders changed (ADR-055) gets today's text as its next version when the one
+// in use no longer fits: it would send an email with a hole in it.
 export async function syncEmailTemplates(db: Database): Promise<string[]> {
   return db.withSystem('seed email templates', async ({ db: tx }) => {
     const { emailTemplates } = schema;
     const added: string[] = [];
     for (const template of EMAIL_TEMPLATES) {
       for (const locale of EMAIL_LOCALES) {
-        const [any] = await tx
-          .select({ id: emailTemplates.id })
+        const rows = await tx
+          .select()
           .from(emailTemplates)
           .where(and(eq(emailTemplates.template, template), eq(emailTemplates.locale, locale)))
-          .limit(1);
-        if (any) continue;
+          .orderBy(desc(emailTemplates.version));
+        const inUse = rows.find((row) => row.status === 'PUBLISHED');
+        if (rows.length > 0) {
+          if (!inUse) continue;
+          const { unknown, missing } = placeholderProblems(template, copyOf(inUse));
+          if (unknown.length === 0 && missing.length === 0) continue;
+        }
+        const version = (rows[0]?.version ?? 0) + 1;
         await tx.insert(emailTemplates).values({
           template,
           locale,
-          version: 1,
+          version,
           status: 'PUBLISHED',
           publishedAt: new Date(),
           ...DEFAULT_COPY[locale][template],
         });
-        added.push(`${template}/${locale}`);
+        added.push(`${template}/${locale} v${version}`);
       }
     }
     return added;

@@ -92,6 +92,22 @@ describe('email templates', () => {
     // Safe to run again.
     await expect(syncEmailTemplates(db)).resolves.toEqual([]);
 
+    // ADR-055: a version in use that no longer fits its placeholders gets today's text after it.
+    await sql(
+      `INSERT INTO email_templates (template, locale, version, status, published_at, subject, heading, body, button, footer)
+       SELECT 'documentOverdue', 'en', max(version) + 1, 'PUBLISHED', now(), 'Old', 'Old', 'Document {number}', 'View', ''
+       FROM email_templates WHERE template = 'documentOverdue' AND locale = 'en'`,
+    );
+    const [stale] = (
+      await sql(
+        `SELECT max(version) AS version FROM email_templates WHERE template = 'documentOverdue' AND locale = 'en'`,
+      )
+    ).rows as { version: number }[];
+    await expect(syncEmailTemplates(db)).resolves.toEqual([
+      `documentOverdue/en v${stale!.version + 1}`,
+    ]);
+    expect(await loadCopy(db, 'documentOverdue', 'en')).toEqual(DEFAULT_COPY.en.documentOverdue);
+
     // A published version is history; a second draft is refused; no company can write here.
     await expect(
       sql(`UPDATE email_templates SET body = 'x' WHERE status = 'PUBLISHED'`),

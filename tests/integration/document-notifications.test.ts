@@ -85,6 +85,17 @@ describe('document notifications', () => {
         ),
       )
     ).rows.map((job) => job.data);
+  // The events queued for this company's test copy under a link, such as a filtered list.
+  const listed = async (link: string) =>
+    (
+      await db.withSystem('test: read queued events', ({ executeSql }) =>
+        executeSql<{ data: NotificationEvent }>(
+          `SELECT data FROM pgboss.job WHERE name = 'notifications.send'
+           AND data->>'tenantId' = $1 AND data->>'link' = $2 ORDER BY created_on`,
+          [org.twinTenantId, link],
+        ),
+      )
+    ).rows.map((job) => job.data);
   const deliver = (event: NotificationEvent) => deliverNotificationEvent({ db, notice }, event);
   const told = (type: string) =>
     db.withSystem('test: read notifications', async ({ db: tx }) =>
@@ -220,8 +231,24 @@ describe('document notifications', () => {
     await alertOverdueAuthorizations(deps);
     const queued = await events(document, 'DOCUMENT_OVERDUE');
     expect(queued).toHaveLength(1);
+    expect(queued[0]!.params).toMatchObject({ count: '1' });
     await deliver(queued[0]!);
     expect(sent.map((mail) => mail.template)).toEqual(['documentOverdue']);
+  });
+
+  it('tells of several overdue documents in one notice, with the count (ADR-055)', async () => {
+    clock.set('2026-11-10T15:00:00Z');
+    const first = await issue();
+    const second = await issue();
+    for (const document of [first, second]) await sendDocument(deps, ref(document));
+    clock.set('2026-11-11T15:00:01Z');
+    await expect(alertOverdueAuthorizations(deps)).resolves.toBe(2);
+    const queued = await listed('/documents?status=RECEIVED');
+    expect(queued).toHaveLength(1);
+    expect(queued[0]!.params).toMatchObject({ count: '2', number: first.number });
+    await deliver(queued[0]!);
+    expect(sent.at(-1)?.template).toBe('documentOverdue');
+    await expect(alertOverdueAuthorizations(deps)).resolves.toBe(0);
   });
 
   it('groups authorizations into one notice with a count, for who asked for it', async () => {
