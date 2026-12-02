@@ -1,7 +1,6 @@
 import {
   agingFilters,
-  agingPage,
-  agingReport,
+  agingScreen,
   AGING_BUCKETS,
   hasFeature,
   type AgingFilters,
@@ -62,9 +61,13 @@ export default async function ReceivablesPage({
     buyer: search.buyer || undefined,
   });
   const filters: AgingFilters = parsed.success ? parsed.data : {};
-  const report = await agingReport(actor, db, filters);
   // A page at a time: the buckets and the total above still count every open invoice.
-  const page = agingPage(report.rows, { after: search.after, before: search.before });
+  const report = await agingScreen(actor, db, filters, {
+    after: search.after,
+    before: search.before,
+  });
+  const { page } = report;
+  const owed = report.buckets.some((bucket) => bucket.count > 0);
   const filterQuery = {
     ...(filters.bucket ? { bucket: filters.bucket } : {}),
     ...(filters.buyer ? { buyer: filters.buyer } : {}),
@@ -87,7 +90,7 @@ export default async function ReceivablesPage({
         title={t('title')}
         description={t('description', { date: date(report.asOf) })}
         action={
-          actor.permissions.includes('reports.export') && report.rows.length > 0 ? (
+          actor.permissions.includes('reports.export') && owed ? (
             // A file download, not a page: a plain link to the route.
             <a
               href={`/${locale}/reports/aging/csv`}
@@ -151,7 +154,7 @@ export default async function ReceivablesPage({
       </section>
 
       <TableCard>
-        {report.rows.length === 0 ? (
+        {page.rows.length === 0 ? (
           <EmptyState
             icon={HandCoins}
             title={filters.bucket || filters.buyer ? t('noMatchesTitle') : t('emptyTitle')}

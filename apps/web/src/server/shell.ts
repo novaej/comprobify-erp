@@ -13,6 +13,10 @@ import { redirect } from '@/i18n/navigation';
 import { getRuntime } from './runtime';
 import { requireSession } from './session';
 
+// On globalThis: Next bundles routes separately (CLAUDE.md mistake 22).
+const holder = globalThis as { comprobifySessionsStarted?: Set<string> };
+const sessionsStarted = (holder.comprobifySessionsStarted ??= new Set());
+
 // Everything the shell and its pages need, once per request.
 export const loadShell = cache(async (locale: string) => {
   const session = await requireSession(locale);
@@ -34,12 +38,19 @@ export const loadShell = cache(async (locale: string) => {
       clock: systemClock,
     });
     const certificate = await certificateStatus(db, actor);
-    // FR-NOT-4: once per session and company, however many pages it opens.
-    await recordSessionStart(db, {
-      tenantId: active.tenantId,
-      userId: session.user.id,
-      sessionId: session.sessionId,
-    });
+    // FR-NOT-4: once per session and company, however many pages it opens. Remembered here so
+    // a page doesn't pay a write to find it was done; the unique index still settles it across
+    // processes and restarts (ADR-056).
+    const started = `${active.tenantId}:${session.sessionId}`;
+    if (!sessionsStarted.has(started)) {
+      await recordSessionStart(db, {
+        tenantId: active.tenantId,
+        userId: session.user.id,
+        sessionId: session.sessionId,
+      });
+      if (sessionsStarted.size >= 10_000) sessionsStarted.clear();
+      sessionsStarted.add(started);
+    }
     return { session, organizations, active, actor, certificate };
   } catch (error) {
     // Removed since the list was read: start over without it.

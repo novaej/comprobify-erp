@@ -43,6 +43,8 @@ The load generator shares the one vCPU with the web and the worker, so the figur
 
 On staging, the seed then ran out of the cluster's 22 connections: no pool had a size, so each process could open 20. Each process now has its share (ADR-054).
 
+The first staging `pages` run, at 50,000 invoices, missed NFR-PERF-1 by a long way: page p95 was 12 to 22 seconds with 20 users, and 300 ms to 2.8 seconds with one. The RLS policy's `OR` made every query that left the tenant to it read every company's rows, with a plpgsql check per row. It is now an equality, with system context as its own role (ADR-056). The receivables page loaded every authorized invoice into the web; Postgres now works out the balances (ADR-024).
+
 After the three, locally (Apple M3 Pro) with 10,000 invoices and 10 users for a minute: the worst page p95 was 216 ms (the dashboard), receivables 202 ms, and invoice creation 37 ms at p95. The staging run is the one the gate counts.
 
 ## Consequences

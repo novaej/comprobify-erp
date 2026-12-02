@@ -29,9 +29,10 @@ The rules in [CLAUDE.md](../../CLAUDE.md) come first. This guide covers how to a
 2. Run `pnpm db:generate`, and review the SQL.
 3. For a tenant-owned table, add `SELECT app_enable_tenant_rls('public.<table>'::regclass);` to the migration. The catalog test fails without it. A platform table (no tenant, written only by the migrate step or the super admin) gets `SELECT app_protect_platform_table('public.<table>'::regclass);` instead, which refuses writes outside system context.
 4. A child table references its parent through `(tenant_id, id)`, so a row can't point into another tenant.
-5. Give the isolation sweep (`tests/integration/isolation-sweep.test.ts`) data for the new table; it fails while any tenant table is empty.
-6. A status or type column gets a CHECK generated from a TypeScript list with `oneOf` (CLAUDE.md rule 17).
-7. Never edit a migration once merged. Write a new one.
+5. A `GRANT` or `REVOKE` for `comprobify_app` names `comprobify_system` too: system context switches to it, and the catalog test fails while their rights differ (ADR-056). Never add a policy of your own with an `OR`: Postgres can't use it as an index condition.
+6. Give the isolation sweep (`tests/integration/isolation-sweep.test.ts`) data for the new table; it fails while any tenant table is empty.
+7. A status or type column gets a CHECK generated from a TypeScript list with `oneOf` (CLAUDE.md rule 17).
+8. Never edit a migration once merged. Write a new one.
 
 Hand-written SQL (functions, triggers) goes in a custom migration: `pnpm --filter @comprobify/db exec drizzle-kit generate --custom --name=<name>`.
 

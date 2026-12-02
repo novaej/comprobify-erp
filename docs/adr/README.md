@@ -76,3 +76,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [053](053-the-load-test.md) | The load test | Accepted |
 | [054](054-the-connection-budget.md) | The connection budget | Accepted |
 | [055](055-overdue-notices-and-the-mock-through-restarts.md) | Overdue notices per company, and the mock SRI through restarts | Accepted |
+| [056](056-rls-policies-the-planner-can-use.md) | RLS policies the planner can use | Accepted |

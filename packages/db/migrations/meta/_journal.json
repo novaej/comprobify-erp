@@ -554,6 +554,13 @@
       "when": 1796129455596,
       "tag": "0078_overdue_notice_count",
       "breakpoints": true
+    },
+    {
+      "idx": 79,
+      "version": "7",
+      "when": 1796188230065,
+      "tag": "0079_rls_policies_use_indexes",
+      "breakpoints": true
     }
   ]
 }

@@ -37,7 +37,13 @@ export type DatabaseOptions = {
   connectionString: string;
   logger: Logger;
   maxConnections?: number;
+  // Who connects: the app (the default) or the owner, for migrations and operator scripts.
+  role?: 'app' | 'owner';
 };
+
+// ADR-056: the app reaches system context by switching to this role for one transaction. The
+// owner needs no switch: the system policy names it too.
+export const SYSTEM_ROLE = 'comprobify_system';
 
 // A full pool makes a request wait for a connection; past this it fails rather than hang (ADR-054).
 const CONNECT_TIMEOUT_MS = 10_000;
@@ -74,7 +80,7 @@ async function inTransaction<T>(
 
 // NFR-SEC-2: the only ways to reach the database.
 export function createDatabase(options: DatabaseOptions): Database {
-  const { connectionString, logger, maxConnections } = options;
+  const { connectionString, logger, maxConnections, role = 'app' } = options;
   const pool = new Pool({
     connectionString,
     max: maxConnections,
@@ -106,7 +112,11 @@ export function createDatabase(options: DatabaseOptions): Database {
       logger.info('System context', { event: 'db.system_context', reason });
       return inTransaction(
         pool,
-        (client) => client.query(`SELECT set_config('app.rls_system', 'on', true)`),
+        (client) =>
+          client.query(
+            `SELECT set_config('app.rls_system', 'on', true), set_config('role', $1, true)`,
+            [role === 'app' ? SYSTEM_ROLE : 'none'],
+          ),
         fn,
       );
     },
@@ -122,6 +132,8 @@ export function createDatabase(options: DatabaseOptions): Database {
 
 type Settings = { tenant: string; user: string; system: string };
 const NO_CONTEXT: Settings = { tenant: '', user: '', system: '' };
+// The role each context runs as: system context switches, the rest are the app's own.
+const roleFor = (settings: Settings) => (settings.system === 'on' ? SYSTEM_ROLE : 'none');
 
 // ADR-049: a whole run in one transaction, for one-off operator work such as the legacy import.
 // Every context call is a savepoint inside it with that call's settings only, so core workflows
@@ -137,8 +149,8 @@ export async function inOneTransaction<T>(
   const apply = (settings: Settings) =>
     client.query(
       `SELECT set_config('app.tenant_id', $1, true), set_config('app.user_id', $2, true),
-        set_config('app.rls_system', $3, true)`,
-      [settings.tenant, settings.user, settings.system],
+        set_config('app.rls_system', $3, true), set_config('role', $4, true)`,
+      [settings.tenant, settings.user, settings.system, roleFor(settings)],
     );
   const handle: Tx = {
     db: drizzle({ client, schema }),

@@ -1,12 +1,19 @@
 export {
   agingFilters,
-  agingPage,
   agingReport,
+  agingScreen,
   AGING_BUCKETS,
   AGING_PAGE_SIZE,
   bucketOf,
 } from './aging';
-export type { AgingBucket, AgingFilters, AgingReport, AgingRow } from './aging';
+export type {
+  AgingBucket,
+  AgingFilters,
+  AgingReport,
+  AgingRow,
+  AgingScreen,
+  AgingSummary,
+} from './aging';
 export {
   getReceivable,
   paymentInput,

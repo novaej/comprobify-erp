@@ -126,12 +126,60 @@ const visible = (ctx: ActorContext) =>
     ? undefined
     : inArray(schema.documents.issuePointId, [...ctx.issuePointIds]);
 
-// Every authorized invoice, for the aging report. The receivables module subtracts payments.
-export async function receivableInvoices(ctx: ActorContext, tx: Tx): Promise<ReceivableInvoice[]> {
-  const { documents } = schema;
-  const rows = await tx.db
-    .select(COLUMNS)
+// Every authorized invoice, as a query for the aging report to sum and page in Postgres: loading
+// them all into the web took seconds at 50,000 (ADR-024, ADR-053). The due date and credit notes
+// are worked out as `dueDates` and `creditedBy` do for one invoice. The receivables module
+// subtracts payments.
+export function receivableInvoicesQuery(ctx: ActorContext, tx: Tx) {
+  const { documents, documentPayments: terms } = schema;
+  // The longest term of each unit: a later date can only come from the longest.
+  const longest = tx.db
+    .select({
+      documentId: terms.documentId,
+      revision: terms.revision,
+      days: sql<number | null>`max(${terms.term}) FILTER (WHERE ${terms.termUnit} = 'dias')`.as(
+        'days',
+      ),
+      months: sql<number | null>`max(${terms.term}) FILTER (WHERE ${terms.termUnit} = 'meses')`.as(
+        'months',
+      ),
+    })
+    .from(terms)
+    .where(sql`${terms.term} IS NOT NULL`)
+    .groupBy(terms.documentId, terms.revision)
+    .as('terms');
+  const credits = tx.db
+    .select({
+      invoiceId: documents.relatedDocumentId,
+      credited: sql<string>`sum(${documents.total})`.as('credited'),
+    })
     .from(documents)
+    .where(and(eq(documents.documentType, '04'), eq(documents.status, 'AUTHORIZED')))
+    .groupBy(documents.relatedDocumentId)
+    .as('credits');
+  return tx.db
+    .select({
+      id: documents.id,
+      series: documents.series,
+      sequential: documents.sequential,
+      issueDate: documents.issueDate,
+      buyerName: documents.buyerName,
+      buyerIdentification: documents.buyerIdentification,
+      total: documents.total,
+      // Postgres holds a month's end as addMonths does: 31 Jan + 1 month is the last of February.
+      dueDate: sql<string>`GREATEST(
+        ${documents.issueDate},
+        ${documents.issueDate} + ${longest.days},
+        (${documents.issueDate} + make_interval(months => ${longest.months}))::date
+      )::text`.as('due_date'),
+      credited: sql<string>`coalesce(${credits.credited}, 0)`.as('credited'),
+    })
+    .from(documents)
+    .leftJoin(
+      longest,
+      and(eq(longest.documentId, documents.id), eq(longest.revision, documents.revision)),
+    )
+    .leftJoin(credits, eq(credits.invoiceId, documents.id))
     .where(
       and(
         eq(documents.tenantId, ctx.tenantId),
@@ -140,7 +188,6 @@ export async function receivableInvoices(ctx: ActorContext, tx: Tx): Promise<Rec
         visible(ctx),
       ),
     );
-  return facts(tx, rows);
 }
 
 // One invoice that can be collected, locked when a payment is about to change its balance so

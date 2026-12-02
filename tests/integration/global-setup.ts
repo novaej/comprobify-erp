@@ -18,6 +18,7 @@ export default async function setup(): Promise<void> {
   const owner = createDatabase({
     connectionString: url,
     logger: createLogger({ service: 'test', level: 'warn' }),
+    role: 'owner',
   });
   await syncCatalog(owner);
   await syncPrices(owner);

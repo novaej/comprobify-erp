@@ -69,6 +69,7 @@ export function ownerDatabase(): Database {
   return createDatabase({
     connectionString: env.TEST_MIGRATION_DATABASE_URL,
     logger: testLogger(),
+    role: 'owner',
   });
 }
 
