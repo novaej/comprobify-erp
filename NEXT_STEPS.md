@@ -26,7 +26,7 @@ Open work only: nothing finished stays here. Remove a step in the change that fi
 Steps in order; the gate is in PRD section 15.
 
 - [ ] Owner, GitHub settings (`docs/guides/git-flow.md`): **Dependabot alerts** and **security updates**, **secret scanning** and **push protection** on (Settings → Code security, the commands in `docs/guides/git-flow.md`); squash merges only with branches deleted after merge (merge commits and rebase are still on), and the release-tag ruleset (only `main`'s exists). `staging-plan` holds the full tokens: swap them for read-only ones (`docs/deployment.md`, step 4); `production-plan` gets read-only ones from the start.
-- [ ] Owner: the load test on staging (`docs/guides/load-test.md`): `seed`, `pages` (NFR-PERF-1) and `bulk` (NFR-PERF-3), the output sent back; then its figures into ADR-026 and the bulk caps set from them. `signing` is done (ADR-013).
+- [ ] Owner: the load test's `bulk` on staging (`docs/guides/load-test.md`, NFR-PERF-3), the output sent back; then its figures into ADR-026 and the bulk caps set from them. `signing` and `pages` are done, and the figures are a baseline, not a gate the launch waits on (ADR-053).
 - [ ] Public legal pages (privacy policy, terms, DPA) in the `(marketing)` area, linked from the footer, once the owner approves the legal texts. Mailgun's request below asks for the privacy policy's address.
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain) before the cutover. One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: the restore drill on staging (`docs/guides/backups-and-restore.md`), recorded in its log; and the `.env` of each environment kept in a password manager.

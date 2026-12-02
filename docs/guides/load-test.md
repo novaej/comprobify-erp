@@ -18,7 +18,7 @@ alias perf='docker compose run --rm worker node --import tsx src/perf.ts'
 
 `docker compose` reads the released image and the limits from `.env`, which the deploy writes.
 
-1. **Signing**, a minute: `perf signing`. Copy the figures into ADR-013, under the M3 Pro's.
+1. **Signing**, a minute: `perf signing`.
 2. **Seed**, about an hour for 50,000 invoices. Run it detached, so it survives the SSH session:
    ```bash
    docker compose run -d --name perf-seed worker node --import tsx src/perf.ts seed --super-admin <your email>
@@ -28,6 +28,7 @@ alias perf='docker compose run --rm worker node --import tsx src/perf.ts'
 3. **Pages**, 5 minutes: `perf pages`. It waits until the worker has sent everything the seed made, then prints a table per page and `PERF PAGES RESULTS`. The last line is `NFR-PERF-1: met` or `NOT met`.
    - In another SSH session, `docker stats` shows the web's and worker's CPU while it runs.
    - `--users 40` doubles the load, for a look past the target.
+   The figures are a baseline for sizing, not a gate the launch waits on (ADR-053).
 4. **Bulk**, about three hours, so detached again:
    ```bash
    docker compose run -d --name perf-bulk worker node --import tsx src/perf.ts bulk
@@ -43,3 +44,5 @@ The load companies are **Carga Grande S.A.** and **Carga Pequeña S.A.**, owned 
 | Date | Run | Size | Result |
 |---|---|---|---|
 | 2026-11-29 | `signing` | 1, 20 and 200 lines | About 15, 21 and 30 ms an invoice, the XSD check most of it (ADR-013) |
+| 2026-12-02 | `pages --users 1` | 50,000 invoices | p50 220–360 ms a page, receivables 780 ms; p95 up to 1.3 s (ADR-053) |
+| 2026-12-02 | `pages` | 50,000 invoices, 20 users | 4.1 pages a second, the web at 63–85% of the one vCPU; p95 4.9–7.9 s, as pages wait for the CPU. A baseline: launch is one company (ADR-053) |

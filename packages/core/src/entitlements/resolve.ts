@@ -1,7 +1,7 @@
 import { and, eq, isNull, lte, or, schema, type Tx } from '@comprobify/db';
 import { startOfEcuadorDay, type Entitlements } from '../kernel';
 import type { ModuleStatus } from './catalog';
-import { subscriptionState } from './subscriptions';
+import { subscriptionState, type SubscriptionState } from './subscriptions';
 
 export type ModuleSource = {
   status: ModuleStatus;
@@ -51,6 +51,8 @@ export async function loadEntitlements(
   tx: Tx['db'],
   tenantId: string,
   now: Date,
+  // A caller that already read it passes it, so a request reads it once.
+  known?: SubscriptionState,
 ): Promise<Entitlements> {
   const { subscriptions, subscriptionItems, planModules, planLimits, modules, moduleFeatures } =
     schema;
@@ -65,7 +67,7 @@ export async function loadEntitlements(
   // Every company gets one when created, and the migrate step fills any gap.
   if (!subscription) throw new Error(`Tenant ${tenantId} has no subscription`);
   // Dated removals reach the company when its own period starts (ADR-011, ADR-028).
-  const { window } = await subscriptionState(tx, tenantId, now);
+  const { window } = known ?? (await subscriptionState(tx, tenantId, now));
 
   // The catalog is small platform data: read it whole.
   const allModules = await tx.select({ id: modules.id, status: modules.status }).from(modules);
