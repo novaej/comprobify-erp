@@ -29,7 +29,7 @@ They can't run in a tenant context, because the answer spans tenants. The option
 
 | Shape | Used by | Rule |
 |---|---|---|
-| Tenant (ADR-004) | Every tenant-owned table | `app_is_system() OR tenant_id = app_require_tenant_id()` |
+| Tenant (ADR-004, ADR-056) | Every tenant-owned table | `tenant_id = (SELECT app_require_tenant_id())`, and every row for the `comprobify_system` role in system context |
 | Tenant or user | `memberships` only | `app_is_system() OR tenant_id = app_tenant_id() OR user_id = app_user_id()`, and it raises when none of the three contexts is set |
 
 `tenants` has no `tenant_id` column: its row *is* the tenant. Its policy lets a session see the tenant in its context, and, in user context, the organizations the user has a membership in. It is written once in a migration and the catalog test checks it by name.

@@ -6,6 +6,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- Pages slowed as a company grew, and slowed every other company with it: the row-level security policy had an `OR` Postgres can't use as an index condition, so a query that left the tenant to it read every company's rows, and ran its check once a row. The tenant policy is now a plain equality; system context switches to a new `comprobify_system` role for its transaction, which must be created on each cluster before deploying (`docs/deployment.md`; locally, `pnpm db:setup` creates it) (NFR-PERF-1, ADR-056).
+- The receivables page loaded every authorized invoice into the web to work out the balances, 2.8 seconds at 50,000 on staging. Postgres now works them out, and the page reads the sums and the 50 rows it shows (FR-SAL-10, ADR-024).
+- A page no longer writes to find that its session's start was already recorded.
+- A payment's proofs sent together could list in either order.
+
 - A day of SRI's silence sent one email per document: a company with 300 invoices waiting got 300. The 24-hour overdue notice is now one per company and pass, with the count and a link to the documents SRI still holds; one document still links to itself (FR-DOC-5, ADR-055).
 - The mock SRI forgot on a restart what it had received, so on staging a deploy left documents waiting on it for good. The worker's mock now finds them in the database and answers for them (ADR-055).
 - An email template whose placeholders change gets today's text as its next version on deploy, so a stale one is never sent (ADR-055).

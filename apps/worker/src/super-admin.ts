@@ -17,6 +17,7 @@ const db = createDatabase({
   connectionString: env.MIGRATION_DATABASE_URL,
   logger,
   maxConnections: 1,
+  role: 'owner',
 });
 try {
   const grant = flag !== '--revoke';

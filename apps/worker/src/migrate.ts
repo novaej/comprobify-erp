@@ -36,6 +36,7 @@ const owner = createDatabase({
   connectionString: env.MIGRATION_DATABASE_URL,
   logger,
   maxConnections: 2,
+  role: 'owner',
 });
 try {
   // ADR-011: new feature keys, and starting modules and plans missing by key.

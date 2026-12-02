@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   agingReport,
+  agingScreen,
   checkAuthorization,
   companySettings,
   createClient,
@@ -389,6 +390,37 @@ describe('receivables', () => {
     const byBuyer = await agingReport(await owner(), db, { buyer: 'PA123456' });
     expect(byBuyer.rows.every((row) => row.buyerIdentification === 'PA123456')).toBe(true);
     expect(byBuyer.total).toBe(after.total);
+  });
+
+  it('holds a month term to the end of a shorter month', async () => {
+    clock.set('2027-01-31T15:00:00Z');
+    const document = await owed(maria, [
+      { method: '01', amount: '11.50', term: 1, termUnit: 'meses' },
+    ]);
+    const report = await agingReport(await owner(), db);
+    expect(report.rows.find((row) => row.id === document.id)?.dueDate).toBe('2027-02-28');
+  });
+
+  it('shows the screen a page at a time, each open invoice on exactly one page', async () => {
+    for (let i = 0; i < 3; i++) await owed(pedro);
+    const actor = await owner();
+    const all = (await agingReport(actor, db)).rows.map((row) => row.id);
+    const screen = (request = {}) => agingScreen(actor, db, {}, request, 2);
+    const first = await screen();
+    expect(first.total).toBe((await agingReport(actor, db)).total);
+    const seen = [...first.page.rows.map((row) => row.id)];
+    let page = first.page;
+    while (page.next) {
+      page = (await screen({ after: page.next })).page;
+      seen.push(...page.rows.map((row) => row.id));
+    }
+    expect(seen).toEqual(all);
+    const back = (await screen({ before: page.previous! })).page;
+    expect(back.rows.map((row) => row.id)).toEqual(
+      all.slice(-page.rows.length - 2, -page.rows.length),
+    );
+    // A cursor that isn't one of ours is the first page.
+    expect((await screen({ after: 'nonsense' })).page.rows).toEqual(first.page.rows);
   });
 
   it('is for the Cuentas por cobrar module and the sales roles', async () => {

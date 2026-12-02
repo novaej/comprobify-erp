@@ -26,7 +26,7 @@ Fixed earlier in Milestone 10, each in its own pull request:
 
 ### What was checked and found sound
 
-- **Tenancy:** forced RLS with the fail-loud policy on every tenant table, proven by the catalog test and the isolation sweep between companies and twins; system context only with a logged reason (NFR-SEC-1 to NFR-SEC-5).
+- **Tenancy:** forced RLS with the fail-loud policies on every tenant table, proven by the catalog test and the isolation sweep between companies and twins; system context only with a logged reason, through the `comprobify_system` role, which has exactly the app's rights and which the app never inherits (NFR-SEC-1 to NFR-SEC-5, ADR-056).
 - **Permissions:** every core entry point checks a permission, directly or through its module's `canRead`/`canManage`; the platform area through `PlatformActor` (FR-ROLE-3).
 - **Authentication:**
   - Better Auth is called from the server only: none of its HTTP routes is mounted.

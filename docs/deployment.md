@@ -30,7 +30,7 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
 
 1. **DigitalOcean.**
    - Check that the Project exists (`Comprobify Staging`, `Comprobify Production`): Terraform looks it up and never creates it.
-   - Create the Postgres cluster in `nyc1` (PostgreSQL 18, the smallest size for staging, 22 connections: [ADR-054](adr/054-the-connection-budget.md) sets each process's share), with its two roles and database ([Database roles](#database-roles-on-a-new-server)), and add the droplet to its trusted sources once it exists.
+   - Create the Postgres cluster in `nyc1` (PostgreSQL 18, the smallest size for staging, 22 connections: [ADR-054](adr/054-the-connection-budget.md) sets each process's share), with its three roles and database ([Database roles](#database-roles-on-a-new-server)), and add the droplet to its trusted sources once it exists.
    - Create a Spaces key for this repo's Terraform state (`comprobify-terraform-state`).
 2. **Deploy key.** Run `ssh-keygen -t ed25519 -C comprobify-deploy-<env> -f ~/.ssh/comprobify_<env>`. Use one key per environment, never shared.
 3. **GitHub, repository.** Set the secrets `TERRAFORM_SPACES_ACCESS_KEY_ID` and `TERRAFORM_SPACES_SECRET_ACCESS_KEY`.
@@ -88,7 +88,7 @@ It uses `comprobify_e2e` on the `postgres18` container on the host, through `hos
 
 ## Database roles on a new server
 
-Managed Postgres needs the two roles created by hand once, as an admin user (ADR-003). The names are fixed: the migrations grant to `comprobify_app` by name (ADR-050). The database is `comprobify_staging_db` or `comprobify_production_db`. Use strong, unique passwords from the secret store:
+Managed Postgres needs the three roles created by hand once, as an admin user (ADR-003). The names are fixed: the migrations grant to `comprobify_app` and `comprobify_system` by name (ADR-050). The database is `comprobify_staging_db` or `comprobify_production_db`. Use strong, unique passwords from the secret store:
 
 ```sql
 CREATE ROLE comprobify_owner LOGIN PASSWORD '…' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
@@ -96,6 +96,23 @@ CREATE ROLE comprobify_app   LOGIN PASSWORD '…' NOSUPERUSER NOBYPASSRLS NOCREA
 CREATE DATABASE comprobify_<env>_db OWNER comprobify_owner;
 REVOKE ALL ON DATABASE comprobify_<env>_db FROM PUBLIC;
 GRANT CONNECT ON DATABASE comprobify_<env>_db TO comprobify_app;
+```
+
+**The system role** (ADR-056) has no login and no password: nobody connects as it. The app switches to it for system context, one transaction at a time, and never inherits it. DigitalOcean's panel only makes login users, so it is always created in SQL, as `doadmin`, after the app role exists and before the first deploy (migration 0079 stops until it exists):
+
+```sql
+CREATE ROLE comprobify_system NOLOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+GRANT comprobify_system TO comprobify_app WITH INHERIT FALSE, SET TRUE;
+```
+
+Check it: this should show one row, `comprobify_system | f | f | f | f | t` (no login, no superuser, no BYPASSRLS, not inherited, the app can switch to it). The boot guard refuses to start otherwise.
+
+```sql
+SELECT r.rolname, r.rolcanlogin, r.rolsuper, r.rolbypassrls, m.inherit_option, m.set_option
+FROM pg_auth_members m
+JOIN pg_roles r ON r.oid = m.roleid
+JOIN pg_roles u ON u.oid = m.member
+WHERE u.rolname = 'comprobify_app' AND r.rolname = 'comprobify_system';
 ```
 
 On DigitalOcean the two users and the database can be created in the panel instead. Then the database and its `public` schema belong to `doadmin`, so hand them over, as `doadmin` on that database:
@@ -107,9 +124,9 @@ REVOKE ALL ON DATABASE comprobify_<env>_db FROM PUBLIC;
 GRANT CONNECT ON DATABASE comprobify_<env>_db TO comprobify_app;
 ```
 
-Panel users are never superusers and have no `BYPASSRLS`. `doadmin` can't change those two attributes, so check them instead of setting them: `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname IN ('comprobify_owner', 'comprobify_app')` should show `f` throughout. If it doesn't, `ALTER ROLE … NOCREATEDB NOCREATEROLE` fixes the last two.
+Panel users are never superusers and have no `BYPASSRLS`. `doadmin` can't change those two attributes, so check them instead of setting them: `SELECT rolname, rolsuper, rolbypassrls, rolcreatedb, rolcreaterole FROM pg_roles WHERE rolname IN ('comprobify_owner', 'comprobify_app', 'comprobify_system')` should show `f` throughout. If it doesn't, `ALTER ROLE … NOCREATEDB NOCREATEROLE` fixes the last two.
 
-The migrations grant the app role its rights.
+The migrations grant the app role its rights, and the system role the same ones. The boot guard refuses to start if the system role is missing, inherited, unreachable or has rights the app lacks.
 
 **TLS.** node-postgres treats `sslmode=require` as `verify-full`, and DigitalOcean signs the cluster's certificate with its own CA, so a URL without that CA fails with "self-signed certificate in certificate chain". The URLs name the CA the deploy writes (`DATABASE_CA_CERT`): `?sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt`. The server is then checked fully, its certificate and its name, on the private network too. The droplet must be in the cluster's trusted sources, or the connection times out instead (`ETIMEDOUT` on the private address).
 

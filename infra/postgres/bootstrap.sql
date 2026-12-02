@@ -12,7 +12,14 @@ BEGIN
     CREATE ROLE comprobify_app LOGIN PASSWORD 'changeme'
       NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
   END IF;
+  -- System context (ADR-056): the app switches to it, and never inherits its policy.
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'comprobify_system') THEN
+    CREATE ROLE comprobify_system NOLOGIN
+      NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
+  END IF;
 END $$;
+
+GRANT comprobify_system TO comprobify_app WITH INHERIT FALSE, SET TRUE;
 
 SELECT format('CREATE DATABASE %I OWNER comprobify_owner', name)
 FROM unnest(ARRAY['comprobify_local', 'comprobify_test', 'comprobify_e2e']) AS name

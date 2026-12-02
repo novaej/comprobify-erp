@@ -23,19 +23,14 @@ Lessons kept from it:
 
 - `app_is_system()`: true only when `app.rls_system = 'on'`.
 - `app_require_tenant_id()`: returns the tenant id; returns `NULL` in system context; otherwise raises `42501` with a message starting `RLS: no tenant or system context`.
-- `app_enable_tenant_rls(regclass)`: enables and forces RLS on a table and creates its policy:
-
-```sql
-USING      (app_is_system() OR tenant_id = app_require_tenant_id())
-WITH CHECK (app_is_system() OR tenant_id = app_require_tenant_id())
-```
+- `app_enable_tenant_rls(regclass)`: enables and forces RLS on a table and creates its two policies (ADR-056): `tenant_isolation`, `tenant_id = (SELECT app_require_tenant_id())` for every role, and `system_access`, `(SELECT app_is_system())` for the `comprobify_system` role and the owner. A tenant policy with no `OR` is an index condition.
 
 **Every tenant-owned table carries `tenant_id` directly,** including child tables such as `document_lines`. The old API's `EXISTS`-through-parent policies aren't carried over: they cost a join per row, and PRD section 8 requires the column.
 
 **Application API** (`packages/db`):
 
 - `withTenant(ctx, fn)` runs `fn` in a transaction with the tenant context.
-- `withSystem(reason, fn)` requires a non-empty reason, logs it, and runs `fn` with the system context. The allowed callers are cross-tenant jobs and super admin.
+- `withSystem(reason, fn)` requires a non-empty reason, logs it, and runs `fn` with the system context: the flag, and a switch to the `comprobify_system` role for that transaction (ADR-056). The allowed callers are cross-tenant jobs and super admin.
 
 Context is passed explicitly, not through `AsyncLocalStorage`, which the previous system tried and found hid which code ran in which context. NFR-ARCH-5 already passes the actor and transaction handle as arguments, so ambient state would add a second, invisible path.
 
@@ -43,7 +38,7 @@ Context is passed explicitly, not through `AsyncLocalStorage`, which the previou
 
 **No SQL text built from values (Milestone 10).** `app.rls_system` is a setting, so SQL injection would be the way past it. Lint forbids `sql.raw` everywhere but the schema's generated CHECKs (`packages/db/src/schema/`), and requires what `client.query` or `executeSql` runs to be one literal written in place, with no `${…}`: a variable or a `+` would hide what went into it. Values go in as parameters, lists as arrays (`<> ALL($1::text[])`). The exemptions are commented, all in `packages/db`: the `executeSql` wrappers themselves; a savepoint's name in `inOneTransaction`, built from a counter, since Postgres takes no parameter there; and pg-boss's `REINDEX` statements in the migrate step, built by pg-boss from index names in the catalog (ADR-005).
 
-**No separate role for system context (Milestone 10).** Both processes use system context in ordinary work, not only the super admin area: billing, onboarding, notifications and bulk invoicing, 98 calls. Each process would hold both credentials, so a compromised process or a leaked `RUNTIME_ENV` gets both and the role adds nothing. What it would stop is injected SQL switching context, which the rule above already closes. It would cost a second pool in each process against the managed database's connection limit, a database user per environment, and every system call moved to it. Revisit if a process ever runs only tenant work, or if SQL text built at runtime becomes necessary.
+**System context is no privilege boundary.** Both processes use it in ordinary work, not only the super admin area: billing, onboarding, notifications and bulk invoicing. A separate login role for it would sit in the same processes, so a compromised process or a leaked `RUNTIME_ENV` gets both, and it would cost a second pool against the managed database's connection limit. What it would stop is injected SQL switching context, which the rule above already closes. The `comprobify_system` role of ADR-056 is a switch on the same connection that the app may always make, there for the planner, not as a boundary.
 
 **The catalog test (NFR-SEC-5)** runs as the app role and fails when any table outside `pg_catalog`, `information_schema`, `pgboss` and `drizzle` has a `tenant_id` column but lacks forced RLS or the standard policy, with no allow-list.
 
@@ -64,5 +59,5 @@ Milestone 0 has no tenant tables, because `tenants` belongs to Milestone 1. To k
 ## Alternatives considered
 
 - **`AsyncLocalStorage` context**: the old API's approach, justified there by 170 existing queries. There are none here.
-- **A separate `BYPASSRLS` role for system paths**: a real privilege boundary only for a process that holds one credential, and both hold both here. Decided against in Milestone 10, above.
+- **A separate `BYPASSRLS` or login role for system paths**: a real privilege boundary only for a process that holds one credential, and both hold both here. Decided against in Milestone 10, above.
 - **A committed `rls_probe` table**: simpler test setup, but leaves a fake table in production schemas.

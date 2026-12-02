@@ -61,7 +61,7 @@ Three contexts exist, each set per transaction: tenant (everyday work), user (on
 
 ### Policies
 
-Every tenant-owned table has `tenant_id` and the standard policy from `app_enable_tenant_rls()`. A query without a tenant or system context raises `RLS: no tenant or system context` instead of returning nothing (ADR-004). Two tables differ, as ADR-010 records: `memberships` also admits the user context for the user's own rows, and `tenants`, keyed by `id`, admits the organizations the user belongs to; in user context both are read-only. The catalog test checks each table's exact policy. Cross-tenant work uses `withSystem(reason, …)`, which logs the reason. The app role can't bypass RLS, delete rows or change the schema, and web and worker refuse to start if it could (NFR-SEC-4).
+Every tenant-owned table has `tenant_id` and the standard policies from `app_enable_tenant_rls()`: `tenant_id` equal to the context's tenant, an index condition Postgres uses for every query, and every row for the `comprobify_system` role (ADR-056). A query without a tenant or system context raises `RLS: no tenant or system context` instead of returning nothing (ADR-004). Two tables differ, as ADR-010 records: `memberships` also admits the user context for the user's own rows, and `tenants`, keyed by `id`, admits the organizations the user belongs to; in user context both are read-only. The catalog test checks each table's exact policy. Cross-tenant work uses `withSystem(reason, …)`, which logs the reason and switches to that role for its transaction; the role has exactly the app's rights, which the catalog test holds. The app role can't bypass RLS, delete rows or change the schema, and web and worker refuse to start if it could (NFR-SEC-4).
 
 ## Plans and entitlements
 

@@ -53,7 +53,9 @@ async function grantSeats(ownerEmail: string): Promise<void> {
   await client.connect();
   try {
     await client.query('BEGIN');
+    // System context, as withSystem opens it: the flag and the system role (ADR-056).
     await client.query(`SET LOCAL app.rls_system = 'on'`);
+    await client.query(`SET LOCAL ROLE comprobify_system`);
     await client.query(
       `INSERT INTO tenant_feature_overrides
          (tenant_id, feature_key, feature_kind, effect, limit_value, reason, created_by)
@@ -79,7 +81,9 @@ async function grantFeature(ownerEmail: string, feature: string, reason: string)
   await client.connect();
   try {
     await client.query('BEGIN');
+    // System context, as withSystem opens it: the flag and the system role (ADR-056).
     await client.query(`SET LOCAL app.rls_system = 'on'`);
+    await client.query(`SET LOCAL ROLE comprobify_system`);
     await client.query(
       `INSERT INTO tenant_feature_overrides
          (tenant_id, feature_key, feature_kind, effect, limit_value, reason, created_by)

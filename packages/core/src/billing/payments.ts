@@ -521,7 +521,8 @@ export async function getPayment(
       .select()
       .from(schema.paymentProofs)
       .where(and(eq(schema.paymentProofs.paymentId, row.id), eq(schema.paymentProofs.active, true)))
-      .orderBy(asc(schema.paymentProofs.createdAt));
+      // Files sent together share a time; the id, a uuidv7, keeps the order they came in.
+      .orderBy(asc(schema.paymentProofs.createdAt), asc(schema.paymentProofs.id));
     return { ...(await viewsOf(tx.db, [row]))[0]!, proofs: proofs.map(proofView) };
   });
 }
@@ -756,7 +757,8 @@ export async function paymentForReview(
       .select()
       .from(schema.paymentProofs)
       .where(eq(schema.paymentProofs.paymentId, row.id))
-      .orderBy(asc(schema.paymentProofs.createdAt));
+      // Files sent together share a time; the id, a uuidv7, keeps the order they came in.
+      .orderBy(asc(schema.paymentProofs.createdAt), asc(schema.paymentProofs.id));
     return {
       ...(await viewsOf(tx, [row]))[0]!,
       realTenantId: row.tenantId,

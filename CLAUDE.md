@@ -88,8 +88,8 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 5. **Errors are `DomainError` with a stable `code`** (NFR-ARCH-6).
 6. **Permissions are enforced in core.** Page and action checks are extra layers, never the only one (FR-ROLE-3).
 7. **All data access goes through `withTenant`, `withUser` or `withSystem(reason, …)`** (NFR-SEC-2). `withUser` is for identity lookups only: the user's own memberships and organizations (ADR-010). System context needs a real reason string and is logged; the super admin area uses it for cross-tenant reads. The one exception is `db.identity`, for the global identity tables only (ADR-009).
-8. **Every tenant-owned table has `tenant_id` and forced RLS with the fail-loud policy** (NFR-SEC-1). Use `app_enable_tenant_rls()` in the migration; the catalog test fails otherwise.
-9. **The app role is never a superuser or `BYPASSRLS`** (NFR-SEC-4). Migrations run as the owner role, and the app refuses to boot on a role that bypasses RLS.
+8. **Every tenant-owned table has `tenant_id` and forced RLS with the fail-loud policies** (NFR-SEC-1). Use `app_enable_tenant_rls()` in the migration; the catalog test fails otherwise.
+9. **The app role is never a superuser or `BYPASSRLS`** (NFR-SEC-4). Migrations run as the owner role, and the app refuses to boot on a role that bypasses RLS. System context switches to `comprobify_system` for its transaction (ADR-056): a right granted to or revoked from the app goes to both roles, or the catalog test fails.
 10. **Enqueue jobs in the same transaction as the business write**, through the transaction handle. Never send from the pooled connection after commit. The one exception is Better Auth's emails, whose write isn't ours (ADR-009).
 11. **Job handlers are idempotent** (NFR-JOB-1): re-fetch by id, check state, then act. Schedules are declared in code with an explicit time zone (NFR-JOB-2).
 12. **No hard deletes.** Use status or `active`. The app role has no `DELETE` grant on application tables. Twin reset is the one exception, through the `app_reset_twin` function only (PRD glossary, ADR-043).
@@ -150,6 +150,8 @@ Found while setting up this repo:
 30. Importing a constant from a `'use client'` file into a server component. It arrives as a client reference, not the value, so a lookup quietly returns `undefined`. Shared constants go in a plain module both can import.
 31. Leaving a database pool's size unset. node-postgres allows 10 a pool, and each process has two (its queries' and pg-boss's), which is more than the smallest cluster's 22 together. Every pool takes its share of the budget (ADR-054).
 32. Telling a company once per document from a sweep. A day of SRI's silence is hundreds of emails, and Mailgun disables the account. A sweep tells each company once, with the count (ADR-055).
+33. Putting an `OR` in an RLS policy. Postgres can't use either side as an index condition, so a query that leaves the tenant to RLS reads every company's rows, and a plpgsql check in it runs once a row. The tenant policy is one equality on a subquery; system context is a role of its own (ADR-056).
+34. Loading every row into the web to show a page of them. A page reads what it shows, and sums are worked out in Postgres (ADR-024, ADR-053).
 
 **Left behind on purpose** (never port): reserved API keys and pool, `requireInternalService` and the BFF secret, P12-based recovery and `alreadyLinked`, promotion key mirroring, tenant = API key identity, duplicated rows across databases, the notification-sync webhook receiver, the `sandbox` schema and `tenants.sandbox`, RabbitMQ with `pending_effects` and its sweep, droplet cron jobs, two migration tools.
 

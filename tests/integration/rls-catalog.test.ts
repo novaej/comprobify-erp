@@ -51,7 +51,8 @@ describe('RLS catalog', () => {
     await expect(catalog()).resolves.toEqual([
       `${table}: RLS is not enabled`,
       `${table}: RLS is not forced`,
-      `${table}: standard policy is missing`,
+      `${table}: policy tenant_isolation is missing or changed`,
+      `${table}: policy system_access is missing or changed`,
     ]);
   });
 
@@ -67,7 +68,28 @@ describe('RLS catalog', () => {
       await owner.query(`DROP POLICY tenant_isolation ON public.${name}`);
       await owner.query(`CREATE POLICY tenant_isolation ON public.${name} USING (true)`);
     });
-    await expect(catalog()).resolves.toEqual([`${table}: standard policy is missing`]);
+    await expect(catalog()).resolves.toEqual([
+      `${table}: policy tenant_isolation is missing or changed`,
+    ]);
+  });
+
+  // ADR-056: the system policy must stay with the system role and the owner.
+  it('reports a system policy given to everyone', async () => {
+    const table = await withProbe('system', true, (owner, name) =>
+      owner.query(`ALTER POLICY system_access ON public.${name} TO public`),
+    );
+    await expect(catalog()).resolves.toEqual([
+      `${table}: policy system_access is missing or changed`,
+    ]);
+  });
+
+  it('reports a right the app has and the system role lacks', async () => {
+    const table = await withProbe('rights', true, (owner, name) =>
+      owner.query(`GRANT TRUNCATE ON public.${name} TO comprobify_app`),
+    );
+    await expect(catalog()).resolves.toEqual([
+      `${table}: TRUNCATE is granted to the app role only (ADR-056)`,
+    ]);
   });
 
   it('reports an extra permissive policy', async () => {
