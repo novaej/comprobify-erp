@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- The web built a new query builder, walking the whole schema, for every transaction, a tenth of its CPU; it now keeps one per database connection. The actor's subscription is read once a request, not twice (ADR-053).
+
 - Pages slowed as a company grew, and slowed every other company with it: the row-level security policy had an `OR` Postgres can't use as an index condition, so a query that left the tenant to it read every company's rows, and ran its check once a row. The tenant policy is now a plain equality; system context switches to a new `comprobify_system` role for its transaction, which must be created on each cluster before deploying (`docs/deployment.md`; locally, `pnpm db:setup` creates it) (NFR-PERF-1, ADR-056).
 - The receivables page loaded every authorized invoice into the web to work out the balances, 2.8 seconds at 50,000 on staging. Postgres now works them out, and the page reads the sums and the 50 rows it shows (FR-SAL-10, ADR-024).
 - A page no longer writes to find that its session's start was already recorded.

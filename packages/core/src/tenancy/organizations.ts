@@ -257,7 +257,7 @@ export async function resolveActor(
       .where(and(eq(memberships.userId, input.userId), eq(memberships.active, true)));
     if (!row) throw new DomainError('NOT_A_MEMBER', 'Not a member of this organization');
     // Both are mirrored in the twin, so it is blocked with its company.
-    const { status } = await subscriptionState(tx, input.tenantId, input.clock.now());
+    const state = await subscriptionState(tx, input.tenantId, input.clock.now());
     return {
       tenantId: input.tenantId,
       tenantMode: row.mode,
@@ -265,9 +265,13 @@ export async function resolveActor(
       permissions: permissionsFor(row.role),
       issuePointIds: await restrictedIssuePoints(tx, input.userId),
       // FR-PLAN-4: once per request; the twin reads its own mirrored rows.
-      entitlements: await loadEntitlements(tx, input.tenantId, input.clock.now()),
+      entitlements: await loadEntitlements(tx, input.tenantId, input.clock.now(), state),
       standing:
-        row.status === 'SUSPENDED' ? 'SUSPENDED' : status === 'PAST_DUE' ? 'PAST_DUE' : 'GOOD',
+        row.status === 'SUSPENDED'
+          ? 'SUSPENDED'
+          : state.status === 'PAST_DUE'
+            ? 'PAST_DUE'
+            : 'GOOD',
       clock: input.clock,
     };
   });

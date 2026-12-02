@@ -50,6 +50,18 @@ const CONNECT_TIMEOUT_MS = 10_000;
 
 const uuid = z.uuid();
 
+// One Drizzle instance per pooled connection, kept as long as the connection: building one walks
+// the whole schema, which was a tenth of the web's CPU when done for every transaction.
+const instances = new WeakMap<PoolClient, NodePgDatabase<typeof schema>>();
+function drizzleFor(client: PoolClient): NodePgDatabase<typeof schema> {
+  let db = instances.get(client);
+  if (!db) {
+    db = drizzle({ client, schema });
+    instances.set(client, db);
+  }
+  return db;
+}
+
 async function inTransaction<T>(
   pool: Pool,
   setContext: (client: PoolClient) => Promise<unknown>,
@@ -61,7 +73,7 @@ async function inTransaction<T>(
     await client.query('BEGIN');
     await setContext(client);
     const result = await fn({
-      db: drizzle({ client, schema }),
+      db: drizzleFor(client),
       // eslint-disable-next-line no-restricted-syntax -- the wrapper itself; its callers are checked
       executeSql: (text, values) => client.query(text, values),
     });
