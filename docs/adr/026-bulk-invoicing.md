@@ -35,7 +35,15 @@ FR-BULK-1 to FR-BULK-4 ask for batches of invoices made by the worker, one by on
 
 `pnpm test:bulk-gate` (on a freshly reset test database, 2026-11-09) runs the real queues and handlers over a mock SRI that answers in 50 ms. A company's 1,000-order batch with its quota at 800 ended with 800 invoices authorized and 200 items failed with `QUOTA_EXCEEDED`, the batch completed, in 670 seconds (1.19 invoices a second). Another company issuing 20 single invoices, one a second, took 17.7 s at the median and 19.9 s at p95 alone, and 17.6 s and 20.0 s beside the batch: a p95 ratio of 1.00 against the 2× NFR-PERF-3 allows. The 17 seconds are the first authorization check, 15 seconds after reception (`QUICK_CHECK_DELAYS`), not the queues.
 
-The throughput is the room divided by how long an invoice stays in flight: with 50 in flight and about 18 seconds to a final answer, plus up to 5 seconds before the feeder notices a freed slot, a lone company's batch moves at about 1 invoice a second at these defaults. At that rate 10,000 invoices take about 2.5 hours. The caps are the knob; the Milestone 10 load test sets them against what SRI accepts.
+The throughput is the room divided by how long an invoice stays in flight: with 50 in flight and about 18 seconds to a final answer, plus up to 5 seconds before the feeder notices a freed slot, a lone company's batch moves at about 1 invoice a second at these defaults. At that rate 10,000 invoices take about 2.5 hours. The caps are the knob.
+
+## Load test result
+
+On staging (1 vCPU, 2 GB, mock SRI; 2026-12-04), `perf bulk` ran a 10,000-invoice CSV batch in one company beside another company's 20 single invoices (ADR-053). All 10,000 were authorized and none failed, in 85 minutes: 1.97 invoices a second, steady from the first minute to the last. The single invoices took 16.6 s at the median and 20.5 s at p95 alone, and 17.9 s and 22.4 s beside the batch: a p95 ratio of 1.09 against the 2× NFR-PERF-3 allows.
+
+The rate is twice the estimate above: with 50 in flight, an invoice spends about 25 seconds there, most of it the 15-second wait before the first authorization check. A company's batch therefore moves at about `perCompany` ÷ 25 seconds, so 1,000 invoices take about 8 minutes.
+
+**The caps stay at 50 per company, 150 overall, and the feeder's 5 seconds.** They keep another company's invoices within 10% of their time alone, and 2 a second is about 7,000 invoices an hour for one company, more than the launch needs. The mock answers at once, so the run says nothing about what SRI itself accepts. Raising `perCompany` is the knob for faster batches, decided from production's own answer times, not from this run.
 
 ## Consequences
 
