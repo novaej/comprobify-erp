@@ -35,7 +35,7 @@ alias perf='docker compose run --rm worker node --import tsx src/perf.ts'
    docker logs -f perf-bulk
    ```
    It prints the batch's counts every minute, then `PERF BULK RESULTS` and `NFR-PERF-3: met` or `NOT met`. Remove it after: `docker rm perf-bulk`.
-5. **Send me the output** of steps 1, 3 and 4. I record it below and in ADR-013 and ADR-026, and set the bulk caps from it.
+5. **Record the output** below: `signing` also in ADR-013, `pages` in ADR-053, `bulk` in ADR-026, whose bulk caps it informs.
 
 The load companies are **Carga Grande S.A.** and **Carga Pequeña S.A.**, owned by `carga@example.com`. Their rows stay on staging, which is deleted at the cutover.
 
@@ -46,3 +46,5 @@ The load companies are **Carga Grande S.A.** and **Carga Pequeña S.A.**, owned 
 | 2026-11-29 | `signing` | 1, 20 and 200 lines | About 15, 21 and 30 ms an invoice, the XSD check most of it (ADR-013) |
 | 2026-12-02 | `pages --users 1` | 50,000 invoices | p50 220–360 ms a page, receivables 780 ms; p95 up to 1.3 s (ADR-053) |
 | 2026-12-02 | `pages` | 50,000 invoices, 20 users | 4.1 pages a second, the web at 63–85% of the one vCPU; p95 4.9–7.9 s, as pages wait for the CPU. A baseline: launch is one company (ADR-053) |
+| 2026-12-04 | `pages` | 50,000 invoices, 20 users | 4.15 pages a second, within noise of the run before after the web's query-builder fix; p50 3.1–3.8 s, receivables 5.2 s. Invoices beside them 183 ms p50, 488 ms p95 (ADR-053) |
+| 2026-12-04 | `bulk` | 10,000 invoices beside 20 single ones | All authorized in 85 minutes, 1.97 a second. Single invoices p95 20.5 s alone, 22.4 s beside: ratio 1.09, NFR-PERF-3 met. Caps unchanged (ADR-026) |

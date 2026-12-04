@@ -49,7 +49,9 @@ After that, on staging with 50,000 invoices:
 - **One user:** p50 220–360 ms a page, receivables 780 ms. A database round trip is 1.7 ms on the private network, and the sign-in page, which reads nothing, takes 77 ms. The rest is the shell's 25 or so trips per page and rendering on the shared vCPU.
 - **20 users:** 4.1 pages a second, against the 2 before the RLS fix. The web used 63–85% of the one vCPU, so the droplet's CPU is the limit, at about 200 ms of web CPU a page. The users ask for about 20 a second, so pages waited in line for 3 to 8 seconds.
 
-The web then built a Drizzle instance, walking the whole schema, for every transaction: a tenth of its CPU. It keeps one per pooled connection now, and the actor reads the subscription once, for about 12% less CPU a page.
+The web then built a Drizzle instance, walking the whole schema, for every transaction: a tenth of its CPU. It keeps one per pooled connection now, and the actor reads the subscription once, for about 12% less CPU a page locally. On staging the 20-user run after it served 4.15 pages a second, within noise of the 4.1 before, with p50 3.1–3.8 s (receivables 5.2 s) and invoice creation at 183 ms p50, 488 ms p95. The vCPU is still the limit, and the load generator takes part of it.
+
+**Bulk, on staging** (2026-12-04): the 10,000-invoice batch finished in 85 minutes, all authorized, at 1.97 invoices a second. Another company's single invoices took 20.5 s at p95 alone and 22.4 s beside it, a ratio of 1.09: NFR-PERF-3 is met. The caps stay as they are (ADR-026).
 
 **The figures are a baseline, not a gate the launch waits on.** The owner's decision: production starts with the owner's company alone, and more companies may come later, with no date. 20 users clicking every second is PRD 9.1's two-year peak, which one vCPU can't serve, and sizing for it now would cost far more than the launch needs. The figures say what a vCPU serves (about 4 pages a second today), and PRD 9.2's path applies when real load calls for it: a larger droplet first, then the worker on its own.
 

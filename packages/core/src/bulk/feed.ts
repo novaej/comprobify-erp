@@ -7,7 +7,8 @@ import { FINAL_DOCUMENT_STATUSES } from './status';
 // FR-BULK-4, NFR-PERF-3 (ADR-026): fair queuing. Items are not all queued at once: the feeder
 // puts a few at a time on the queue, taking turns between companies, so the invoices a batch
 // makes never outnumber what SRI is answering and a company's single invoice waits behind a
-// few documents, not thousands. The caps are tuned at the production-readiness load test.
+// few documents, not thousands. The caps held another company's p95 within 10% beside a
+// 10,000-invoice batch on staging; raise perCompany from SRI's real answer times (ADR-026).
 export type BulkLimits = {
   // Items one company may have in flight: being made, or made and not yet answered by SRI.
   perCompany: number;
