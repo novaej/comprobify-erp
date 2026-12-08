@@ -2,6 +2,8 @@
 
 How the system runs locally, on staging and in production (ADR-048). Backups, restoring and the quarterly drill are in [docs/guides/backups-and-restore.md](guides/backups-and-restore.md).
 
+Every GitHub secret and variable, and each environment's `RUNTIME_ENV`, is listed in [deployment-reference.md](deployment-reference.md).
+
 ## Environments
 
 | | Hosts | Droplet | Postgres | Deploys |

@@ -237,6 +237,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `tests/e2e/smoke.spec.ts` | Playwright smoke test |
 | `Dockerfile`, `infra/compose.yaml` | The image and the local stack |
 | `infra/terraform/`, `infra/deploy/`, `.github/workflows/` | Staging and production: the droplet and the stack on it (ADR-048); the pipeline: `ci.yml` (pull requests), `main.yml` (a merge to `main`: E2E and staging's Terraform), `deploy-staging.yml` (staging, by hand), `production.yml` (a Release), `infrastructure.yml` and `infrastructure-job.yml`, `deploy.yml` (ADR-051); `apps/web/src/lib/hosts.ts` splits the landing and app hosts |
+| `docs/deployment.md`, `docs/deployment-reference.md` | Bringing an environment up; every GitHub secret and variable and each environment's `RUNTIME_ENV` |
 | `docs/guides/git-flow.md` | Branches, pull requests, releases, hotfixes and the GitHub rulesets |
 | `apps/worker/src/perf.ts`, `docs/guides/load-test.md` | The load test and its procedure and results (ADR-053) |
 | `docs/security-review.md` | The security reviews: each finding, its severity and fix, and what was checked |
