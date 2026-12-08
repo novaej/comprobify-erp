@@ -20,7 +20,7 @@
     "@comprobify/config": "workspace:*",
     "@comprobify/core": "workspace:*",
     "@comprobify/db": "workspace:*",
-    "@sentry/node": "11.13.0",
+    "@sentry/node": "11.16.0",
     "pg": "8.23.1",
     "tsx": "4.23.15"
   },
