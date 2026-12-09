@@ -35,7 +35,9 @@ test.describe('the public pages', () => {
     await expect(page.getByText('$9,90').first()).toBeVisible();
     // A plan lists only what it adds, and the page shows what the bundle saves (placeholders).
     await expect(page.getByText('Todo lo de Emprende, más:')).toBeVisible();
-    await expect(page.getByText('ahorras $15/mes frente a agregarlos al plan Emprende')).toBeVisible();
+    await expect(
+      page.getByText('ahorras $15/mes frente a agregarlos al plan Emprende'),
+    ).toBeVisible();
     await page.getByRole('button', { name: /Anual/ }).click();
     // Yearly is ten months for twelve (FR-BILL-1): 9.90 x 10.
     await expect(page.getByText('$99', { exact: false }).first()).toBeVisible();
