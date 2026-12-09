@@ -812,7 +812,8 @@
       "cancelDescription": "Mantienes todo hasta el {date}; después la empresa pasa al plan Gratis. Puedes cambiar de idea hasta entonces.",
       "cancelled": "Suscripción cancelada",
       "finishPayment": "Termina o cancela el pago pendiente antes de pedir otro cambio.",
-      "managed": "Comprobify gestiona tu plan Personalizado. Para cambiarlo, escríbenos."
+      "managed": "Comprobify gestiona tu plan Personalizado. Para cambiarlo, escríbenos.",
+      "upcoming": "El precio de {plan} cambia a ${monthly} al mes desde el {date}: tus renovaciones desde esa fecha se cobran al nuevo precio."
     },
     "seats": {
       "title": "Usuarios adicionales",
@@ -825,7 +826,8 @@
       "changeDescription": "Agregar se cobra por los días que quedan del periodo (${price} al mes cada uno); quitar aplica al final del periodo.",
       "field": "Usuarios adicionales",
       "submit": "Guardar",
-      "done": "Usuarios adicionales actualizados"
+      "done": "Usuarios adicionales actualizados",
+      "upcoming": "Desde el {date}, ${price} al mes."
     },
     "addOns": {
       "title": "Módulos adicionales",
@@ -842,7 +844,8 @@
       "dropTitle": "Quitar el módulo",
       "dropDescription": "Lo mantienes hasta el {date}; la renovación ya no lo incluye.",
       "bought": "Listo. Ya puedes pagarlo para activarlo.",
-      "dropped": "El módulo sale al final del periodo"
+      "dropped": "El módulo sale al final del periodo",
+      "upcoming": "Cambia a ${price} al mes desde el {date}."
     },
     "packs": {
       "title": "Paquetes de comprobantes",

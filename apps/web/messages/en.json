@@ -812,7 +812,8 @@
       "cancelDescription": "You keep everything until {date}; then the company moves to the Free plan. You can change your mind until then.",
       "cancelled": "Subscription cancelled",
       "finishPayment": "Finish or cancel the open payment before asking for another change.",
-      "managed": "Comprobify manages your Custom plan. Write to us to change it."
+      "managed": "Comprobify manages your Custom plan. Write to us to change it.",
+      "upcoming": "The price of {plan} changes to ${monthly} a month from {date}: your renewals from that date are charged at the new price."
     },
     "seats": {
       "title": "Extra users",
@@ -825,7 +826,8 @@
       "changeDescription": "Adding is charged for the days left in the period (${price} a month each); removing applies at the end of the period.",
       "field": "Extra users",
       "submit": "Save",
-      "done": "Extra users updated"
+      "done": "Extra users updated",
+      "upcoming": "From {date}, ${price} a month."
     },
     "addOns": {
       "title": "Add-on modules",
@@ -842,7 +844,8 @@
       "dropTitle": "Remove the module",
       "dropDescription": "You keep it until {date}; the renewal no longer includes it.",
       "bought": "Done. You can pay it now to activate it.",
-      "dropped": "The module leaves at the end of the period"
+      "dropped": "The module leaves at the end of the period",
+      "upcoming": "Changes to ${price} a month from {date}."
     },
     "packs": {
       "title": "Document packs",

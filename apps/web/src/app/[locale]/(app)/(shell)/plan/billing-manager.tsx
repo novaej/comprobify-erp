@@ -224,6 +224,15 @@ export function PlanSection({
         <p className="rounded-md bg-muted/40 px-3 py-2 text-sm" aria-live="polite">
           {quoteText}
         </p>
+        {chosen?.upcoming && (
+          <p className="text-sm text-warning" aria-live="polite">
+            {t('upcoming', {
+              plan: name(chosen),
+              monthly: chosen.upcoming.monthly,
+              date: day(chosen.upcoming.on),
+            })}
+          </p>
+        )}
       </FormDialog>
 
       <ConfirmDialog
@@ -276,7 +285,14 @@ export function SeatsSection({
   return (
     <SectionCard
       title={t('title')}
-      description={t('description', { price: seatMonthly })}
+      description={
+        overview.seatUpcoming
+          ? `${t('description', { price: seatMonthly })} ${t('upcoming', {
+              price: overview.seatUpcoming.monthly,
+              date: day(overview.seatUpcoming.on),
+            })}`
+          : t('description', { price: seatMonthly })
+      }
       action={
         flags.canManage && active ? (
           <Button
@@ -376,6 +392,11 @@ export function AddOnsSection({
             <span className="text-xs text-muted-foreground">
               {t('price', { price: addOn.monthly })}
             </span>
+            {addOn.upcoming && (
+              <span className="text-xs text-warning">
+                {t('upcoming', { price: addOn.upcoming.monthly, date: day(addOn.upcoming.on) })}
+              </span>
+            )}
             <span className="ml-auto flex items-center gap-2">
               {addOn.state === 'ACTIVE' && <ToneBadge tone="success">{t('active')}</ToneBadge>}
               {addOn.state === 'LEAVING' && (
@@ -408,7 +429,14 @@ export function AddOnsSection({
         description={
           acting?.drop
             ? t('dropDescription', { date: day(subscription.periodEnd ?? '') })
-            : t('buyDescription', { price: target?.monthly ?? '' })
+            : [
+                t('buyDescription', { price: target?.monthly ?? '' }),
+                target?.upcoming
+                  ? t('upcoming', { price: target.upcoming.monthly, date: day(target.upcoming.on) })
+                  : '',
+              ]
+                .join(' ')
+                .trim()
         }
         detail={target ? name(target) : undefined}
         confirmLabel={acting?.drop ? t('drop') : t('buy')}

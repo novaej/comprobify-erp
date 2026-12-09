@@ -2,12 +2,14 @@ import { and, asc, eq, isNull, schema, type Database } from '@comprobify/db';
 import { ecuadorDate, requirePermission, type ActorContext } from '../kernel';
 import { inCompany, listPaymentsIn, type PaymentView } from './payments';
 import { packBalance } from './packs';
-import { priceOn, YEARLY_MONTHS } from './prices';
+import { priceOn, upcomingPrice, YEARLY_MONTHS } from './prices';
 
 // FR-BILL-1, FR-BILL-5, FR-BILL-7: what the company's billing page shows and offers, at today's
 // prices before IVA. Core still decides every change; this only lists what may be asked for.
 
 type Named = { key: string; nameEs: string; nameEn: string };
+
+type Upcoming = { monthly: string; on: string } | null;
 
 export type BillingOverview = {
   subscription: {
@@ -24,19 +26,25 @@ export type BillingOverview = {
     // What the renewal brings in, from the period end (ADR-030).
     pending: { plan: Named | null; interval: 'MONTHLY' | 'YEARLY' | null; seats: number | null };
   };
-  plans: (Named & { monthly: string; yearly: string })[];
+  // A price announced for later, by its monthly amount: shown before the company pays (FR-BILL-6).
+  plans: (Named & { monthly: string; yearly: string; upcoming: Upcoming })[];
   addOns: (Named & {
     monthly: string;
+    upcoming: Upcoming;
     // Bought and kept, bought and leaving, or not bought.
     state: 'ACTIVE' | 'LEAVING' | 'AVAILABLE';
     // The Ecuador date a leaving one goes: its own, not the period's (Gratis has none).
     leavesOn: string | null;
   })[];
   seatMonthly: string | null;
+  seatUpcoming: Upcoming;
   packs: { size: number; price: string }[];
   packsLeft: number;
   payments: PaymentView[];
 };
+
+const shown = (next: Awaited<ReturnType<typeof upcomingPrice>>): Upcoming =>
+  next ? { monthly: next.amount.toFixed(2), on: next.on } : null;
 
 export async function billingOverview(ctx: ActorContext, db: Database): Promise<BillingOverview> {
   requirePermission(ctx, 'billing.read');
@@ -68,6 +76,7 @@ export async function billingOverview(ctx: ActorContext, db: Database): Promise<
         ...named(plan),
         monthly: price.toFixed(2),
         yearly: price.mul(YEARLY_MONTHS).toFixed(2),
+        upcoming: shown(await upcomingPrice(tx, { kind: 'PLAN', planId: plan.id }, today)),
       });
     }
 
@@ -103,6 +112,7 @@ export async function billingOverview(ctx: ActorContext, db: Database): Promise<
       addOns.push({
         ...named(module),
         monthly: price.toFixed(2),
+        upcoming: shown(await upcomingPrice(tx, { kind: 'MODULE', moduleId: module.id }, today)),
         state: !item ? 'AVAILABLE' : item.removesAt ? 'LEAVING' : 'ACTIVE',
         leavesOn: item?.removesAt ? ecuadorDate(item.removesAt) : null,
       });
@@ -139,6 +149,7 @@ export async function billingOverview(ctx: ActorContext, db: Database): Promise<
       plans: offered,
       addOns,
       seatMonthly: seat?.toFixed(2) ?? null,
+      seatUpcoming: seat ? shown(await upcomingPrice(tx, { kind: 'SEAT' }, today)) : null,
       packs,
       packsLeft: await packBalance(tx, tenantId),
       payments: await listPaymentsIn(tx, tenantId),

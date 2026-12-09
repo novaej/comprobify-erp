@@ -8,6 +8,7 @@ export {
   publishPrice,
   publishPriceInput,
   syncPrices,
+  tellUpcomingRises,
   YEARLY_MONTHS,
 } from './prices';
 export type { DraftPriceInput, PriceLine, PricedThing, PublishPriceInput } from './prices';
