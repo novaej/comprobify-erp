@@ -8,7 +8,7 @@ test.describe('the public pages', () => {
 
   test('the landing page shows the product, the plans and a way in', async ({ page }) => {
     await page.goto('/es');
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('Facturación electrónica');
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('Factura con el SRI');
     await expect(page.getByRole('heading', { name: 'Empieza en tres pasos' })).toBeVisible();
     // The teaser reads live prices: the placeholder for Emprende (STARTER) is $9,90 + IVA.
     await expect(page.getByText('$9,90').first()).toBeVisible();
@@ -20,10 +20,11 @@ test.describe('the public pages', () => {
     const first = page.getByRole('button', { name: 'Crea tu cuenta gratis' });
     await first.click();
     await expect(first).toHaveAttribute('aria-current', 'step');
+    await expect(page.getByRole('heading', { level: 3, name: 'Inventario' })).toBeVisible();
     // The FAQ opens and closes with no script.
-    const question = page.getByText('¿Solo sirve para facturar?');
+    const question = page.getByText('¿Puedo empezar solo con facturación?');
     await question.click();
-    await expect(page.getByText('Cada plan incluye algunos módulos')).toBeVisible();
+    await expect(page.getByText('sin cambiar de sistema', { exact: false })).toBeVisible();
     await look(page, 'landing');
   });
 
@@ -32,6 +33,9 @@ test.describe('the public pages', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Planes y precios' })).toBeVisible();
     await expect(page.getByRole('heading', { level: 2, name: 'Emprende' })).toBeVisible();
     await expect(page.getByText('$9,90').first()).toBeVisible();
+    // A plan lists only what it adds, and the page shows what the bundle saves (placeholders).
+    await expect(page.getByText('Todo lo de Emprende, más:')).toBeVisible();
+    await expect(page.getByText('ahorras $15/mes frente a agregarlos al plan Emprende')).toBeVisible();
     await page.getByRole('button', { name: /Anual/ }).click();
     // Yearly is ten months for twelve (FR-BILL-1): 9.90 x 10.
     await expect(page.getByText('$99', { exact: false }).first()).toBeVisible();

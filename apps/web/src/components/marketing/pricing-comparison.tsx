@@ -38,6 +38,18 @@ export function PricingComparison({
     { label: t('compare.rows.issuePoints'), cell: (plan) => count(plan.limits.issuePoints) },
   ];
 
+  const groupRow = (label: string) => (
+    <tr className="border-b border-border bg-muted/50">
+      <th
+        scope="colgroup"
+        colSpan={plans.length + 1}
+        className="sticky left-0 p-3 px-4 text-left text-xs font-medium tracking-wide text-muted-foreground uppercase"
+      >
+        {label}
+      </th>
+    </tr>
+  );
+
   // Every module any plan includes, in the order the plans list them.
   const modules = new Map<string, { key: string; nameEs: string; nameEn: string }>();
   for (const plan of plans) for (const item of plan.modules) modules.set(item.key, item);
@@ -83,6 +95,7 @@ export function PricingComparison({
             </tr>
           </thead>
           <tbody>
+            {groupRow(t('sections.limits'))}
             {rows.map((row) => (
               <tr key={row.label} className="border-b border-border">
                 <th
@@ -98,6 +111,9 @@ export function PricingComparison({
                 ))}
               </tr>
             ))}
+          </tbody>
+          <tbody>
+            {groupRow(t('sections.modules'))}
             {[...modules.values()].map((item) => (
               <tr key={item.key} className="border-b border-border last:border-b-0">
                 <th

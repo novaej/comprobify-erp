@@ -36,7 +36,7 @@ Steps in order; the gate is in PRD section 15.
 ## Upcoming milestones
 
 - [ ] 10. Production readiness and cutover
-- [ ] 11+. Post-MVP: retención, liquidación de compra and received XML import; public API, API keys, webhooks, MCP, OAuth, developer docs, Integración plans With webhooks, a `WEBHOOKS_DISABLED` switch so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
+- [ ] 11+. Post-MVP: Reportes avanzados, coming soon until then and still in Empresa (ADR-011: decide what it adds over the basic reports, then make it available); retención, liquidación de compra and received XML import; public API, API keys, webhooks, MCP, OAuth, developer docs, Integración plans With webhooks, a `WEBHOOKS_DISABLED` switch so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
 
 ## Before agreements are switched on
 

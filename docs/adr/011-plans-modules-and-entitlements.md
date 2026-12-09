@@ -81,7 +81,7 @@ Milestone 2 creates the subscription and its items without payments, so the bill
 | Compras | `PURCHASE_ORDERS`, `PROVIDERS` | Available |
 | Ventas | `SALE_ORDERS`, `RECEIVABLES` | Available |
 | Facturación masiva | `BULK_INVOICING` | Available |
-| Reportes avanzados | `REPORTS_ADVANCED` | Available |
+| Reportes avanzados | `REPORTS_ADVANCED` | Coming soon |
 | Retenciones | `DOC_TYPE_07`, `PROVIDERS` | Coming soon |
 | Liquidaciones de compra | `DOC_TYPE_03`, `PROVIDERS` | Coming soon |
 | Comprobantes recibidos | `RECEIVED_DOCS_IMPORT`, `PROVIDERS` | Coming soon |
@@ -89,6 +89,8 @@ Milestone 2 creates the subscription and its items without payments, so the bill
 | Asistentes IA | `MCP_READ`, `MCP_WRITE` | Coming soon |
 
 "Available" means sellable once its milestone ships; until then the key gates nothing.
+
+Reportes avanzados went back to coming soon before launch (migration 0080): nothing checked its key, so it was sold for nothing. Empresa keeps it, and gets it when it ships; Milestone 11 decides what it adds over the basic reports, which every plan keeps because the monthly declaration needs them. The ideas: margins from the weighted average cost, sales by client, product or branch against an earlier period, XLSX, and the accountant's ZIP emailed each month.
 
 | Plan | Modules | Documents/month | Users | Branches / issue points per branch |
 |---|---|---|---|---|

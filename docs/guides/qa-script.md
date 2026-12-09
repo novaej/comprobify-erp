@@ -248,6 +248,7 @@ Seen signed out, so use a private window. They need no company; run them any tim
 | # | Do | Expect |
 |---|---|---|
 | 1 | http://localhost:3000 | The landing page in Spanish: the headline, a sample invoice that steps through Firmado, Recibido, Autorizado and stamps "Autorizado por el SRI", three short points, **Crear cuenta gratis** |
+| 1a | Scroll to **Todo tu negocio, conectado** | Six modules (Facturación electrónica, Ventas y cobros, Compras, Inventario, Facturación masiva, Reportes), each with a line on what it does, and **Ver qué incluye cada plan** leading to Precios |
 | 2 | **Ver cómo funciona**, and the header's **Cómo empezar** | Scrolls to the three steps. After a moment the picture beside them goes from sign-up to company to invoice, one every two seconds, and the line fills. Clicking a step's circle shows its picture |
 | 3 | Look at the comprobantes strip | Factura, Nota de crédito and Guía de remisión ticked; Retención and Liquidación de compra marked as coming |
 | 4 | Look at the plans | Gratis, Emprende, Negocio, Empresa with prices before IVA and their monthly documents; one marked **Más popular** |
@@ -262,10 +263,10 @@ Seen signed out, so use a private window. They need no company; run them any tim
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Header → **Precios** | The four plans with prices before IVA ("+ IVA"), their limits and the modules each includes |
+| 1 | Header → **Precios** | The four plans with prices before IVA ("+ IVA"), each card in two blocks: **Límites**, then **Módulos**. From Emprende on, a card says "Todo lo de (the plan before), más:" and lists only what it adds. Reportes avanzados is not listed anywhere (coming soon) |
 | 2 | **Anual** | Prices are ten months' worth; "Equivalente a … /mes" appears; documents become a year's worth |
-| 3 | Look under the cards | The extra-user price, the payment methods, the add-on modules with prices |
-| 4 | **Compara los planes**: scroll the table sideways on the phone width | Limits and a tick or dash per module; the table scrolls inside itself, not the page |
+| 3 | Look under the cards | The extra-user price, the payment methods, the add-on modules with prices, and a line saying what a plan saves against its modules bought as add-ons (with the placeholders: "El plan Negocio incluye Inventario, Compras y Ventas: ahorras $15/mes frente a agregarlos al plan Emprende."; Anual shows it a year) |
+| 4 | **Compara los planes**: scroll the table sideways on the phone width | A **Límites** group, then a **Módulos** group with a tick or dash per module; the table scrolls inside itself, not the page |
 | 5 | Signed in as Ana (after B1), open **Plan** in the sidebar (its page is titled "Plan y pagos") and click **Elegir un plan** (monthly and yearly) | The same plans, with the same prices before IVA as the public page: Emprende, Negocio and Empresa, monthly and yearly. Gratis is not offered there, since a free plan isn't bought |
 | 6 | As the operator, publish a new price for Negocio (N2, the earliest date), then reload the pricing page after 30 seconds | Negocio still shows today's price, with "El precio cambia a … a partir del …". With a date of today (a plan nobody pays) the new price shows instead |
 

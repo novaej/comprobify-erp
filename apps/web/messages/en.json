@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "SRI electronic invoicing — Ecuador"
+    "description": "Electronic invoicing and management for your business"
   },
   "common": {
     "retry": "Retry",
@@ -3878,12 +3878,12 @@
   },
   "landing": {
     "seo": {
-      "title": "Comprobify — Electronic invoicing and business management for Ecuador",
-      "description": "Issue, sign and authorize invoices, credit notes and delivery guides with the SRI, and manage inventory, purchasing and sales. Start free in the test environment."
+      "title": "Comprobify — Electronic invoicing and management for your business",
+      "description": "Invoice with the SRI and run sales, purchasing, inventory, collections and reports in one place. Start free in the test environment."
     },
     "hero": {
-      "title": "Electronic invoicing, without the headaches",
-      "subtitle": "Issue, sign and authorize documents directly with the SRI, and run your inventory, purchasing and sales in the same place.",
+      "title": "Invoice with the SRI and run your business in one place",
+      "subtitle": "Issue and authorize your documents directly with the SRI, and manage sales, purchasing, inventory and collections from the same account.",
       "cta": {
         "register": "Create a free account",
         "howItWorks": "See how it works"
@@ -3944,6 +3944,38 @@
           "statusSigned": "SIGNED",
           "statusReceived": "RECEIVED",
           "statusAuthorized": "AUTHORIZED"
+        }
+      }
+    },
+    "modules": {
+      "title": "Your whole business, connected",
+      "subtitle": "Every invoice, order and movement is recorded once and shows up everywhere else.",
+      "note": "Each plan includes some modules, and you add the rest when you need them.",
+      "cta": "See what each plan includes",
+      "items": {
+        "invoicing": {
+          "title": "Electronic invoicing",
+          "description": "Invoices, credit notes and delivery guides signed with your certificate and authorized by the SRI. Your customer gets the RIDE and the XML by email."
+        },
+        "sales": {
+          "title": "Sales and collections",
+          "description": "Sale orders that hold the stock and are invoiced in full or in parts. Record the payments you receive and review receivables by due date."
+        },
+        "purchasing": {
+          "title": "Purchasing",
+          "description": "Purchase orders you send to your provider as a PDF, and full or partial receipts that go straight into inventory."
+        },
+        "inventory": {
+          "title": "Inventory",
+          "description": "Stock per product with every movement recorded, weighted average cost, adjustments, opening stock and valuation."
+        },
+        "bulk": {
+          "title": "Bulk invoicing",
+          "description": "Issue hundreds of invoices at once, from sale orders or a CSV file, and follow each one until it is authorized."
+        },
+        "reports": {
+          "title": "Reports",
+          "description": "A dashboard with what matters this month, sales, tax and purchase reports on screen or as CSV, and a monthly ZIP for your accountant."
         }
       }
     },
@@ -4029,12 +4061,12 @@
         "answer": "You can pay by bank transfer or by card. With a transfer we show you the account details, you make the payment and upload the receipt; with a card you pay on the spot. Your plan activates as soon as the payment is verified. You can change plan, add modules or buy document packs whenever you want; before you confirm, the Plan section shows what will be charged."
       },
       "sequentials": {
-        "question": "I already invoice in another system. Do I lose my numbering?",
-        "answer": "No. You can set the next sequential per document type and per branch, so you continue exactly where you left off without duplicating numbers."
+        "question": "I already invoice in another system. Can I switch?",
+        "answer": "Yes. You import your customers and products from a CSV file, load your opening stock and set the next sequential per document type and issue point, so you continue where you left off without duplicating numbers."
       },
       "modules": {
-        "question": "Is it only for invoicing?",
-        "answer": "No. Besides invoices, credit notes and delivery guides, you can add inventory, purchase and sale orders, bulk invoicing and advanced reports. Each plan includes some modules and the rest are added separately; the pricing page shows it all."
+        "question": "Can I start with invoicing only?",
+        "answer": "Yes. Start with an invoicing plan and add inventory, purchasing, sales or bulk invoicing when you need them, without switching systems or losing what you have recorded. The pricing page shows what each plan includes."
       },
       "authorization": {
         "question": "How do I know the SRI authorized my document?",
@@ -4073,7 +4105,7 @@
         "account": "Account",
         "help": "Help"
       },
-      "tagline": "Electronic invoicing and business management for Ecuador, signed and authorized directly with the SRI.",
+      "tagline": "Electronic invoicing authorized directly with the SRI, and your business management in the same place.",
       "email": "Write to us"
     }
   },
@@ -4105,7 +4137,8 @@
     "ctaFree": "Get started free",
     "addOns": {
       "title": "Add-on modules",
-      "subtitle": "Add only what you need to any plan that does not include it."
+      "subtitle": "Add only what you need to any plan that does not include it.",
+      "saving": "The {plan} plan includes {modules}: you save {amount}{unit} against adding them to the {previous} plan."
     },
     "features": {
       "quota": "{count, plural, one {# document/month} other {# documents/month}}",
@@ -4118,6 +4151,12 @@
       "users": "{count, plural, one {# user} other {# users}}",
       "unlimitedUsers": "Unlimited users"
     },
+    "sections": {
+      "limits": "Limits",
+      "modules": "Modules"
+    },
+    "everythingIn": "Everything in {plan}, plus:",
+    "sameModules": "The same modules as {plan}",
     "compare": {
       "title": "Compare plans",
       "subtitle": "What each plan includes, side by side.",
