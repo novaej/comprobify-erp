@@ -29,7 +29,10 @@ test.describe('a Spanish browser', () => {
     await expect(page).toHaveURL(/\/es$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
     await expect(
-      page.getByRole('heading', { level: 1, name: 'Facturación electrónica sin complicaciones' }),
+      page.getByRole('heading', {
+        level: 1,
+        name: 'Factura con el SRI y lleva tu negocio en un solo lugar',
+      }),
     ).toBeVisible();
   });
 });
@@ -47,7 +50,10 @@ test('English is served under /en', async ({ page }) => {
   await page.goto('/en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Electronic invoicing, without the headaches' }),
+    page.getByRole('heading', {
+      level: 1,
+      name: 'Invoice with the SRI and run your business in one place',
+    }),
   ).toBeVisible();
 });
 

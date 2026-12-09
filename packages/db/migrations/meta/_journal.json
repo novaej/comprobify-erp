@@ -561,6 +561,13 @@
       "when": 1796188230065,
       "tag": "0079_rls_policies_use_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 80,
+      "version": "7",
+      "when": 1796822837527,
+      "tag": "0080_advanced_reports_coming_soon",
+      "breakpoints": true
     }
   ]
 }

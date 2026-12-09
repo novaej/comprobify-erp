@@ -7,6 +7,7 @@ import { GridBackdrop } from '@/components/marketing/grid-backdrop';
 import { HeroDocument } from '@/components/marketing/hero-document';
 import { LandingDocTypes } from '@/components/marketing/landing-doc-types';
 import { LandingFaq } from '@/components/marketing/landing-faq';
+import { LandingModules } from '@/components/marketing/landing-modules';
 import { LandingPlanLadder } from '@/components/marketing/landing-plan-ladder';
 import { LandingSteps } from '@/components/marketing/landing-steps';
 import { Link } from '@/i18n/navigation';
@@ -97,6 +98,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </li>
           ))}
         </ul>
+      </section>
+
+      <section className={SECTION}>
+        <GridBackdrop side="left" />
+        <div className="relative mx-auto max-w-6xl">
+          <LandingModules />
+        </div>
       </section>
 
       {/* scroll-mt clears the sticky header when the anchor jumps. */}
