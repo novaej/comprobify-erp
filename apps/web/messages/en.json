@@ -1003,14 +1003,14 @@
     "customBilling": {
       "title": "Custom billing",
       "noPrice": "Set the negotiated price to bill it.",
-      "unbilled": "No paid period. Starting billing gives the company a payment of ${price} a month plus VAT, by transfer or card.",
-      "billed": "Billed ${price} a month plus VAT; the current period ends on {date}.",
+      "unbilled": "No paid period. Starting billing gives the company a payment of {price} a month plus VAT, by transfer or card.",
+      "billed": "Billed {price} a month plus VAT; the current period ends on {date}.",
       "paying": "The company pays for a plan. Moving it to Custom charges the difference now if it costs more, or switches it at the period end if it costs the same or less.",
-      "pending": "Moves to Custom on {date} for ${price} a month plus VAT. The modules and limits you set now start that day.",
+      "pending": "Moves to Custom on {date} for {price} a month plus VAT. The modules and limits you set now start that day.",
       "pendingBadge": "From {date}",
       "start": "Start billing",
       "startTitle": "Start billing Custom",
-      "startDescription": "The first payment is created, ${price} a month plus VAT; the period starts the day it's confirmed.",
+      "startDescription": "The first payment is created, {price} a month plus VAT; the period starts the day it's confirmed.",
       "interval": "Billing",
       "started": "Payment created. The company sees it in Plan and payments.",
       "move": "Move to Custom",
@@ -3361,17 +3361,17 @@
       "RENEWAL_DUE": {
         "label": "Renewal coming up",
         "title": "Your renewal is coming up",
-        "body": "Your plan renews for ${amount}, VAT included, on {date}."
+        "body": "Your plan renews for {amount}, VAT included, on {date}."
       },
       "GRACE_STARTED": {
         "label": "Renewal unpaid",
         "title": "The renewal isn't paid",
-        "body": "You can keep working as usual until {date}. Pay ${amount} to keep your access."
+        "body": "You can keep working as usual until {date}. Pay {amount} to keep your access."
       },
       "PAST_DUE": {
         "label": "Subscription past due",
         "title": "The subscription is past due",
-        "body": "You can only view your data and pay. If ${amount} isn't paid by {date}, the company moves to the Free plan."
+        "body": "You can only view your data and pay. If {amount} isn't paid by {date}, the company moves to the Free plan."
       },
       "MOVED_TO_FREE": {
         "label": "Moved to the Free plan",
@@ -3381,22 +3381,22 @@
       "PAYMENT_REPRICED": {
         "label": "VAT change on an open payment",
         "title": "The VAT on your open payment changed",
-        "body": "Since {date}, VAT is {rate} %. Your open payment is now ${amount}."
+        "body": "Since {date}, VAT is {rate} %. Your open payment is now {amount}."
       },
       "RENEWAL_REPRICED": {
         "label": "Renewal amount change",
         "title": "Your renewal has a new amount",
-        "body": "Since {date}, the renewal is ${amount}, VAT included."
+        "body": "Since {date}, the renewal is {amount}, VAT included."
       },
       "PAYMENT_VERIFIED": {
         "label": "Payment confirmed",
         "title": "Payment confirmed",
-        "body": "We confirmed your payment of ${amount}. What you paid for is now active."
+        "body": "We confirmed your payment of {amount}. What you paid for is now active."
       },
       "PAYMENT_REJECTED": {
         "label": "Proof rejected",
         "title": "Proof rejected",
-        "body": "We couldn't accept the proof for your payment of ${amount}: {reason}. Send a new one or pay by card."
+        "body": "We couldn't accept the proof for your payment of {amount}: {reason}. Send a new one or pay by card."
       },
       "DOCUMENT_REJECTED": {
         "label": "Document not authorized",
@@ -3471,12 +3471,12 @@
       "PAYMENT_REPORTED": {
         "label": "Payment reported",
         "title": "A payment is waiting for review",
-        "body": "{name} reported a transfer of ${amount}."
+        "body": "{name} reported a transfer of {amount}."
       },
       "CARD_PAYMENT_APPLIED": {
         "label": "Card payment",
         "title": "A card payment was applied",
-        "body": "{name} paid ${amount} by card. Its invoice is still to be recorded."
+        "body": "{name} paid {amount} by card. Its invoice is still to be recorded."
       }
     }
   },

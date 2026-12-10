@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyFormat } from '@comprobify/core/format';
 import { Button, buttonVariants } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { Textarea } from '@comprobify/ui/components/textarea';
@@ -81,14 +82,7 @@ export function OrderForm({
   const tError = useTranslations('saleOrdersError');
   const locale = useLocale();
   const mark = locale === 'en' ? '.' : ',';
-  const money = useMemo(
-    () =>
-      new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-        style: 'currency',
-        currency: 'USD',
-      }),
-    [locale],
-  );
+  const money = useMemo(() => moneyFormat(locale), [locale]);
   const show = (cents: bigint) => money.format(formatCents(cents) as Intl.StringNumericLiteral);
   const byId = useMemo(() => new Map(products.map((product) => [product.id, product])), [products]);
   const percents = useMemo(

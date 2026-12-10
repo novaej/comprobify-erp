@@ -96,6 +96,12 @@ export default tseslint.config(
           message:
             'Write the SQL in place, as one literal, so lint can see it holds no values (rule 13, ADR-004).',
         },
+        {
+          // Shares this list: a second no-restricted-syntax block would replace the SQL rules.
+          selector: "NewExpression[callee.object.name='Intl'][callee.property.name='NumberFormat']",
+          message:
+            'Format numbers and money through @comprobify/core/format, the one place their style is set.',
+        },
       ],
     },
   },

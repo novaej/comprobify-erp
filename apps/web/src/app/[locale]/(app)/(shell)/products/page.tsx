@@ -1,3 +1,4 @@
+import { costFormat } from '@comprobify/core/format';
 import {
   hasFeature,
   listProducts,
@@ -49,12 +50,7 @@ export default async function ProductsPage({
   const tList = await getTranslations('listToolbar');
   const t = await getTranslations('products');
   const tSri = await getTranslations('sri');
-  const price = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  });
+  const price = costFormat(locale);
   const ivaLabel = (code: string) => tSri(`ivaRates.${code as '4'}`);
 
   return (

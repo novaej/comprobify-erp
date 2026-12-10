@@ -1,3 +1,4 @@
+import { costFormat, formatMoney } from '@comprobify/core/format';
 import { auditCategoryOf, listAuditEvents, type AuditCategory } from '@comprobify/core';
 import { cn } from '@comprobify/ui/lib/utils';
 import { ScrollText } from 'lucide-react';
@@ -81,7 +82,7 @@ export default async function AuditPage({
     if (typeof details.billing === 'string')
       return details.billing === 'COMPLIMENTARY' ? t('complimentary') : t('paid');
     if (typeof details.feature === 'string') return details.feature;
-    if (typeof details.monthlyPrice === 'string') return `$${details.monthlyPrice}`;
+    if (typeof details.monthlyPrice === 'string') return formatMoney(details.monthlyPrice, locale);
     if ('monthlyPrice' in details) return '—';
     return '';
   };
@@ -99,7 +100,9 @@ export default async function AuditPage({
       );
       if (typeof details.reason === 'string') parts.push(details.reason);
     } else if (action === 'stock.opening_set') {
-      parts.push(`${text(details.quantity)} × $${text(details.unitCost)}`);
+      parts.push(
+        `${text(details.quantity)} × ${costFormat(locale).format(text(details.unitCost) as Intl.StringNumericLiteral)}`,
+      );
     } else if (action === 'stock.opening_imported') {
       parts.push(t('detail.balances', { count: Number(details.count ?? 0) }));
     } else if (action.endsWith('.imported')) {
@@ -116,11 +119,11 @@ export default async function AuditPage({
     } else if (action === 'sale_order.invoiced') {
       parts.push(t('detail.invoice', { number: text(details.invoice) }));
     } else if (action === 'receivable.payment_recorded') {
-      parts.push(`$${text(details.amount)}`);
+      parts.push(formatMoney(text(details.amount), locale));
       if (typeof details.method === 'string')
         parts.push(tSri(`paymentMethods.${details.method as '01'}`));
     } else if (action === 'receivable.payment_voided') {
-      parts.push(`$${text(details.amount)}`);
+      parts.push(formatMoney(text(details.amount), locale));
       if (typeof details.reason === 'string') parts.push(details.reason);
     } else if (action === 'bulk.batch_started') {
       parts.push(

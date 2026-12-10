@@ -21,7 +21,7 @@ import {
 import { PayphoneCheckout } from './payphone-checkout';
 import { usePaymentLabel } from '@/components/billing/payment-label';
 import { STATUS_TONE } from '@/components/billing/payment-status';
-import { money } from '@/lib/money';
+import { formatMoney as money } from '@comprobify/core/format';
 
 export type OpenPayment = PaymentView & { proofs: ProofView[] };
 

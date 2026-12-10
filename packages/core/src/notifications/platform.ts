@@ -16,7 +16,7 @@ import { z } from 'zod';
 import type { EmailTemplate } from '../email';
 import { assertSuperAdmin } from '../identity';
 import type { Jobs } from '../jobs';
-import type { PlatformActor } from '../kernel';
+import { formatMoney, type PlatformActor } from '../kernel';
 import { companyRow } from '../tenancy';
 import type { NotificationParams, NotifyDeps } from './notify';
 
@@ -95,7 +95,7 @@ export async function tellOperators(
       params: {
         url: `${deps.appUrl}/${locale}${spec.link}`,
         organization: company.name,
-        ...(params.amount ? { amount: `$${params.amount}` } : {}),
+        ...(params.amount ? { amount: formatMoney(params.amount, locale) } : {}),
       },
     });
   }

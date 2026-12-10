@@ -1,3 +1,4 @@
+import { moneyFormat, numberFormat } from '@comprobify/core/format';
 import { dashboard, hasFeature, type DocumentStatus } from '@comprobify/core';
 import { buttonVariants } from '@comprobify/ui/components/button';
 import { cn } from '@comprobify/ui/lib/utils';
@@ -54,15 +55,9 @@ export default async function DashboardPage({
     actor.permissions.includes('reports.read') && hasFeature(actor, 'REPORTS_BASIC')
       ? await dashboard(actor, db)
       : null;
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const amount = (value: string) => money.format(value as Intl.StringNumericLiteral);
-  const quantity = (value: string) =>
-    new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', { maximumFractionDigits: 2 }).format(
-      Number(value),
-    );
+  const quantity = (value: string) => numberFormat(locale, 2).format(Number(value));
   const date = (value: Date) =>
     new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es-EC', {
       dateStyle: 'long',

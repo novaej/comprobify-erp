@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import { listPending } from '@comprobify/core';
 import { CheckCircle2, ChevronRight } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -40,10 +41,7 @@ export default async function PendingDocumentsPage({
   const { db } = await getRuntime();
   const rows = await listPending(actor, db);
   const t = await getTranslations('documents');
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const groups = [
     { key: 'action' as const, rows: rows.filter((row) => NEEDS_ACTION.has(row.status)) },

@@ -2475,7 +2475,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     // The invoice is owed until it is recorded, and only the right one closes it.
     await page.goto('/es/admin/invoicing');
     const owed = page.getByRole('row', { name: /Delta Comercial S\.A\./ });
-    await expect(owed).toContainText('$91.89');
+    await expect(owed).toContainText('$91,89');
     await look(page, 'admin-invoicing');
     await owed.getByRole('button', { name: 'Registrar factura' }).click();
     const record = page.getByRole('dialog', { name: 'Registrar la factura' });

@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   hasFeature,
   issuingOptions,
@@ -53,10 +54,7 @@ export default async function NewBatchPage({
     getTranslations('bulkInvoicing'),
     getTranslations('sri'),
   ]);
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   const pageHref = (target: number) => ({

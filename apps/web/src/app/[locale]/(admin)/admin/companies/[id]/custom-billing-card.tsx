@@ -1,8 +1,9 @@
 'use client';
 
+import { formatMoney } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ChoiceSelect } from '@/components/choice-select';
 import { FormDialog } from '@/components/form-dialog';
@@ -26,6 +27,7 @@ export function CustomBillingCard({
   periodEnd: string | null;
 }) {
   const t = useTranslations('admin.customBilling');
+  const locale = useLocale();
   const tIntervals = useTranslations('plan.intervals');
   const [dialog, setDialog] = useState<'start' | 'move' | null>(null);
   const [interval, setInterval] = useState('MONTHLY');
@@ -33,10 +35,13 @@ export function CustomBillingCard({
   if (state === 'NONE' || state === 'COMPLIMENTARY') return null;
 
   const description = {
-    UNBILLED: price ? t('unbilled', { price }) : t('noPrice'),
-    BILLED: t('billed', { price: price ?? '', date: periodEnd ?? '' }),
+    UNBILLED: price ? t('unbilled', { price: formatMoney(price, locale) }) : t('noPrice'),
+    BILLED: t('billed', { price: price ? formatMoney(price, locale) : '', date: periodEnd ?? '' }),
     PAYING: t('paying'),
-    PENDING: t('pending', { price: price ?? '', date: periodEnd ?? '' }),
+    PENDING: t('pending', {
+      price: price ? formatMoney(price, locale) : '',
+      date: periodEnd ?? '',
+    }),
   }[state];
 
   return (
@@ -62,7 +67,7 @@ export function CustomBillingCard({
         open={dialog === 'start'}
         onOpenChange={close}
         title={t('startTitle')}
-        description={t('startDescription', { price: price ?? '' })}
+        description={t('startDescription', { price: price ? formatMoney(price, locale) : '' })}
         submitLabel={t('start')}
         action={startCustomBillingAction}
         errors="adminError"

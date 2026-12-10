@@ -184,7 +184,7 @@ describe('the daily billing job', () => {
     expect(sent.find((email) => email.to === late.email)!.params).toMatchObject({
       url: 'https://app.test/es/plan',
       organization: 'Late S.A.',
-      amount: '$26.34',
+      amount: '$26,34',
       date: '10 de diciembre de 2026',
     });
     expect(await renewalOf(leaving)).toBeUndefined();

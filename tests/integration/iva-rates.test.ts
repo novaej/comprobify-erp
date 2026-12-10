@@ -163,7 +163,7 @@ describe('the IVA rate and its history', () => {
     const email = sent.find((row) => row.to === ownerEmail);
     expect(email).toMatchObject({
       template: 'paymentRepriced',
-      params: { amount: '$5.65', rate: '13 %' },
+      params: { amount: '$5,65', rate: '13 %' },
     });
     const { rows } = await sql(
       `SELECT details->>'fromTotal' AS "from", details->>'toTotal' AS "to" FROM audit_events

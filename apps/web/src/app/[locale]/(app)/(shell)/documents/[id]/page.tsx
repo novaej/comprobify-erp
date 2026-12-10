@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   saleOrderNumber,
   ecuadorDate,
@@ -90,10 +91,7 @@ export default async function DocumentPage({
       ? await getReceivable(actor, db, id)
       : null;
   const format = await getFormatter();
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const amount = (value: string) => money.format(value as Intl.StringNumericLiteral);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const when = (at: Date) => format.dateTime(at, { dateStyle: 'medium', timeStyle: 'short' });

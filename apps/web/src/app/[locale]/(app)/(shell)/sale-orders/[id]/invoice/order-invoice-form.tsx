@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyFormat } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { AlertCircle, Send } from 'lucide-react';
@@ -102,10 +103,7 @@ export function OrderInvoiceForm({
   const mark = locale === 'en' ? '.' : ',';
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string>();
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const show = (cents: bigint) => money.format(formatCents(cents) as Intl.StringNumericLiteral);
   const ratePercents = useMemo(() => new Map(Object.entries(percents)), [percents]);
 

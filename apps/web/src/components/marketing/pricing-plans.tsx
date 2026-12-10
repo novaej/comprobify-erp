@@ -1,5 +1,6 @@
 'use client';
 
+import { numberFormat } from '@comprobify/core/format';
 import type { PublicPlan, PublicPricing } from '@comprobify/core';
 import { Badge } from '@comprobify/ui/components/badge';
 import { cn } from '@comprobify/ui/lib/utils';
@@ -24,7 +25,7 @@ export function PricingPlans({ pricing }: { pricing: PublicPricing }) {
   const t = useTranslations('pricing');
   const locale = useLocale();
   const [interval, setInterval] = useState<Interval>('MONTHLY');
-  const number = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'es-EC');
+  const number = numberFormat(locale);
   const date = new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-EC', {
     dateStyle: 'long',
     timeZone: 'UTC',

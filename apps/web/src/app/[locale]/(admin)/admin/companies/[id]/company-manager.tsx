@@ -1,11 +1,12 @@
 'use client';
 
+import { formatMoney } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { Switch } from '@comprobify/ui/components/switch';
 import { cn } from '@comprobify/ui/lib/utils';
 import { Gift, Plus, Trash2, Undo2 } from 'lucide-react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useId, useState } from 'react';
 import { ChoiceSelect, type Choice } from '@/components/choice-select';
 import { ConfirmDialog } from '@/components/confirm-dialog';
@@ -65,6 +66,7 @@ type Dialogs =
 
 export function CompanyManager({ company }: { company: CompanyView }) {
   const t = useTranslations('admin');
+  const locale = useLocale();
   const [dialog, setDialog] = useState<Dialogs>(null);
   const [removing, setRemoving] = useState<{ key: string; name: string } | null>(null);
   const [clearing, setClearing] = useState<string | null>(null);
@@ -105,7 +107,7 @@ export function CompanyManager({ company }: { company: CompanyView }) {
           {company.plan.custom && (
             <DetailTile
               label={t('monthlyPrice')}
-              value={company.price ? `$${company.price}` : t('noPrice')}
+              value={company.price ? formatMoney(company.price, locale) : t('noPrice')}
               onEdit={() => setDialog({ kind: 'price' })}
               editLabel={t('changePrice')}
             />

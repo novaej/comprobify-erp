@@ -138,7 +138,7 @@ describe('emailing a purchase order to the provider', () => {
     expect(message!.replyTo).toMatch(/^poe\..+@example\.com$/);
     expect(message!.text).toContain('responda a este correo para confirmar que recibió la orden');
     expect(message!.text).toContain('Entrega prevista:  20/11/2026');
-    expect(message!.text).toContain('Total:  $17.25');
+    expect(message!.text).toContain('Total:  $17,25');
     expect(message!.attachments).toEqual([
       expect.objectContaining({
         filename: 'Orden de compra OC-000001.pdf',
