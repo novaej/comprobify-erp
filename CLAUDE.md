@@ -242,6 +242,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `apps/worker/src/perf.ts`, `docs/guides/load-test.md` | The load test and its procedure and results (ADR-053) |
 | `docs/security-review.md` | The security reviews: each finding, its severity and fix, and what was checked |
 | `apps/web/src/lib/security-headers.ts` | The headers every response carries (PRD 9.3) |
+| `docs/runbooks/` | What the operator does when something goes wrong in production: SRI down, overdue authorizations, failed jobs, payment review, Payphone charges not applied, certificate expiry, stock drift, a production copy run safely |
 | `docs/guides/backups-and-restore.md` | What is backed up, the restored copy's safety settings, the quarterly drill, restoring production, pg-boss's index rebuilds |
 | `apps/docs/` | The docs site at docs.comprobify.com (VitePress), published by `docs.yml` (ADR-051): the user guide in Spanish (`guia/`, ADR-057; English under `en/guide/` points to it for now), opened from the app's **Ayuda** button (`guideUrl` in `apps/web/src/lib/docs.ts`); the API reference joins it with the public API |
 | `.github/workflows/ci.yml` | CI |
