@@ -22,6 +22,7 @@ import {
   type Clock,
 } from '../kernel';
 import { applyVerifiedPayment, inCompany, lockPayment } from './payments';
+import { tellUpcomingRises } from './prices';
 import { PAYPHONE_APPROVED, type ConfirmBody, type PayphoneGateway } from './payphone-gateway';
 
 // FR-BILL-3 (ADR-033): a company pays one of its own payments by card through Payphone's widget.
@@ -357,6 +358,7 @@ export async function applyCardAttempt(
       })
       .where(eq(schema.payments.id, payment.id));
     await applyVerifiedPayment(tx, payment, now);
+    await tellUpcomingRises(txAll, notice, payment, now);
     await setAttempt(tx, attempt.id, { appliedAt: now });
     await recordAudit(tx, {
       tenantId: payment.tenantId,

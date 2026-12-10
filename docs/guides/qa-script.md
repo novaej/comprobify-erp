@@ -1008,7 +1008,8 @@ All as Oscar, in the operator window.
 | 1 | **Precios** | Each plan, add-on, the seat and the packs, current and upcoming |
 | 2 | Draft a higher price for Empresa, publish it for today | Refused: a rise needs 30 days' notice to companies that pay it |
 | 3 | Publish it with the earliest date | Scheduled 30 days out; the owner gets "Cambia un precio de tu suscripción", which can't be switched off; an email |
-| 4 | **IVA** → **Programar una tasa**: 13,5 % from 2099-01-01; then **Retirar** it | Scheduled, then withdrawn |
+| 4 | As the owner of a company on Gratis: **Plan** → **Elegir un plan** → Empresa; then pay it and verify the payment | Before paying, under the total: "El precio de Empresa cambia a … al mes desde el …". Once verified, that owner gets "Cambia un precio de tu suscripción" too, once |
+| 5 | **IVA** → **Programar una tasa**: 13,5 % from 2099-01-01; then **Retirar** it | Scheduled, then withdrawn |
 
 ### N3 · Plans and modules
 

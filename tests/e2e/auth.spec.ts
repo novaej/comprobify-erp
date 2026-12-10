@@ -2405,14 +2405,14 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     const choose = page.getByRole('dialog', { name: 'Elegir un plan' });
     await choose.getByRole('combobox', { name: 'Plan' }).click();
     await page.getByRole('option', { name: /^Empresa/ }).click();
-    await expect(choose).toContainText('Total $79.90 más IVA.');
+    await expect(choose).toContainText('Total $79,90 más IVA.');
     await look(page, 'plan-choose');
     await choose.getByRole('button', { name: 'Continuar al pago' }).click();
     await expect(page.getByText('Listo. Ya puedes pagarlo para activar el plan.')).toBeVisible();
 
     const payment = page.getByRole('region', { name: 'Plan Empresa, mensual' });
     await expect(payment).toContainText('Por pagar');
-    await expect(payment).toContainText('$91.89');
+    await expect(payment).toContainText('$91,89');
     // No card without Payphone set up, and one open payment at a time.
     await expect(payment.getByRole('button', { name: 'Tarjeta' })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Elegir un plan' })).toBeDisabled();

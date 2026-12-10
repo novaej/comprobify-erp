@@ -29,6 +29,7 @@ import { AddOnsSection, PacksSection, PlanSection, SeatsSection } from './billin
 import { PaymentCard } from './payment-card';
 import { STATUS_TONE } from '@/components/billing/payment-status';
 import { PaymentLabel } from '@/components/billing/payment-label-cell';
+import { money } from '@/lib/money';
 
 export const generateMetadata = pageTitle('plan');
 
@@ -228,7 +229,7 @@ export default async function PlanPage({ params }: { params: Promise<{ locale: s
                       {payment.method ? t(`history.methods.${payment.method}`) : '—'}
                     </StackCell>
                     <StackCell label={t('history.total')} className="text-right tabular-nums">
-                      ${payment.totalAmount}
+                      {money(payment.totalAmount, locale)}
                     </StackCell>
                     <StackCell label={t('history.status')}>
                       <ToneBadge tone={STATUS_TONE[payment.status]}>

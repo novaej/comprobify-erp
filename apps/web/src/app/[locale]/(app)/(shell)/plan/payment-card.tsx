@@ -21,6 +21,7 @@ import {
 import { PayphoneCheckout } from './payphone-checkout';
 import { usePaymentLabel } from '@/components/billing/payment-label';
 import { STATUS_TONE } from '@/components/billing/payment-status';
+import { money } from '@/lib/money';
 
 export type OpenPayment = PaymentView & { proofs: ProofView[] };
 
@@ -44,7 +45,7 @@ export function PaymentCard({
   const tError = useTranslations('planError');
   const locale = useLocale();
   const label = usePaymentLabel();
-  const money = (value: string) => `$${value}`;
+  const cash = (value: string) => money(value, locale);
   const inReview = payment.status === 'REPORTED';
   const [method, setMethod] = useState<'transfer' | 'card'>('transfer');
   const [session, setSession] = useState<{ value: CardSession; at: number } | null>(null);
@@ -100,9 +101,9 @@ export function PaymentCard({
   };
 
   const facts: [string, string][] = [
-    [t('base'), money(payment.baseAmount)],
-    [t('iva', { rate: Number(payment.ivaRate) }), money(payment.ivaAmount)],
-    [t('total'), money(payment.totalAmount)],
+    [t('base'), cash(payment.baseAmount)],
+    [t('iva', { rate: Number(payment.ivaRate) }), cash(payment.ivaAmount)],
+    [t('total'), cash(payment.totalAmount)],
     [t('code'), payment.code],
   ];
   const canCancel =

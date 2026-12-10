@@ -1,6 +1,6 @@
-import { and, asc, eq, gt, inArray, isNull, schema, type Database } from '@comprobify/db';
+import { and, asc, eq, inArray, isNull, schema, type Database } from '@comprobify/db';
 import { Dec, ecuadorDate } from '../kernel';
-import { priceOn, YEARLY_MONTHS } from './prices';
+import { priceOn, upcomingPrice, YEARLY_MONTHS } from './prices';
 
 // FR-UX-5: what the public pricing page shows, read from the same prices and plans the billing
 // page sells, so an edit in the platform area reaches the page with no code change (ADR-027).
@@ -45,7 +45,7 @@ const LIMIT_KEYS = {
 export async function publicPricing(db: Database, now: Date): Promise<PublicPricing> {
   const today = ecuadorDate(now);
   return db.withSystem('public pricing page', async ({ db: tx }) => {
-    const { plans, modules, planModules, planLimits, prices } = schema;
+    const { plans, modules, planModules, planLimits } = schema;
     const named = (row: Named) => ({ key: row.key, nameEs: row.nameEs, nameEn: row.nameEn });
 
     const sold = await tx
@@ -77,29 +77,14 @@ export async function publicPricing(db: Database, now: Date): Promise<PublicPric
       const price = await priceOn(tx, { kind: 'PLAN', planId: plan.id }, today);
       // Nothing priced yet: not offered rather than shown at a made-up price.
       if (price === null) continue;
-      const [next] = await tx
-        .select({ amount: prices.amount, on: prices.effectiveOn })
-        .from(prices)
-        .where(
-          and(
-            eq(prices.kind, 'PLAN'),
-            eq(prices.planId, plan.id),
-            eq(prices.status, 'PUBLISHED'),
-            gt(prices.effectiveOn, today),
-          ),
-        )
-        .orderBy(asc(prices.effectiveOn))
-        .limit(1);
+      const next = await upcomingPrice(tx, { kind: 'PLAN', planId: plan.id }, today);
       const limit = (key: string) =>
         limitRows.find((row) => row.planId === plan.id && row.featureKey === key)?.value ?? null;
       result.push({
         ...named(plan),
         monthly: price.toFixed(2),
         yearly: price.mul(YEARLY_MONTHS).toFixed(2),
-        upcoming:
-          next?.amount != null && next.on
-            ? { monthly: Number(next.amount).toFixed(2), on: next.on }
-            : null,
+        upcoming: next ? { monthly: next.amount.toFixed(2), on: next.on } : null,
         limits: {
           documents: limit(LIMIT_KEYS.documents),
           users: limit(LIMIT_KEYS.users),
