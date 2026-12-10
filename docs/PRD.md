@@ -526,7 +526,7 @@ Docs are part of every change, not a follow-up (a milestone isn't done until its
 | `docs/guides/documentation-checklist.md` | Developers | What to update per change type. |
 | `docs/deployment.md` + env reference | Operator | Environments, first deploy, release, rollback, migrations, secrets, Terraform, backups and restore drill. |
 | `docs/runbooks/` | Operator | SRI outage, overdue authorizations, failed jobs, payment review, Payphone "I paid but nothing happened", certificate expiry, stock drift, restoring a production copy safely (webhooks off, mock SRI, no email). |
-| `docs/user-guide/` (es, en later) | End users | Onboarding, invoicing, orders, stock, purchases, billing, roles, FAQ on SRI statuses. Also served in-app as help. |
+| `apps/docs/guia/` (es, en later; ADR-057) | End users | Onboarding, invoicing, orders, stock, purchases, billing, roles, FAQ on SRI statuses. Published at docs.comprobify.com and opened from the app's Ayuda button. |
 | `CHANGELOG.md` | Everyone | Keep a Changelog; SemVer releases. |
 | `NEXT_STEPS.md` | Owner | Open work only (no history). |
 

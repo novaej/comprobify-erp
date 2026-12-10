@@ -212,7 +212,9 @@
     "receivables": "Receivables",
     "bulkInvoicing": "Bulk invoicing",
     "reports": "Reports",
-    "newOrganization": "New company"
+    "newOrganization": "New company",
+    "help": "Help",
+    "helpLabel": "Help: the user guide, in a new tab"
   },
   "shell": {
     "sandboxTitle": "You're in the test environment",

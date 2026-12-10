@@ -16,6 +16,7 @@ A change isn't done until its docs are. Update these in the same piece of work.
 | New table | Drizzle schema, migration, `docs/architecture.md` if it adds a concept |
 | New job or schedule | The registry, `docs/architecture.md` if it adds a flow |
 | New UI string | Both message files |
+| A screen, button, menu or status a user sees changes | Its page of the user guide, `apps/docs/guia/` (ADR-057) |
 | New key file | `CLAUDE.md` key files |
 | Deploy, infra or Docker change | `docs/deployment.md` |
 | SRI behaviour | `docs/domain/sri.md` (from Milestone 3) |

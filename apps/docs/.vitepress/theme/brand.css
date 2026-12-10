@@ -1,0 +1,14 @@
+/* The app's primary (packages/ui globals.css), so the guide looks like Comprobify. */
+:root {
+  --vp-c-brand-1: oklch(0.511 0.086 186);
+  --vp-c-brand-2: oklch(0.46 0.08 186);
+  --vp-c-brand-3: oklch(0.511 0.086 186);
+  --vp-c-brand-soft: oklch(0.511 0.086 186 / 0.14);
+}
+
+.dark {
+  --vp-c-brand-1: oklch(0.725 0.086 184);
+  --vp-c-brand-2: oklch(0.78 0.08 184);
+  --vp-c-brand-3: oklch(0.62 0.086 184);
+  --vp-c-brand-soft: oklch(0.725 0.086 184 / 0.16);
+}

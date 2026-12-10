@@ -2,10 +2,13 @@
 layout: home
 hero:
   name: Comprobify
-  text: Documentation
-  tagline: The public API's documentation arrives with the API. Until then, everything is done in the app.
+  text: User guide
+  tagline: How to invoice with the SRI and run sales, purchasing, inventory and collections in Comprobify. The guide is in Spanish for now.
   actions:
     - theme: brand
+      text: Read the guide
+      link: /en/guide/
+    - theme: alt
       text: Sign in to Comprobify
       link: https://app.comprobify.com/en/login
     - theme: alt

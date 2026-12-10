@@ -4,3 +4,7 @@ export const DOCS_URL = 'https://docs.comprobify.com';
 
 export const docsUrl = (locale: string): string =>
   locale === 'en' ? `${DOCS_URL}/en/` : `${DOCS_URL}/`;
+
+// The user guide (ADR-057): in Spanish for now; English readers get a page that points to it.
+export const guideUrl = (locale: string): string =>
+  locale === 'en' ? `${DOCS_URL}/en/guide/` : `${DOCS_URL}/guia/`;

@@ -243,6 +243,6 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `docs/security-review.md` | The security reviews: each finding, its severity and fix, and what was checked |
 | `apps/web/src/lib/security-headers.ts` | The headers every response carries (PRD 9.3) |
 | `docs/guides/backups-and-restore.md` | What is backed up, the restored copy's safety settings, the quarterly drill, restoring production, pg-boss's index rebuilds |
-| `apps/docs/` | The docs site at docs.comprobify.com (VitePress, a placeholder until the public API), published by `docs.yml` (ADR-051) |
+| `apps/docs/` | The docs site at docs.comprobify.com (VitePress), published by `docs.yml` (ADR-051): the user guide in Spanish (`guia/`, ADR-057; English under `en/guide/` points to it for now), opened from the app's **Ayuda** button (`guideUrl` in `apps/web/src/lib/docs.ts`); the API reference joins it with the public API |
 | `.github/workflows/ci.yml` | CI |
 | `docs/architecture.md`, `docs/guides/` | How the system fits together, and how to work in it; `guides/repo-structure.md` explains the folders and layers and why |
