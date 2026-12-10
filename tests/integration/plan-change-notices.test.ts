@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import {
   addPlanModule,
+  billingOverview,
   changePlan,
   createKeyCipher,
   createPlan,
@@ -12,6 +13,7 @@ import {
   resolveActor,
   setNotificationPreference,
   setPlanLimit,
+  tellUpcomingRises,
   updatePlan,
   type CreatedOrganization,
   type PlatformActor,
@@ -32,6 +34,7 @@ describe('plan change notices', () => {
   let org: CreatedOrganization;
   let other: CreatedOrganization;
   let ownerId: string;
+  let otherOwnerId: string;
   let planKey: string;
   const sent: Sent[] = [];
   const notice = {
@@ -107,7 +110,9 @@ describe('plan change notices', () => {
     const mine = await company('Rho');
     org = mine.created;
     ownerId = mine.userId;
-    other = (await company('Pi')).created;
+    const theirs = await company('Pi');
+    other = theirs.created;
+    otherOwnerId = theirs.userId;
     await changePlan(operator, db, { realTenantId: org.realTenantId, planKey });
   });
 
@@ -148,6 +153,43 @@ describe('plan change notices', () => {
         enabled: false,
       }),
     ).rejects.toMatchObject({ code: 'NOTIFICATION_MANDATORY' });
+  });
+
+  it('tells a company that starts paying after a rise was announced, once', async () => {
+    // Today 10.00, a cut to 8.00 on 11-15 and the rise to 12.00 on 12-10, from the test above.
+    const [plan] = await db.withSystem('test: read the plan', ({ db: tx }) =>
+      tx.select().from(schema.plans).where(eq(schema.plans.key, planKey)),
+    );
+    const paid = (tenantId: string, purpose = 'INITIAL') =>
+      db.withSystem('test: a payment applies', (full) =>
+        tellUpcomingRises(
+          full,
+          notice,
+          { tenantId, purpose, targetPlanId: plan!.id, targetModuleId: null },
+          clock.now(),
+        ),
+      );
+    // Before paying, the plan page shows the next price announced.
+    const view = await billingOverview(
+      await resolveActor(db, { userId: otherOwnerId, tenantId: other.realTenantId, clock }),
+      db,
+    );
+    expect(view.plans.find((row) => row.key === planKey)?.upcoming).toEqual({
+      monthly: '8.00',
+      on: '2026-11-15',
+    });
+    await paid(other.realTenantId);
+    const rows = await told(other.realTenantId, 'PRICE_RISE');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]!.params).toMatchObject({ name: 'Plan Prueba', date: '2026-12-10' });
+    // Told already: when the rise was published, or by an earlier payment.
+    await paid(org.realTenantId, 'TIER_CHANGE');
+    await paid(other.realTenantId, 'TIER_CHANGE');
+    expect(await told(org.realTenantId, 'PRICE_RISE')).toHaveLength(1);
+    expect(await told(other.realTenantId, 'PRICE_RISE')).toHaveLength(1);
+    // A renewal or a pack brings nothing new.
+    await paid(other.realTenantId, 'RENEWAL');
+    expect(await told(other.realTenantId, 'PRICE_RISE')).toHaveLength(1);
   });
 
   it('tells a module leaving the plan, with its date', async () => {

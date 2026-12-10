@@ -3,6 +3,7 @@ import {
   asc,
   desc,
   eq,
+  gt,
   inArray,
   isNull,
   lte,
@@ -56,6 +57,27 @@ export async function priceOn(tx: Tx['db'], thing: PricedThing, on: string): Pro
     .orderBy(desc(prices.effectiveOn))
     .limit(1);
   return row?.amount == null ? null : new Dec(row.amount);
+}
+
+// The published prices after `on`, soonest first: what the pages show as coming.
+async function upcomingPrices(
+  tx: Tx['db'],
+  thing: PricedThing,
+  on: string,
+): Promise<{ id: string; amount: Dec; on: string }[]> {
+  const { prices } = schema;
+  const rows = await tx
+    .select({ id: prices.id, amount: prices.amount, on: prices.effectiveOn })
+    .from(prices)
+    .where(and(sameThing(thing), eq(prices.status, 'PUBLISHED'), gt(prices.effectiveOn, on)))
+    .orderBy(asc(prices.effectiveOn));
+  return rows.flatMap((row) =>
+    row.amount == null || !row.on ? [] : [{ id: row.id, amount: new Dec(row.amount), on: row.on }],
+  );
+}
+
+export async function upcomingPrice(tx: Tx['db'], thing: PricedThing, on: string) {
+  return (await upcomingPrices(tx, thing, on))[0] ?? null;
 }
 
 const DRAFT_NOT_FOUND = () => new DomainError('NOT_FOUND', 'Price draft not found');
@@ -159,13 +181,14 @@ async function risenFor(tx: Tx['db'], thing: PricedThing) {
               ? and(paying, real, eq(subscriptions.planId, thing.planId))
               : and(paying, real),
           );
-  const named = plan ?? module;
-  return {
-    companies: [...new Set(rows.map((row) => row.id))],
-    name: named?.nameEs ?? 'Usuarios adicionales',
-    nameEn: named?.nameEn ?? 'Extra users',
-  };
+  return { companies: [...new Set(rows.map((row) => row.id))], ...nameOf(plan ?? module) };
 }
+
+// How a priced thing is named in its notice: the plan or module, else the seat.
+const nameOf = (named: { nameEs: string; nameEn: string } | undefined) => ({
+  name: named?.nameEs ?? 'Usuarios adicionales',
+  nameEn: named?.nameEn ?? 'Extra users',
+});
 
 const thingOf = (row: PriceRow): PricedThing =>
   row.kind === 'PLAN'
@@ -452,9 +475,53 @@ export async function publishPrice(
             tenantId,
             type: 'PRICE_RISE',
             params: { name: reached.name, nameEn: reached.nameEn, date: effectiveOn },
+            dedupeKey: `price-rise:${row.id}`,
           });
     }
     return { effectiveOn, notice: earliest.notice };
+  });
+}
+
+// FR-BILL-6: a company that starts paying for something after a rise was announced missed the
+// notice sent then, so it gets it when its payment applies. The key tells a company only once.
+export async function tellUpcomingRises(
+  full: Tx,
+  notice: NotifyDeps,
+  payment: {
+    tenantId: string;
+    purpose: string;
+    targetPlanId: string | null;
+    targetModuleId: string | null;
+  },
+  now: Date,
+): Promise<void> {
+  const tx = full.db;
+  const today = ecuadorDate(now);
+  const thing: PricedThing | null =
+    (payment.purpose === 'INITIAL' || payment.purpose === 'TIER_CHANGE') && payment.targetPlanId
+      ? { kind: 'PLAN', planId: payment.targetPlanId }
+      : payment.purpose === 'ADD_ON' && payment.targetModuleId
+        ? { kind: 'MODULE', moduleId: payment.targetModuleId }
+        : payment.purpose === 'SEAT_CHANGE'
+          ? { kind: 'SEAT' }
+          : null;
+  if (!thing) return;
+  const current = await priceOn(tx, thing, today);
+  // The first price above today's, even after a cut announced before it.
+  const next =
+    current && (await upcomingPrices(tx, thing, today)).find((row) => row.amount.gt(current));
+  if (!next) return;
+  const [named] =
+    thing.kind === 'PLAN'
+      ? await tx.select().from(schema.plans).where(eq(schema.plans.id, thing.planId))
+      : thing.kind === 'MODULE'
+        ? await tx.select().from(schema.modules).where(eq(schema.modules.id, thing.moduleId))
+        : [undefined];
+  await notify(full, notice, {
+    tenantId: payment.tenantId,
+    type: 'PRICE_RISE',
+    params: { ...nameOf(named), date: next.on },
+    dedupeKey: `price-rise:${next.id}`,
   });
 }
 

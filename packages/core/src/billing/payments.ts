@@ -42,7 +42,7 @@ import { companyRow, realTenantOf } from '../tenancy';
 import { announceOperators, notify, type NotifyDeps } from '../notifications';
 import { ivaRateOn } from './iva';
 import { grantPack, refundPack } from './packs';
-import { priceOn, YEARLY_MONTHS } from './prices';
+import { priceOn, tellUpcomingRises, YEARLY_MONTHS } from './prices';
 
 // FR-BILL-2, FR-BILL-3, FR-BILL-4, FR-BILL-8 (ADR-029): payments, their proofs and their review.
 
@@ -1028,6 +1028,7 @@ export async function reviewPayment(
         })
         .where(eq(schema.payments.id, payment.id));
       await applyVerifiedPayment(tx, payment, now);
+      await tellUpcomingRises(txAll, notice, payment, now);
     }
     await recordAudit(tx, {
       tenantId: payment.tenantId,
