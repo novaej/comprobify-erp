@@ -31,7 +31,6 @@ Steps in order; the gate is in PRD section 15.
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain) before the cutover. One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: the restore drill on staging (`docs/guides/backups-and-restore.md`), recorded in its log; and the `.env` of each environment kept in a password manager.
 - [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
-- [ ] Runbooks (`docs/runbooks/`, PRD section 13).
 - [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
 
 ## Upcoming milestones
