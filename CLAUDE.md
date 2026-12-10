@@ -99,7 +99,7 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 16. **Migrations are forward-only**, set `lock_timeout`, and never get edited once merged.
 17. **Status CHECKs and triggers are generated from the TypeScript definition** (FR-DOC-3). Never keep two hand-written copies.
 18. **Every UI string is in the message files.** Spanish is the default, English secondary.
-19. **Every screen looks and behaves like the others** (FR-UX-2). Build it from the shared blocks in `apps/web/src/components/` (page header, stack table, section card, form and confirm dialogs, toned badges, empty state, banner, `ChoiceSelect`, `Combobox`), copying the structure of an existing screen of the same kind. No hand-rolled headers, lists or native selects; anything destructive or immediate asks first. `look()` in the E2E suite runs axe on every screen it reaches.
+19. **Every screen looks and behaves like the others** (FR-UX-2). Build it from the shared blocks in `apps/web/src/components/` (page header, stack table, section card, form and confirm dialogs, toned badges, empty state, banner, `ChoiceSelect`, `Combobox`, `PasswordInput`), copying the structure of an existing screen of the same kind. No hand-rolled headers, lists or native selects; anything destructive or immediate asks first. `look()` in the E2E suite runs axe on every screen it reaches.
 20. **English for identifiers, tables and columns.** Spanish only where SRI mandates it (XML element names).
 21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens or P12 data.
 

@@ -32,6 +32,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Every password field shows what was typed with an eye button, the certificate's password too: sign-in, registration, password reset, invitations, two-factor and the certificate in onboarding and settings (`PasswordInput`).
 - `pnpm perf`: the Milestone 10 load test, run from the worker's image on staging. `seed` builds a large company's history, `pages` times the list and detail pages under concurrent users beside invoice creation (NFR-PERF-1), `bulk` times another company's invoices beside a 10,000-invoice batch (NFR-PERF-3), and `signing` measures signing on the droplet. It refuses production and a real SRI (ADR-053, `docs/guides/load-test.md`).
 - `docs/security-review.md`: the Milestone 10 security review, each finding with its severity and what was done, and what was checked and found sound.
 - `docs/guides/backups-and-restore.md`: what is backed up and for how long, the settings that keep a restored copy from reaching buyers, payments or SRI, the quarterly restore drill on staging with its log, restoring production (and moving the sequentials past what SRI already holds), and pg-boss's index rebuilds.

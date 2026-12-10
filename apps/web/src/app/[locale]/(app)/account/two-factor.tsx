@@ -2,6 +2,7 @@
 
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
+import { PasswordInput } from '@/components/password-input';
 import { useLocale, useTranslations } from 'next-intl';
 import { ActionForm } from '@/components/action-form';
 import { FormField } from '@/components/form-field';
@@ -36,10 +37,9 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
             <>
               <FormField label={t('passwordToDisable')} className="flex-1">
                 {(props) => (
-                  <Input
+                  <PasswordInput
                     {...props}
                     name="password"
-                    type="password"
                     autoComplete="current-password"
                     required
                   />
@@ -61,13 +61,7 @@ export function TwoFactorSettings({ enabled }: { enabled: boolean }) {
         <input type="hidden" name="locale" value={locale} />
         <FormField label={t('passwordToEnable')} className="flex-1">
           {(props) => (
-            <Input
-              {...props}
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-            />
+            <PasswordInput {...props} name="password" autoComplete="current-password" required />
           )}
         </FormField>
         <Button type="submit" disabled={start.pending}>

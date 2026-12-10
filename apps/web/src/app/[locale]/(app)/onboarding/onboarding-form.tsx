@@ -2,6 +2,7 @@
 
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
+import { PasswordInput } from '@/components/password-input';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -97,7 +98,7 @@ export function OnboardingForm({
             </FormField>
             <FormField label={t('certificatePassword')}>
               {(props) => (
-                <Input {...props} name="certificatePassword" type="password" autoComplete="off" />
+                <PasswordInput {...props} name="certificatePassword" autoComplete="off" />
               )}
             </FormField>
           </div>

@@ -2,6 +2,7 @@
 
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
+import { PasswordInput } from '@/components/password-input';
 import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { FormField } from '@/components/form-field';
@@ -78,10 +79,9 @@ function NewPasswordFields() {
     <>
       <FormField label={t('password')} hint={t('passwordHint')}>
         {(props) => (
-          <Input
+          <PasswordInput
             {...props}
             name="password"
-            type="password"
             autoComplete="new-password"
             minLength={10}
             required
@@ -90,13 +90,7 @@ function NewPasswordFields() {
       </FormField>
       <FormField label={t('confirmPassword')}>
         {(props) => (
-          <Input
-            {...props}
-            name="confirmPassword"
-            type="password"
-            autoComplete="new-password"
-            required
-          />
+          <PasswordInput {...props} name="confirmPassword" autoComplete="new-password" required />
         )}
       </FormField>
     </>
@@ -142,13 +136,7 @@ export function SignInForm({ next }: { next?: string | undefined }) {
         }
       >
         {(props) => (
-          <Input
-            {...props}
-            name="password"
-            type="password"
-            autoComplete="current-password"
-            required
-          />
+          <PasswordInput {...props} name="password" autoComplete="current-password" required />
         )}
       </FormField>
     </AuthForm>

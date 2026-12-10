@@ -2,6 +2,7 @@
 
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
+import { PasswordInput } from '@/components/password-input';
 import { useTranslations } from 'next-intl';
 import { ActionForm } from '@/components/action-form';
 import { FormField } from '@/components/form-field';
@@ -37,10 +38,9 @@ export function NewUserForm({ token }: { token: string }) {
           </FormField>
           <FormField label={tFields('password')} hint={tFields('passwordHint')}>
             {(props) => (
-              <Input
+              <PasswordInput
                 {...props}
                 name="password"
-                type="password"
                 autoComplete="new-password"
                 minLength={10}
                 required
@@ -49,10 +49,9 @@ export function NewUserForm({ token }: { token: string }) {
           </FormField>
           <FormField label={tFields('confirmPassword')}>
             {(props) => (
-              <Input
+              <PasswordInput
                 {...props}
                 name="confirmPassword"
-                type="password"
                 autoComplete="new-password"
                 required
               />

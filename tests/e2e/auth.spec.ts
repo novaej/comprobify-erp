@@ -308,6 +308,14 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByLabel('Nombre')).not.toHaveAttribute('aria-invalid', 'true');
     await page.getByLabel('Correo electrónico').fill(email);
     await page.getByLabel('Contraseña', { exact: true }).fill(password);
+    // Each password field shows what was typed, and hides it again.
+    const field = page.getByLabel('Contraseña', { exact: true });
+    const show = page.getByRole('button', { name: 'Mostrar contraseña' }).first();
+    await show.click();
+    await expect(field).toHaveAttribute('type', 'text');
+    await expect(show).toHaveAttribute('aria-pressed', 'true');
+    await show.click();
+    await expect(field).toHaveAttribute('type', 'password');
     await page.getByLabel('Confirmar contraseña').fill(password);
     await page.getByRole('button', { name: 'Crear cuenta' }).click();
     await expect(page).toHaveURL(/\/es\/check-email$/);

@@ -2,6 +2,7 @@
 
 import { Button, buttonVariants } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
+import { PasswordInput } from '@/components/password-input';
 import { Switch } from '@comprobify/ui/components/switch';
 import { FileStack, Info, Pencil, Plus, RotateCcw } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -393,13 +394,7 @@ function CertificateCard({ certificate }: { certificate: SettingsView['certifica
             </FormField>
             <FormField label={t('certificatePassword')}>
               {(props) => (
-                <Input
-                  {...props}
-                  name="certificatePassword"
-                  type="password"
-                  autoComplete="off"
-                  required
-                />
+                <PasswordInput {...props} name="certificatePassword" autoComplete="off" required />
               )}
             </FormField>
             <Button type="submit" variant="outline" disabled={pending}>

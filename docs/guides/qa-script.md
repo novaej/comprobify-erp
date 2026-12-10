@@ -290,7 +290,7 @@ Seen signed out, so use a private window. They need no company; run them any tim
 | # | Do | Expect |
 |---|---|---|
 | 1 | Owner window: http://localhost:3000 | It goes to `/es`, the landing page (P1), in Spanish. **Crear cuenta** in its header leads to the form |
-| 2 | **Crear cuenta**: Ana Owner, `owner@andina.test`, the password twice | A "check your email" page |
+| 2 | **Crear cuenta**: Ana Owner, `owner@andina.test`, the password twice. Before sending, press the eye in a password field, then again | The eye shows what you typed and hides it again (every password field has it, the certificate's too). Then a "check your email" page |
 | 3 | In the terminal, find the `verifyEmail` email for `owner@andina.test` and open its link | A page with a **Confirmar mi correo** button; nothing is confirmed just by opening it |
 | 4 | Click **Confirmar mi correo** | Signed in, sent to set up a company |
 | 5 | Sign out, then open the same link again, and press **Confirmar mi correo** | It says the link is not valid or already expired. (Signed in, the page sends you on to the app instead.) |

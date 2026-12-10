@@ -9,7 +9,8 @@
     "fieldRequired": "This field is required.",
     "fieldInvalid": "Check this value.",
     "fieldOutOfRange": "The value is out of the allowed range.",
-    "fieldTooShort": "Enter at least {min} characters."
+    "fieldTooShort": "Enter at least {min} characters.",
+    "showPassword": "Show password"
   },
   "theme": {
     "toLight": "Switch to light mode",
