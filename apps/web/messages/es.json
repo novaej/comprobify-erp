@@ -9,7 +9,8 @@
     "fieldRequired": "Este campo es obligatorio.",
     "fieldInvalid": "Revisa este valor.",
     "fieldOutOfRange": "El valor está fuera del rango permitido.",
-    "fieldTooShort": "Escribe al menos {min} caracteres."
+    "fieldTooShort": "Escribe al menos {min} caracteres.",
+    "showPassword": "Mostrar contraseña"
   },
   "theme": {
     "toLight": "Cambiar a modo claro",
