@@ -6,6 +6,7 @@ import { Input } from '@comprobify/ui/components/input';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { ChoiceSelect } from '@/components/choice-select';
+import { money } from '@/lib/money';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormDialog } from '@/components/form-dialog';
 import { FormField } from '@/components/form-field';
@@ -40,6 +41,12 @@ export type BillingFlags = {
   unlimited: boolean;
 };
 
+// Amounts in the person's language: "29,90" with a comma in Spanish.
+function useMoney() {
+  const locale = useLocale();
+  return (amount: string) => money(amount, locale);
+}
+
 function useName() {
   const english = useLocale() === 'en';
   return (row: Named) => (english ? row.nameEn : row.nameEs);
@@ -56,6 +63,7 @@ export function PlanSection({
   flags: BillingFlags;
 }) {
   const t = useTranslations('plan.manage');
+  const cash = useMoney();
   const tIntervals = useTranslations('plan.intervals');
   const tError = useTranslations('planError');
   const locale = useLocale();
@@ -112,16 +120,16 @@ export function PlanSection({
   const quoteText = (() => {
     if (!billed)
       return chosen
-        ? t('fullPrice', { amount: interval === 'YEARLY' ? chosen.yearly : chosen.monthly })
+        ? t('fullPrice', { amount: cash(interval === 'YEARLY' ? chosen.yearly : chosen.monthly) })
         : '';
     if (quoting || !quote) return t('quoting');
     if ('error' in quote) return tError.has(quote.error) ? tError(quote.error) : tError('UNKNOWN');
     return quote.when === 'NOW'
-      ? t('quoteNow', { total: quote.total, base: quote.base, iva: quote.iva })
+      ? t('quoteNow', { total: cash(quote.total), base: cash(quote.base), iva: cash(quote.iva) })
       : t('quoteLater', {
           plan: chosen ? name(chosen) : '',
           date: day(quote.effectiveOn),
-          amount: quote.renewal,
+          amount: cash(quote.renewal),
           interval: quote.interval,
         });
   })();
@@ -208,7 +216,7 @@ export function PlanSection({
               onChange={(value) => choose(value, interval)}
               options={plans.map((plan) => ({
                 value: plan.key,
-                label: t('planOption', { plan: name(plan), monthly: plan.monthly }),
+                label: t('planOption', { plan: name(plan), monthly: cash(plan.monthly) }),
               }))}
             />
           )}
@@ -233,7 +241,7 @@ export function PlanSection({
           <p className="text-sm text-warning" aria-live="polite">
             {t('upcoming', {
               plan: name(chosen),
-              monthly: chosen.upcoming.monthly,
+              monthly: cash(chosen.upcoming.monthly),
               date: day(chosen.upcoming.on),
             })}
           </p>
@@ -278,6 +286,7 @@ export function SeatsSection({
   planUsers: number | null;
 }) {
   const t = useTranslations('plan.seats');
+  const cash = useMoney();
   const { subscription, seatMonthly } = overview;
   const [open, setOpen] = useState(false);
   const [seats, setSeats] = useState(String(subscription.extraSeats));
@@ -292,11 +301,11 @@ export function SeatsSection({
       title={t('title')}
       description={
         overview.seatUpcoming
-          ? `${t('description', { price: seatMonthly })} ${t('upcoming', {
-              price: overview.seatUpcoming.monthly,
+          ? `${t('description', { price: cash(seatMonthly) })} ${t('upcoming', {
+              price: cash(overview.seatUpcoming.monthly),
               date: day(overview.seatUpcoming.on),
             })}`
-          : t('description', { price: seatMonthly })
+          : t('description', { price: cash(seatMonthly) })
       }
       action={
         flags.canManage && active ? (
@@ -331,7 +340,7 @@ export function SeatsSection({
         open={open}
         onOpenChange={setOpen}
         title={t('changeTitle')}
-        description={t('changeDescription', { price: seatMonthly })}
+        description={t('changeDescription', { price: cash(seatMonthly) })}
         submitLabel={t('submit')}
         action={seatsAction}
         errors="planError"
@@ -364,6 +373,7 @@ export function AddOnsSection({
   flags: BillingFlags;
 }) {
   const t = useTranslations('plan.addOns');
+  const cash = useMoney();
   const name = useName();
   const { subscription, addOns } = overview;
   const [acting, setActing] = useState<{ key: string; drop: boolean } | null>(null);
@@ -395,11 +405,14 @@ export function AddOnsSection({
           >
             <span className="font-medium">{name(addOn)}</span>
             <span className="text-xs text-muted-foreground">
-              {t('price', { price: addOn.monthly })}
+              {t('price', { price: cash(addOn.monthly) })}
             </span>
             {addOn.upcoming && (
               <span className="text-xs text-warning">
-                {t('upcoming', { price: addOn.upcoming.monthly, date: day(addOn.upcoming.on) })}
+                {t('upcoming', {
+                  price: cash(addOn.upcoming.monthly),
+                  date: day(addOn.upcoming.on),
+                })}
               </span>
             )}
             <span className="ml-auto flex items-center gap-2">
@@ -435,9 +448,12 @@ export function AddOnsSection({
           acting?.drop
             ? t('dropDescription', { date: day(subscription.periodEnd ?? '') })
             : [
-                t('buyDescription', { price: target?.monthly ?? '' }),
+                t('buyDescription', { price: target ? cash(target.monthly) : '' }),
                 target?.upcoming
-                  ? t('upcoming', { price: target.upcoming.monthly, date: day(target.upcoming.on) })
+                  ? t('upcoming', {
+                      price: cash(target.upcoming.monthly),
+                      date: day(target.upcoming.on),
+                    })
                   : '',
               ]
                 .join(' ')
@@ -463,6 +479,7 @@ export function PacksSection({
   flags: BillingFlags;
 }) {
   const t = useTranslations('plan.packs');
+  const cash = useMoney();
   const { subscription, packs, packsLeft } = overview;
   const [buying, setBuying] = useState<number | null>(null);
   const buy = useServerAction(buyPackAction, {
@@ -484,7 +501,7 @@ export function PacksSection({
             <span>
               <span className="font-medium">{t('size', { size: pack.size })}</span>
               <span className="block text-xs text-muted-foreground">
-                {t('price', { price: pack.price })}
+                {t('price', { price: cash(pack.price) })}
               </span>
             </span>
             {flags.canManage && (
@@ -504,7 +521,7 @@ export function PacksSection({
         open={buying !== null}
         onOpenChange={(open) => !open && setBuying(null)}
         title={t('buyTitle')}
-        description={t('buyDescription', { price: chosen?.price ?? '' })}
+        description={t('buyDescription', { price: chosen ? cash(chosen.price) : '' })}
         detail={chosen ? t('size', { size: chosen.size }) : undefined}
         confirmLabel={t('buy')}
         pending={buy.pending}
