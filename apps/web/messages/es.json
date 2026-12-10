@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "description": "Facturación electrónica SRI — Ecuador"
+    "description": "Facturación electrónica y gestión para tu negocio"
   },
   "common": {
     "retry": "Reintentar",
@@ -3881,12 +3881,12 @@
   },
   "landing": {
     "seo": {
-      "title": "Comprobify — Facturación electrónica y gestión para Ecuador",
-      "description": "Emite, firma y autoriza facturas, notas de crédito y guías de remisión con el SRI, y gestiona inventario, compras y ventas. Empieza gratis en el ambiente de pruebas."
+      "title": "Comprobify — Facturación electrónica y gestión para tu negocio",
+      "description": "Factura con el SRI y lleva ventas, compras, inventario, cobros y reportes en un solo lugar. Empieza gratis en el ambiente de pruebas."
     },
     "hero": {
-      "title": "Facturación electrónica sin complicaciones",
-      "subtitle": "Emite, firma y autoriza comprobantes directamente con el SRI, y lleva tu inventario, compras y ventas en el mismo lugar.",
+      "title": "Factura con el SRI y lleva tu negocio en un solo lugar",
+      "subtitle": "Emite y autoriza tus comprobantes directamente con el SRI, y gestiona ventas, compras, inventario y cobros desde la misma cuenta.",
       "cta": {
         "register": "Crear cuenta gratis",
         "howItWorks": "Ver cómo funciona"
@@ -3947,6 +3947,38 @@
           "statusSigned": "FIRMADO",
           "statusReceived": "RECIBIDO",
           "statusAuthorized": "AUTORIZADO"
+        }
+      }
+    },
+    "modules": {
+      "title": "Todo tu negocio, conectado",
+      "subtitle": "Cada factura, orden y movimiento se registra una vez y se refleja en todo lo demás.",
+      "note": "Cada plan incluye algunos módulos y el resto se agrega cuando lo necesites.",
+      "cta": "Ver qué incluye cada plan",
+      "items": {
+        "invoicing": {
+          "title": "Facturación electrónica",
+          "description": "Facturas, notas de crédito y guías de remisión firmadas con tu certificado y autorizadas por el SRI. Tu cliente recibe el RIDE y el XML por correo."
+        },
+        "sales": {
+          "title": "Ventas y cobros",
+          "description": "Órdenes de venta que reservan el stock y se facturan completas o por partes. Registra los pagos recibidos y revisa la cartera por vencimiento."
+        },
+        "purchasing": {
+          "title": "Compras",
+          "description": "Órdenes de compra que envías a tu proveedor en PDF, y recepciones completas o parciales que entran directo al inventario."
+        },
+        "inventory": {
+          "title": "Inventario",
+          "description": "Stock por producto con cada movimiento registrado, costo promedio ponderado, ajustes, carga inicial y valoración."
+        },
+        "bulk": {
+          "title": "Facturación masiva",
+          "description": "Emite cientos de facturas de una vez, desde órdenes de venta o un archivo CSV, y sigue cada una hasta su autorización."
+        },
+        "reports": {
+          "title": "Reportes",
+          "description": "Un panel con lo importante del mes, reportes de ventas, impuestos y compras en pantalla o en CSV, y un ZIP del mes para tu contador."
         }
       }
     },
@@ -4032,12 +4064,12 @@
         "answer": "Puedes pagar por transferencia bancaria o con tarjeta. Con transferencia te mostramos los datos de la cuenta, haces el pago y subes el comprobante; con tarjeta pagas en el momento. Tu plan se activa en cuanto el pago se verifica. Puedes cambiar de plan, agregar módulos o comprar paquetes de comprobantes cuando quieras; antes de confirmar, la sección Plan te muestra cuánto se cobra."
       },
       "sequentials": {
-        "question": "Ya facturo en otro sistema. ¿Pierdo mi numeración?",
-        "answer": "No. Puedes fijar el siguiente secuencial por tipo de comprobante y por establecimiento, para continuar exactamente donde lo dejaste sin duplicar números."
+        "question": "Ya facturo en otro sistema. ¿Puedo cambiarme?",
+        "answer": "Sí. Importas tus clientes y productos desde un archivo CSV, cargas tu stock inicial y fijas el siguiente secuencial por tipo de comprobante y punto de emisión, para continuar donde lo dejaste sin duplicar números."
       },
       "modules": {
-        "question": "¿Solo sirve para facturar?",
-        "answer": "No. Además de facturas, notas de crédito y guías de remisión, puedes agregar inventario, órdenes de compra y de venta, facturación masiva y reportes avanzados. Cada plan incluye algunos módulos y el resto se agrega por separado; todo se ve en la página de precios."
+        "question": "¿Puedo empezar solo con facturación?",
+        "answer": "Sí. Empieza con un plan de facturación y agrega inventario, compras, ventas o facturación masiva cuando los necesites, sin cambiar de sistema ni perder lo que ya registraste. La página de precios muestra qué incluye cada plan."
       },
       "authorization": {
         "question": "¿Cómo sé si el SRI autorizó mi comprobante?",
@@ -4076,7 +4108,7 @@
         "account": "Cuenta",
         "help": "Ayuda"
       },
-      "tagline": "Facturación electrónica y gestión para Ecuador, firmada y autorizada directamente con el SRI.",
+      "tagline": "Facturación electrónica autorizada directamente con el SRI, y la gestión de tu negocio en el mismo lugar.",
       "email": "Escríbenos"
     }
   },
@@ -4108,7 +4140,8 @@
     "ctaFree": "Empezar gratis",
     "addOns": {
       "title": "Módulos adicionales",
-      "subtitle": "Agrega solo lo que necesitas a cualquier plan que no lo incluya."
+      "subtitle": "Agrega solo lo que necesitas a cualquier plan que no lo incluya.",
+      "saving": "El plan {plan} incluye {modules}: ahorras {amount}{unit} frente a agregarlos al plan {previous}."
     },
     "features": {
       "quota": "{count, plural, one {# comprobante/mes} other {# comprobantes/mes}}",
@@ -4121,6 +4154,12 @@
       "users": "{count, plural, one {# usuario} other {# usuarios}}",
       "unlimitedUsers": "Usuarios ilimitados"
     },
+    "sections": {
+      "limits": "Límites",
+      "modules": "Módulos"
+    },
+    "everythingIn": "Todo lo de {plan}, más:",
+    "sameModules": "Los mismos módulos que {plan}",
     "compare": {
       "title": "Compara los planes",
       "subtitle": "Lo que incluye cada plan, lado a lado.",

@@ -102,7 +102,8 @@ export const STARTING_MODULES = [
     key: 'ADVANCED_REPORTS',
     nameEs: 'Reportes avanzados',
     nameEn: 'Advanced reports',
-    status: 'AVAILABLE',
+    // Nothing checks its key yet; Milestone 11 decides what it adds (migration 0080).
+    status: 'COMING_SOON',
     features: ['REPORTS_ADVANCED'],
   },
   {

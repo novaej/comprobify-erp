@@ -38,19 +38,19 @@ describe('starting catalog', () => {
     ]);
   });
 
-  it('keeps plans built on a coming-soon module as drafts', () => {
+  it('publishes a plan with a coming-soon module only where it waits on purpose', () => {
     const comingSoon = new Set<string>(
       STARTING_MODULES.filter((module) => module.status === 'COMING_SOON').map(
         (module) => module.key,
       ),
     );
     const published = STARTING_PLANS.filter((plan) => plan.status === 'PUBLISHED');
-    // Guías de remisión shipped, so no published plan rides on a module that hasn't.
+    // Empresa keeps Reportes avanzados, which grants nothing until it ships (ADR-011).
     expect(
-      published
-        .filter((plan) => plan.modules.some((key) => comingSoon.has(key)))
-        .map((plan) => plan.key),
-    ).toEqual([]);
+      published.flatMap((plan) =>
+        plan.modules.filter((key) => comingSoon.has(key)).map((key) => `${plan.key}:${key}`),
+      ),
+    ).toEqual(['ENTERPRISE:ADVANCED_REPORTS']);
     expect(
       STARTING_PLANS.filter((plan) => plan.modules.includes('API_INTEGRATION')).every(
         (plan) => plan.status === 'DRAFT',

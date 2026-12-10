@@ -13,6 +13,8 @@ import { PricingComparison } from './pricing-comparison';
 
 type Interval = 'MONTHLY' | 'YEARLY';
 
+const SECTION_LABEL = 'text-xs font-medium tracking-wide text-muted-foreground uppercase';
+
 const TOGGLE =
   'rounded-md px-4 py-1.5 text-sm font-medium transition-colors flex items-center gap-1.5';
 
@@ -27,6 +29,7 @@ export function PricingPlans({ pricing }: { pricing: PublicPricing }) {
     dateStyle: 'long',
     timeZone: 'UTC',
   });
+  const list = new Intl.ListFormat(locale, { type: 'conjunction' });
   const { plans } = pricing;
 
   const limitLine = (plan: PublicPlan) => {
@@ -141,20 +144,37 @@ export function PricingPlans({ pricing }: { pricing: PublicPricing }) {
                 )}
               </div>
 
-              <ul className="flex flex-1 flex-col gap-2 text-sm">
-                {limitLine(plan).map((line) => (
-                  <li key={line} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                    {line}
-                  </li>
-                ))}
-                {plan.modules.map((item) => (
-                  <li key={item.key} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
-                    {pick(locale, item)}
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-1 flex-col gap-5 text-sm">
+                <div>
+                  <p className={SECTION_LABEL}>{t('sections.limits')}</p>
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {limitLine(plan).map((line) => (
+                      <li key={line} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div>
+                  <p className={SECTION_LABEL}>{t('sections.modules')}</p>
+                  {plan.extends && (
+                    <p className="mt-2 font-medium">
+                      {plan.adds.length > 0
+                        ? t('everythingIn', { plan: pick(locale, plan.extends) })
+                        : t('sameModules', { plan: pick(locale, plan.extends) })}
+                    </p>
+                  )}
+                  <ul className="mt-2 flex flex-col gap-2">
+                    {plan.adds.map((item) => (
+                      <li key={item.key} className="flex items-start gap-2">
+                        <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden />
+                        {pick(locale, item)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
 
               <Link
                 href="/register"
@@ -215,6 +235,24 @@ export function PricingPlans({ pricing }: { pricing: PublicPricing }) {
               </li>
             ))}
           </ul>
+          {plans
+            .filter((plan) => plan.extends && plan.bundleSaving)
+            .map((plan) => (
+              <p key={plan.key} className="mt-4 text-sm text-muted-foreground">
+                {t('addOns.saving', {
+                  plan: pick(locale, plan),
+                  modules: list.format(plan.adds.map((item) => pick(locale, item))),
+                  amount: money(
+                    interval === 'MONTHLY'
+                      ? plan.bundleSaving!
+                      : (Number(plan.bundleSaving) * 10).toFixed(2),
+                    locale,
+                  ),
+                  unit: interval === 'MONTHLY' ? t('perMonth') : t('perYear'),
+                  previous: pick(locale, plan.extends!),
+                })}
+              </p>
+            ))}
         </section>
       )}
 

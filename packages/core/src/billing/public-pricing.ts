@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, isNull, schema, type Database } from '@comprobify/db';
-import { ecuadorDate } from '../kernel';
+import { Dec, ecuadorDate } from '../kernel';
 import { priceOn, upcomingPrice, YEARLY_MONTHS } from './prices';
 
 // FR-UX-5: what the public pricing page shows, read from the same prices and plans the billing
@@ -21,6 +21,12 @@ export type PublicPlan = Named & {
     issuePoints: number | null;
   };
   modules: Named[];
+  // The plan listed before it, when this one has all its modules: the card says "todo lo de…".
+  extends: Named | null;
+  // Its modules beyond the plan it extends; all of them when it extends none.
+  adds: Named[];
+  // What it saves a month against the plan it extends plus its extra modules bought as add-ons.
+  bundleSaving: string | null;
 };
 
 export type PublicPricing = {
@@ -86,6 +92,9 @@ export async function publicPricing(db: Database, now: Date): Promise<PublicPric
           issuePoints: limit(LIMIT_KEYS.issuePoints),
         },
         modules: moduleRows.filter((row) => row.planId === plan.id).map((row) => named(row.module)),
+        extends: null,
+        adds: [],
+        bundleSaving: null,
       });
     }
 
@@ -101,6 +110,34 @@ export async function publicPricing(db: Database, now: Date): Promise<PublicPric
     }
     const seat = await priceOn(tx, { kind: 'SEAT' }, today);
 
-    return { plans: result, addOns, seatMonthly: seat ? seat.toFixed(2) : null };
+    return { plans: linkPlans(result, addOns), addOns, seatMonthly: seat ? seat.toFixed(2) : null };
+  });
+}
+
+// Each plan against the one listed before it: when it has all of that plan's modules, the card
+// says "todo lo de…" and lists only what it adds, and the page shows what the bundle saves against
+// buying those modules as add-ons. Only when every one is sold alone can the parts be added up.
+export function linkPlans(plans: PublicPlan[], addOns: PublicPricing['addOns']): PublicPlan[] {
+  const addOnPrice = new Map(addOns.map((addOn) => [addOn.key, new Dec(addOn.monthly)]));
+  return plans.map((plan, i) => {
+    const previous = plans[i - 1];
+    const unlinked = { ...plan, extends: null, adds: plan.modules, bundleSaving: null };
+    if (!previous) return unlinked;
+    const has = new Set(plan.modules.map((module) => module.key));
+    if (!previous.modules.every((module) => has.has(module.key))) return unlinked;
+    const had = new Set(previous.modules.map((module) => module.key));
+    const adds = plan.modules.filter((module) => !had.has(module.key));
+    const priced = adds.length > 0 && adds.every((module) => addOnPrice.has(module.key));
+    const saving = priced
+      ? adds
+          .reduce((sum, module) => sum.add(addOnPrice.get(module.key)!), new Dec(previous.monthly))
+          .sub(plan.monthly)
+      : null;
+    return {
+      ...plan,
+      extends: { key: previous.key, nameEs: previous.nameEs, nameEn: previous.nameEn },
+      adds,
+      bundleSaving: saving?.gt(0) ? saving.toFixed(2) : null,
+    };
   });
 }
