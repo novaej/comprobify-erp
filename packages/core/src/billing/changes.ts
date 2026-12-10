@@ -10,7 +10,12 @@ import {
 } from '@comprobify/db';
 import { z } from 'zod';
 import { recordAudit } from '../audit';
-import { applyRemoveModule, applySubscriptionTerm, CUSTOM_PLAN_KEY } from '../entitlements';
+import {
+  applyRemoveModule,
+  applySubscriptionTerm,
+  CUSTOM_PLAN_KEY,
+  periodEndFrom,
+} from '../entitlements';
 import {
   daysBetween,
   Dec,
@@ -243,7 +248,13 @@ export async function previewPlanChange(
   raw: PlanChangeInput,
 ): Promise<
   | { when: 'NOW'; amounts: ReturnType<typeof amountsOf> }
-  | { when: 'PERIOD_END'; effectiveOn: string }
+  | {
+      when: 'PERIOD_END';
+      effectiveOn: string;
+      // What the renewal that brings it costs before IVA, at the prices of the day it starts.
+      renewal: string;
+      interval: BillingInterval;
+    }
 > {
   requirePermission(ctx, 'billing.read');
   const input = planChangeInput.parse(raw);
@@ -251,10 +262,22 @@ export async function previewPlanChange(
   return inCompany(ctx, db, async (tx, tenantId) => {
     const subscription = requireBilledActive(await subscriptionOf(tx.db, tenantId));
     await requireSelfManaged(tx.db, subscription);
-    const { quote } = await quotePlan(tx.db, subscription, input, today);
-    return quote.when === 'NOW'
-      ? { when: 'NOW', amounts: amountsOf(quote.amount, await ivaRateOn(tx.db, today)) }
-      : { when: 'PERIOD_END', effectiveOn: quote.effectiveOn };
+    const { planId, quote } = await quotePlan(tx.db, subscription, input, today);
+    if (quote.when === 'NOW')
+      return { when: 'NOW', amounts: amountsOf(quote.amount, await ivaRateOn(tx.db, today)) };
+    const renewal = await monthlyCharge(tx.db, {
+      subscriptionId: subscription.id,
+      planId,
+      seats: subscription.pendingSeats ?? subscription.extraSeats,
+      on: quote.effectiveOn,
+      until: periodEndFrom(quote.effectiveOn, input.interval),
+    });
+    return {
+      when: 'PERIOD_END',
+      effectiveOn: quote.effectiveOn,
+      renewal: renewal.total.mul(monthsOf(input.interval)).toFixed(2),
+      interval: input.interval,
+    };
   });
 }
 

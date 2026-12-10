@@ -118,7 +118,12 @@ export function PlanSection({
     if ('error' in quote) return tError.has(quote.error) ? tError(quote.error) : tError('UNKNOWN');
     return quote.when === 'NOW'
       ? t('quoteNow', { total: quote.total, base: quote.base, iva: quote.iva })
-      : t('quoteLater', { date: day(quote.effectiveOn) });
+      : t('quoteLater', {
+          plan: chosen ? name(chosen) : '',
+          date: day(quote.effectiveOn),
+          amount: quote.renewal,
+          interval: quote.interval,
+        });
   })();
 
   return (

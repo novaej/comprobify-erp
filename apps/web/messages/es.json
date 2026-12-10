@@ -798,7 +798,7 @@
       "quoting": "Calculando el valor…",
       "fullPrice": "Total ${amount} más IVA.",
       "quoteNow": "Pagas ahora ${total} (${base} más ${iva} de IVA) por lo que queda del periodo.",
-      "quoteLater": "Sin pago ahora: el cambio aplica el {date}, con la renovación.",
+      "quoteLater": "No pagas nada ahora. Pasas al plan {plan} el {date}, cuando se renueva tu plan, y desde entonces pagas ${amount} {interval, select, YEARLY {al año} other {al mes}} más IVA.",
       "pendingPlan": "Pasa al plan {plan}, {interval}, el {date}",
       "pendingInterval": "Pasa a pago {interval} el {date}",
       "undo": "Deshacer",

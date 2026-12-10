@@ -216,6 +216,16 @@ describe('plan changes', () => {
   });
 
   it('downgrades and drops seats at the period end, and the renewal charges and applies them', async () => {
+    // The preview says what the renewal will cost, at the prices of the day it starts.
+    expect(
+      await previewPlanChange(await owner(), db, { planKey: 'STARTER', interval: 'MONTHLY' }),
+    ).toMatchObject({
+      when: 'PERIOD_END',
+      effectiveOn: '2026-12-10',
+      interval: 'MONTHLY',
+      // Emprende 9.90, the guías add-on it keeps 5.00, two extra users 8.00.
+      renewal: '22.90',
+    });
     const down = await requestPlanChange(await owner(), db, {
       planKey: 'STARTER',
       interval: 'MONTHLY',

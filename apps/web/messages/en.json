@@ -798,7 +798,7 @@
       "quoting": "Working out the amount…",
       "fullPrice": "Total ${amount} plus VAT.",
       "quoteNow": "You pay ${total} now (${base} plus ${iva} VAT) for what's left of the period.",
-      "quoteLater": "Nothing to pay now: the change applies on {date}, with the renewal.",
+      "quoteLater": "Nothing to pay now. You move to the {plan} plan on {date}, when your plan renews, and from then on you pay ${amount} {interval, select, YEARLY {a year} other {a month}} plus VAT.",
       "pendingPlan": "Moves to the {plan} plan, {interval}, on {date}",
       "pendingInterval": "Moves to {interval} billing on {date}",
       "undo": "Undo",

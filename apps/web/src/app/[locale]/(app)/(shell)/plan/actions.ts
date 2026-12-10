@@ -57,7 +57,7 @@ export async function startPlanAction(_: ActionState, form: FormData): Promise<A
 export type PreviewState =
   | { error: string }
   | { when: 'NOW'; base: string; iva: string; total: string }
-  | { when: 'PERIOD_END'; effectiveOn: string };
+  | { when: 'PERIOD_END'; effectiveOn: string; renewal: string; interval: 'MONTHLY' | 'YEARLY' };
 
 // What a change of plan or interval would cost, before the person confirms it.
 export async function previewPlanAction(
