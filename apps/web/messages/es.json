@@ -1002,14 +1002,14 @@
     "customBilling": {
       "title": "Cobro de Personalizado",
       "noPrice": "Pon el precio negociado para poder cobrarlo.",
-      "unbilled": "Sin periodo pagado. Al iniciar el cobro, la empresa recibe un pago de ${price} al mes más IVA, por transferencia o tarjeta.",
-      "billed": "Se cobra ${price} al mes más IVA; el periodo vigente termina el {date}.",
+      "unbilled": "Sin periodo pagado. Al iniciar el cobro, la empresa recibe un pago de {price} al mes más IVA, por transferencia o tarjeta.",
+      "billed": "Se cobra {price} al mes más IVA; el periodo vigente termina el {date}.",
       "paying": "La empresa paga un plan. Pasarla a Personalizado cobra la diferencia ahora si cuesta más, o la cambia al final del periodo si cuesta lo mismo o menos.",
-      "pending": "Pasa a Personalizado el {date} por ${price} al mes más IVA. Lo que configures ahora en módulos y límites empieza ese día.",
+      "pending": "Pasa a Personalizado el {date} por {price} al mes más IVA. Lo que configures ahora en módulos y límites empieza ese día.",
       "pendingBadge": "Desde el {date}",
       "start": "Iniciar el cobro",
       "startTitle": "Iniciar el cobro de Personalizado",
-      "startDescription": "Se crea el primer pago, de ${price} al mes más IVA; el periodo empieza el día que se confirme.",
+      "startDescription": "Se crea el primer pago, de {price} al mes más IVA; el periodo empieza el día que se confirme.",
       "interval": "Pago",
       "started": "Pago creado. La empresa lo ve en Plan y pagos.",
       "move": "Pasar a Personalizado",
@@ -3360,17 +3360,17 @@
       "RENEWAL_DUE": {
         "label": "Se acerca la renovación",
         "title": "Se acerca la renovación",
-        "body": "La renovación de tu plan es de ${amount}, IVA incluido, el {date}."
+        "body": "La renovación de tu plan es de {amount}, IVA incluido, el {date}."
       },
       "GRACE_STARTED": {
         "label": "Renovación sin pagar",
         "title": "La renovación no está pagada",
-        "body": "Sigues trabajando con normalidad hasta el {date}. Paga ${amount} para no perder el acceso."
+        "body": "Sigues trabajando con normalidad hasta el {date}. Paga {amount} para no perder el acceso."
       },
       "PAST_DUE": {
         "label": "Suscripción vencida",
         "title": "La suscripción está vencida",
-        "body": "Solo puedes consultar tus datos y pagar. Si no pagas ${amount} hasta el {date}, la empresa pasa al plan Gratis."
+        "body": "Solo puedes consultar tus datos y pagar. Si no pagas {amount} hasta el {date}, la empresa pasa al plan Gratis."
       },
       "MOVED_TO_FREE": {
         "label": "Paso al plan Gratis",
@@ -3380,22 +3380,22 @@
       "PAYMENT_REPRICED": {
         "label": "Cambio de IVA en un pago pendiente",
         "title": "Cambió el IVA de tu pago pendiente",
-        "body": "Desde el {date} el IVA es del {rate} %. Tu pago pendiente ahora es de ${amount}."
+        "body": "Desde el {date} el IVA es del {rate} %. Tu pago pendiente ahora es de {amount}."
       },
       "RENEWAL_REPRICED": {
         "label": "Cambio de valor de la renovación",
         "title": "Tu renovación tiene un nuevo valor",
-        "body": "Desde el {date}, la renovación es de ${amount}, IVA incluido."
+        "body": "Desde el {date}, la renovación es de {amount}, IVA incluido."
       },
       "PAYMENT_VERIFIED": {
         "label": "Pago confirmado",
         "title": "Pago confirmado",
-        "body": "Confirmamos tu pago de ${amount}. Ya está activo lo que pagaste."
+        "body": "Confirmamos tu pago de {amount}. Ya está activo lo que pagaste."
       },
       "PAYMENT_REJECTED": {
         "label": "Comprobante rechazado",
         "title": "Comprobante rechazado",
-        "body": "No pudimos aceptar el comprobante de tu pago de ${amount}: {reason}. Envía uno nuevo o paga con tarjeta."
+        "body": "No pudimos aceptar el comprobante de tu pago de {amount}: {reason}. Envía uno nuevo o paga con tarjeta."
       },
       "DOCUMENT_REJECTED": {
         "label": "Documento no autorizado",
@@ -3470,12 +3470,12 @@
       "PAYMENT_REPORTED": {
         "label": "Pago reportado",
         "title": "Hay un pago por revisar",
-        "body": "{name} reportó una transferencia de ${amount}."
+        "body": "{name} reportó una transferencia de {amount}."
       },
       "CARD_PAYMENT_APPLIED": {
         "label": "Pago con tarjeta",
         "title": "Se aplicó un pago con tarjeta",
-        "body": "{name} pagó ${amount} con tarjeta. Falta registrar su factura."
+        "body": "{name} pagó {amount} con tarjeta. Falta registrar su factura."
       }
     }
   },

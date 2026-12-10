@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyFormat } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { Switch } from '@comprobify/ui/components/switch';
@@ -102,10 +103,7 @@ export function CreditNoteForm({
   );
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string>();
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const show = (cents: bigint) => money.format(formatCents(cents) as Intl.StringNumericLiteral);
 
   const set = (position: number, change: Partial<Entry>) =>

@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyFormat } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { Textarea } from '@comprobify/ui/components/textarea';
@@ -54,10 +55,7 @@ export function ReceivableCard({
   const t = useTranslations('receivables.card');
   const locale = useLocale();
   // As the rest of the screens write money: $46,00.
-  const currency = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const currency = moneyFormat(locale);
   // 'pay' for the payment dialog, or the id of the payment being voided.
   const [open, setOpen] = useState<string | null>(null);
   const [method, setMethod] = useState(methods[0]?.value ?? '01');

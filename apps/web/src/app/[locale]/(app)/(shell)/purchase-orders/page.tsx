@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   hasFeature,
   listPurchaseOrders,
@@ -58,10 +59,7 @@ export default async function PurchaseOrdersPage({
   const filters: PurchaseOrderFilters = parsed.success ? parsed.data : {};
   const list = await listPurchaseOrders(actor, db, filters);
   const t = await getTranslations('purchaseOrders');
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   const searching = Boolean(filters.query || filters.status);

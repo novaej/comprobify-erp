@@ -1,3 +1,4 @@
+import { moneyFormat, numberFormat } from '@comprobify/core/format';
 import 'server-only';
 import type { ColumnKind, ReportResult } from '@comprobify/core';
 import { getTranslations } from 'next-intl/server';
@@ -22,8 +23,8 @@ export async function reportTable(
   const tMovements = await getTranslations({ locale, namespace: 'inventory.types' });
   const spanish = locale !== 'en';
   const tag = spanish ? 'es-EC' : 'en';
-  const money = new Intl.NumberFormat(tag, { style: 'currency', currency: 'USD' });
-  const quantity = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
+  const money = moneyFormat(tag);
+  const quantity = numberFormat(tag, 2);
 
   const code = (key: string, value: string) => {
     if (key === 'status' && tDocs.has(`statuses.${value}` as 'statuses.AUTHORIZED'))

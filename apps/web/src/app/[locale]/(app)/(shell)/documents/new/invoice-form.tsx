@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyFormat } from '@comprobify/core/format';
 import { Button } from '@comprobify/ui/components/button';
 import { Input } from '@comprobify/ui/components/input';
 import { AlertCircle, Plus, Send, Trash2, UserRound, X } from 'lucide-react';
@@ -136,14 +137,7 @@ export function InvoiceForm({
   const tError = useTranslations('documentsError');
   const locale = useLocale();
   const mark = locale === 'en' ? '.' : ',';
-  const money = useMemo(
-    () =>
-      new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-        style: 'currency',
-        currency: 'USD',
-      }),
-    [locale],
-  );
+  const money = useMemo(() => moneyFormat(locale), [locale]);
   const show = (cents: bigint) => money.format(formatCents(cents) as Intl.StringNumericLiteral);
   const percents = useMemo(
     () => new Map(ivaRates.map((rate) => [rate.value, rate.percent])),

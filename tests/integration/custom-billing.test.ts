@@ -189,7 +189,7 @@ describe('Personalizado billing and complimentary add-ons', () => {
     ]);
     expect(sent.find((email) => email.to === company.email)).toMatchObject({
       template: 'renewalRepriced',
-      params: { amount: '$115.00' },
+      params: { amount: '$115,00' },
     });
   });
 

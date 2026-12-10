@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   DOCUMENT_SORTS,
   DOCUMENT_STATUSES,
@@ -89,10 +90,7 @@ export default async function DocumentsPage({
       : null,
   ]);
   const t = await getTranslations('documents');
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const { after: _after, before: _before, ...chosen } = filters;
   void [_after, _before];

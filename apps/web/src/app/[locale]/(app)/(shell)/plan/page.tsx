@@ -1,3 +1,4 @@
+import { numberFormat } from '@comprobify/core/format';
 import {
   billingOverview,
   companyUsage,
@@ -29,7 +30,7 @@ import { AddOnsSection, PacksSection, PlanSection, SeatsSection } from './billin
 import { PaymentCard } from './payment-card';
 import { STATUS_TONE } from '@/components/billing/payment-status';
 import { PaymentLabel } from '@/components/billing/payment-label-cell';
-import { money } from '@/lib/money';
+import { formatMoney as money } from '@comprobify/core/format';
 
 export const generateMetadata = pageTitle('plan');
 
@@ -62,7 +63,7 @@ export default async function PlanPage({ params }: { params: Promise<{ locale: s
     dateStyle: 'medium',
     timeZone: 'America/Guayaquil',
   });
-  const number = new Intl.NumberFormat(english ? 'en' : 'es-EC');
+  const number = numberFormat(english ? 'en' : 'es');
   const used: Partial<Record<(typeof SHOWN_LIMITS)[number], number>> = {
     ...usage,
     DOCUMENT_QUOTA: quota.used,

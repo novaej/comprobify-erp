@@ -8,7 +8,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import type { Jobs } from '../jobs';
-import type { TenantMode } from '../kernel';
+import { formatMoney, type TenantMode } from '../kernel';
 import { companyRow, permissionsFor } from '../tenancy';
 import { NOTIFICATIONS, type Catalogue } from './catalog';
 
@@ -146,7 +146,7 @@ export async function notify(
           url: `${deps.appUrl}/${locale}${link}`,
           organization: company.name,
           ...(input.params?.date ? { date: formatDate(input.params.date, locale) } : {}),
-          ...(input.params?.amount ? { amount: `$${input.params.amount}` } : {}),
+          ...(input.params?.amount ? { amount: formatMoney(input.params.amount, locale) } : {}),
           ...(input.params?.rate ? { rate: `${Number(input.params.rate)} %` } : {}),
           ...(input.params?.reason ? { reason: input.params.reason } : {}),
           ...(input.params?.number ? { number: input.params.number } : {}),

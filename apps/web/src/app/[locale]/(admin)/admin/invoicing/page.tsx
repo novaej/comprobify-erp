@@ -1,3 +1,4 @@
+import { formatMoney } from '@comprobify/core/format';
 import { invoicingQueue } from '@comprobify/core';
 import { ReceiptText } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -84,7 +85,7 @@ export default async function AdminInvoicingPage({
                     {row.method ? tMethods(row.method) : '—'}
                   </StackCell>
                   <StackCell label={t('table.total')} className="text-right tabular-nums">
-                    ${row.totalAmount}
+                    {formatMoney(row.totalAmount, locale)}
                   </StackCell>
                   <StackCell className="text-right">
                     <InvoiceButton paymentId={row.id} label={`${row.company.name} · ${row.code}`} />

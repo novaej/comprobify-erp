@@ -1,3 +1,4 @@
+import { numberFormat } from '@comprobify/core/format';
 import type { PublicPlan } from '@comprobify/core';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { money, pick, POPULAR_PLAN } from './format';
@@ -34,7 +35,7 @@ export async function LandingPlanLadder({ plans }: { plans: PublicPlan[] }) {
               {plan.limits.documents === null
                 ? t('compare.unlimited')
                 : t('compare.perMonth', {
-                    count: new Intl.NumberFormat(locale).format(plan.limits.documents),
+                    count: numberFormat(locale).format(plan.limits.documents),
                   })}
             </p>
           </li>

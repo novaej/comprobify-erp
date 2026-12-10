@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   canPurchaseOrderTransition,
   getPurchaseOrder,
@@ -57,10 +58,7 @@ export default async function PurchaseOrderPage({
   const t = await getTranslations('purchaseOrders');
   const tSri = await getTranslations('sri');
   const format = await getFormatter();
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const amount = (value: string) => money.format(value as Intl.StringNumericLiteral);
   const quantity = (value: string) => format.number(Number(value), { maximumFractionDigits: 6 });
   const date = (iso: string) => iso.split('-').reverse().join('/');

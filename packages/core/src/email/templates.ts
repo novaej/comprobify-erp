@@ -1,3 +1,4 @@
+import { formatMoney } from '../kernel';
 import { EMAIL_TEMPLATES } from '@comprobify/db';
 import { z } from 'zod';
 import { DEFAULT_COPY, type Copy } from './copy';
@@ -197,7 +198,7 @@ export function renderDocumentEmail(to: string, params: DocumentEmailParams): Em
     facts: [
       [`${params.documentLabel} N°`, params.number],
       ['Fecha de emisión', params.issueDate],
-      ['Total', `$${params.total}`],
+      ['Total', formatMoney(params.total, 'es')],
       ['Número de autorización', params.authorizationNumber],
     ],
     attachmentsIntro: 'Adjunto encontrará los siguientes documentos:',
@@ -247,7 +248,7 @@ export function renderPurchaseOrderEmail(
       ...(params.expectedDate
         ? ([['Entrega prevista', params.expectedDate]] as [string, string][])
         : []),
-      ['Total', `$${params.total}`],
+      ['Total', formatMoney(params.total, 'es')],
     ],
     attachmentsIntro: 'Adjunto encontrará la orden en PDF:',
     attachments: [[params.attachment, null]],

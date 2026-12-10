@@ -1,3 +1,4 @@
+import { formatMoney } from '@comprobify/core/format';
 import { cardAttemptsToResolve } from '@comprobify/core';
 import { CreditCard } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -36,7 +37,7 @@ export default async function AdminCardsPage({ params }: { params: Promise<{ loc
     timeZone: 'America/Guayaquil',
   });
   const money = (cents: number) =>
-    `$${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`;
+    formatMoney(`${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, '0')}`, locale);
 
   return (
     <div className="max-w-6xl space-y-4">

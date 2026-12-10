@@ -1,3 +1,4 @@
+import { formatMoney } from '@comprobify/core/format';
 import { paymentsToReview } from '@comprobify/core';
 import { buttonVariants } from '@comprobify/ui/components/button';
 import { Banknote } from 'lucide-react';
@@ -114,7 +115,7 @@ export default async function AdminPaymentsPage({
                     {row.proofs}
                   </StackCell>
                   <StackCell label={t('table.total')} className="text-right tabular-nums">
-                    ${row.totalAmount}
+                    {formatMoney(row.totalAmount, locale)}
                   </StackCell>
                   <StackCell label={t('table.status')}>
                     <ToneBadge tone={STATUS_TONE[row.status]}>{tStatus(row.status)}</ToneBadge>

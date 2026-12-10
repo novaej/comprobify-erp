@@ -1,3 +1,4 @@
+import { costFormat, moneyFormat } from '@comprobify/core/format';
 import {
   hasFeature,
   listStock,
@@ -58,16 +59,8 @@ export default async function InventoryPage({
   const filters: Filters = parsed.success ? parsed.data : {};
   const list = await listStock(actor, db, filters);
   const t = await getTranslations('inventory');
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
-  const cost = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  });
+  const money = moneyFormat(locale);
+  const cost = costFormat(locale);
   const quantity = quantityFormat(locale);
   const pages = Math.max(1, Math.ceil(list.total / list.pageSize));
   const searching = Boolean(filters.query || filters.warehouseId);

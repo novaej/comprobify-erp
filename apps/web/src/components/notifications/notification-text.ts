@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMoney } from '@comprobify/core/format';
 import { useLocale, useTranslations } from 'next-intl';
 
 // What a notification, as the server hands it to a screen, needs to be written out.
@@ -33,7 +34,7 @@ export function useNotificationText() {
     text: (item: NotificationItem): { title: string; body: string } => {
       const { params } = item;
       const values = {
-        amount: params.amount ?? '',
+        amount: params.amount ? formatMoney(params.amount, locale) : '',
         date: params.date ? date.format(new Date(`${params.date}T12:00:00Z`)) : '',
         rate: params.rate ? String(Number(params.rate)) : '',
         code: params.code ?? '',

@@ -6,7 +6,7 @@ import { Input } from '@comprobify/ui/components/input';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useTransition } from 'react';
 import { ChoiceSelect } from '@/components/choice-select';
-import { money } from '@/lib/money';
+import { formatMoney as money } from '@comprobify/core/format';
 import { ConfirmDialog } from '@/components/confirm-dialog';
 import { FormDialog } from '@/components/form-dialog';
 import { FormField } from '@/components/form-field';

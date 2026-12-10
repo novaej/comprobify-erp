@@ -3,6 +3,7 @@ import {
   createKeyCipher,
   deliverOperatorEvent,
   fixedClock,
+  formatMoney,
   listPlatformNotifications,
   markAllPlatformRead,
   markPlatformRead,
@@ -122,7 +123,8 @@ describe('operator notices', () => {
     expect(emails.length).toBeGreaterThanOrEqual(2);
     expect(emails[0]!.params).toMatchObject({
       organization: 'Omega S.A.',
-      amount: `$${payment.totalAmount}`,
+      // In the operator's language: Spanish, with a decimal comma.
+      amount: formatMoney(payment.totalAmount, 'es'),
     });
   });
 

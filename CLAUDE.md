@@ -98,7 +98,7 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 15. **All date decisions use Ecuador time** (UTC-5, no DST) through one helper module. Servers run UTC.
 16. **Migrations are forward-only**, set `lock_timeout`, and never get edited once merged.
 17. **Status CHECKs and triggers are generated from the TypeScript definition** (FR-DOC-3). Never keep two hand-written copies.
-18. **Every UI string is in the message files.** Spanish is the default, English secondary.
+18. **Every UI string is in the message files.** Spanish is the default, English secondary. Numbers and money a person reads go through `@comprobify/core/format` (`formatMoney`, `moneyFormat`, `costFormat`, `numberFormat`): Spanish reads $1.234,50, English $1,234.50. Messages never hold a `$`; lint refuses `new Intl.NumberFormat` elsewhere.
 19. **Every screen looks and behaves like the others** (FR-UX-2). Build it from the shared blocks in `apps/web/src/components/` (page header, stack table, section card, form and confirm dialogs, toned badges, empty state, banner, `ChoiceSelect`, `Combobox`), copying the structure of an existing screen of the same kind. No hand-rolled headers, lists or native selects; anything destructive or immediate asks first. `look()` in the E2E suite runs axe on every screen it reaches.
 20. **English for identifiers, tables and columns.** Spanish only where SRI mandates it (XML element names).
 21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens or P12 data.
@@ -182,7 +182,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `packages/db/migrations/` | Reviewed SQL migrations |
 | `packages/config/src/env.ts` | Env schemas per process |
 | `packages/config/src/logger.ts` | Allow-listed logger |
-| `packages/core/src/kernel/` | Actor context (with its `standing`), `DomainError`, `Clock`, entitlement checks, the write block in `requirePermission` (ADR-031), Ecuador time (`ecuador-time.ts`, the one place for rule 15), keyset paging (`keyset.ts`, ADR-047) |
+| `packages/core/src/kernel/` | Actor context (with its `standing`), `DomainError`, `Clock`, entitlement checks, the write block in `requirePermission` (ADR-031), Ecuador time (`ecuador-time.ts`, the one place for rule 15), keyset paging (`keyset.ts`, ADR-047), how numbers and money read (`format.ts`, `@comprobify/core/format`, rule 18) |
 | `packages/core/src/jobs/` | Queue registry and schedules |
 | `packages/core/src/identity/` | Better Auth setup, rate limits, sessions and idle timeout |
 | `packages/core/src/tenancy/` | Organizations and twins, roles and permissions, actor context, ambiente |

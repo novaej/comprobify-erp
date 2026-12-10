@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   ecuadorDate,
   ivaRates,
@@ -47,10 +48,7 @@ export default async function AdminPricesPage({ params }: { params: Promise<{ lo
   const [book, rates] = await Promise.all([priceBook(actor, db), ivaRates(actor, db)]);
   const t = await getTranslations('prices');
   const english = locale === 'en';
-  const money = new Intl.NumberFormat(english ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(english ? 'en' : 'es');
   const show = (amount: string) => money.format(amount as Intl.StringNumericLiteral);
   const date = (iso: string) => iso.split('-').reverse().join('/');
   const today = ecuadorDate(systemClock.now());

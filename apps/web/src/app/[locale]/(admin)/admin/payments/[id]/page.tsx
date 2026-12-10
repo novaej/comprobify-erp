@@ -1,3 +1,4 @@
+import { formatMoney } from '@comprobify/core/format';
 import { isDomainError, PAYMENT_REJECTION_REASONS, paymentForReview } from '@comprobify/core';
 import { FileText } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -41,9 +42,9 @@ export default async function AdminPaymentPage({
     timeZone: 'America/Guayaquil',
   });
   const facts: [string, string][] = [
-    [tPayment('base'), `$${payment.baseAmount}`],
-    [tPayment('iva', { rate: Number(payment.ivaRate) }), `$${payment.ivaAmount}`],
-    [tPayment('total'), `$${payment.totalAmount}`],
+    [tPayment('base'), formatMoney(payment.baseAmount, locale)],
+    [tPayment('iva', { rate: Number(payment.ivaRate) }), formatMoney(payment.ivaAmount, locale)],
+    [tPayment('total'), formatMoney(payment.totalAmount, locale)],
     [tPayment('code'), payment.code],
     [t('detail.created'), when.format(payment.createdAt)],
     [t('detail.reported'), payment.reportedAt ? when.format(payment.reportedAt) : '—'],

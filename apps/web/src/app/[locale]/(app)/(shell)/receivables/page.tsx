@@ -1,3 +1,4 @@
+import { moneyFormat } from '@comprobify/core/format';
 import {
   agingFilters,
   agingScreen,
@@ -77,10 +78,7 @@ export default async function ReceivablesPage({
     query: { ...filterQuery, ...cursor },
   });
   const t = await getTranslations('receivables');
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en' : 'es-EC', {
-    style: 'currency',
-    currency: 'USD',
-  });
+  const money = moneyFormat(locale);
   const amount = (value: string) => money.format(value as Intl.StringNumericLiteral);
   const date = (iso: string) => iso.split('-').reverse().join('/');
 

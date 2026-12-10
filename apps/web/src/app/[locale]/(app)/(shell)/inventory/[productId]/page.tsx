@@ -1,3 +1,4 @@
+import { costFormat, moneyFormat } from '@comprobify/core/format';
 import { hasFeature, isDomainError, productStock, type ProductStock } from '@comprobify/core';
 import { cn } from '@comprobify/ui/lib/utils';
 import { AlertTriangle, History } from 'lucide-react';
@@ -70,13 +71,8 @@ export default async function ProductStockPage({
   }
   const t = await getTranslations('inventory');
   const numberLocale = locale === 'en' ? 'en' : 'es-EC';
-  const money = new Intl.NumberFormat(numberLocale, { style: 'currency', currency: 'USD' });
-  const cost = new Intl.NumberFormat(numberLocale, {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  });
+  const money = moneyFormat(numberLocale);
+  const cost = costFormat(numberLocale);
   const quantity = quantityFormat(locale);
   const when = new Intl.DateTimeFormat(numberLocale, {
     dateStyle: 'short',

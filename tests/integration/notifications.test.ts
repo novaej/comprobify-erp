@@ -154,7 +154,7 @@ describe('the notification centre', () => {
       params: {
         url: 'https://app.test/es/plan',
         organization: 'Notificada S.A.',
-        amount: '$11.39',
+        amount: '$11,39',
         date: '10 de diciembre de 2026',
       },
     });
