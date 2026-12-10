@@ -212,7 +212,9 @@
     "receivables": "Cuentas por cobrar",
     "bulkInvoicing": "Facturación masiva",
     "reports": "Reportes",
-    "newOrganization": "Nueva empresa"
+    "newOrganization": "Nueva empresa",
+    "help": "Ayuda",
+    "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva"
   },
   "shell": {
     "sandboxTitle": "Estás en el ambiente de pruebas",

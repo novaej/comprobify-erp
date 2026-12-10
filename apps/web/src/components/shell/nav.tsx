@@ -8,6 +8,7 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
+  CircleHelp,
   ClipboardList,
   Contact,
   FileText,
@@ -32,6 +33,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { signOutAction } from '@/app/[locale]/(app)/actions';
 import { Link, usePathname } from '@/i18n/navigation';
+import { guideUrl } from '@/lib/docs';
 import { LocaleSwitcher } from '../locale-switcher';
 import { Logomark, LogoLockup } from '../logo';
 import { OrgSwitcher, type SwitcherOrganization } from './org-switcher';
@@ -349,6 +351,16 @@ export function Nav({
           <ShieldCheck className="h-4 w-4" aria-hidden />
         </Link>
       )}
+      <a
+        href={guideUrl(locale)}
+        target="_blank"
+        rel="noopener"
+        title={t('help')}
+        aria-label={t('helpLabel')}
+        className="rounded-md p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+      >
+        <CircleHelp className="h-4 w-4" aria-hidden />
+      </a>
       <Link
         href="/account"
         title={t('account')}

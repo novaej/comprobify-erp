@@ -32,6 +32,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The user guide, in Spanish, at docs.comprobify.com/guia: first steps, the company's settings, going to production, invoicing, credit notes, guías and voids, SRI statuses and frequent questions, bulk invoicing, products and clients, inventory, purchasing, sales and collections, reports, users and roles, plan and payments, notifications. The app's sidebar has an **Ayuda** button beside **Mi cuenta** that opens it in a new tab. The docs site leads to it, with search and the app's colours (ADR-057).
 - Every password field shows what was typed with an eye button, the certificate's password too: sign-in, registration, password reset, invitations, two-factor and the certificate in onboarding and settings (`PasswordInput`).
 - `pnpm perf`: the Milestone 10 load test, run from the worker's image on staging. `seed` builds a large company's history, `pages` times the list and detail pages under concurrent users beside invoice creation (NFR-PERF-1), `bulk` times another company's invoices beside a 10,000-invoice batch (NFR-PERF-3), and `signing` measures signing on the droplet. It refuses production and a real SRI (ADR-053, `docs/guides/load-test.md`).
 - `docs/security-review.md`: the Milestone 10 security review, each finding with its severity and what was done, and what was checked and found sound.
