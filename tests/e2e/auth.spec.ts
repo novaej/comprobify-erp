@@ -2449,7 +2449,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Avisos de administración');
     await expect(page.getByText('Hay un pago por revisar')).toBeVisible();
     await expect(
-      page.getByText(/Delta Comercial S\.A\. reportó una transferencia de \$91\.89/),
+      page.getByText(/Delta Comercial S\.A\. reportó una transferencia de \$91,89/),
     ).toBeVisible();
     await look(page, 'admin-notifications');
     await page.getByRole('link', { name: 'Hay un pago por revisar' }).click();
