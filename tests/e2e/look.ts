@@ -52,10 +52,19 @@ async function serious(page: Page) {
     }));
 }
 
-// Every screen the flow reaches, in both themes: axe must find nothing serious, and with
-// E2E_SCREENSHOTS set the screen is saved at desktop and phone width (FR-UX-2, FR-UX-3).
+// A script the page's policy refused: Chrome reports it in the console only (ADR-058).
+async function refusedScripts(page: Page) {
+  return (await page.consoleMessages())
+    .map((message) => message.text())
+    .filter((text) => text.includes('Content Security Policy'));
+}
+
+// Every screen the flow reaches, in both themes: axe must find nothing serious, no script is
+// refused by the page's policy, and with E2E_SCREENSHOTS set the screen is saved at desktop
+// and phone width (FR-UX-2, FR-UX-3).
 export async function look(page: Page, name: string): Promise<void> {
   expect(await serious(page), `accessibility problems on ${name}`).toEqual([]);
+  expect(await refusedScripts(page), `scripts refused on ${name}`).toEqual([]);
   const initial = (await page.evaluate(() => document.documentElement.classList.contains('dark')))
     ? 'dark'
     : 'light';

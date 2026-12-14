@@ -1,6 +1,6 @@
 # Deployment reference
 
-Every GitHub secret and variable, and every `RUNTIME_ENV` line, by where it is set. Names only: the values live in GitHub and in the owner's password manager, never in this repo. How to create each one is in [deployment.md](deployment.md).
+Every GitHub secret and variable, and every `RUNTIME_ENV` line, by where it is set. Names only: the values live in GitHub and in the owner's own copy, never in this repo. How to create each one is in [deployment.md](deployment.md).
 
 ## Repository
 

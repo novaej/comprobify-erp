@@ -9,7 +9,7 @@ How the data is kept, how to bring it back, and the drill that proves it works (
 | Everything in the database: companies, documents with their signed and authorized XML, accounts and sessions, payments, the job queue | DigitalOcean's managed Postgres: a daily backup, plus point-in-time recovery to any second | 7 days |
 | The secrets in `RUNTIME_ENV`, `DATABASE_CA_CERT` and the deploy keys | GitHub's secrets, which can be written but never read back | — |
 
-**The secrets need their own copy.** Keep the `.env` that `RUNTIME_ENV` holds in a password manager, and update it with every change. A backup is unusable without two of its values:
+**The secrets need their own copy.** Keep your own copy of the `.env` that `RUNTIME_ENV` holds, outside GitHub, and update it with every change. Anyone who reads it can open every company's certificate, so keep it encrypted: a password manager, or an encrypted file. A backup is unusable without two of its values:
 - **`CERT_ENCRYPTION_KEY`**: every company's signing key is encrypted with it. After a rotation, a backup from before it needs the previous key too (ADR-052).
 - **`AUTH_SECRET`**: Better Auth encrypts each account's two-step secret and backup codes with it. With another value, nobody with two-step can sign in, the super admin included.
 
@@ -28,11 +28,14 @@ A restored copy holds real companies, buyers' emails and certificates. Before it
 
 The worker's schedules still run on the copy: renewals open payments and the emails go to you. Nothing is charged.
 
-## The restore drill (staging, every quarter)
+## The restore drill (every quarter)
 
-It proves a restore works and how long it takes. Staging holds the imported company, so it is real data: the settings above apply.
+It proves a restore works and how long it takes. It runs on the staging droplet, against a fork of a cluster, then the fork is deleted. Which cluster:
 
-1. **Note the figures** on the staging cluster, connected as `doadmin` to `comprobify_staging_db` (DigitalOcean → the cluster → Connection details):
+- **Before the cutover:** the staging cluster. Staging holds the imported company, so it is real data: the settings above apply.
+- **After the cutover:** the production cluster, since the staging cluster is deleted then. Forking never touches production: the fork is a new cluster. The staging droplet runs on it with production's two keys, which also proves your copy of them. If staging is off (`STAGING_INFRA_ENABLED=false`), turn it on first, and off again at the end.
+
+1. **Note the figures** on the cluster to be forked, connected as `doadmin` to its database (`comprobify_staging_db` or `comprobify_production_db`; DigitalOcean → the cluster → Connection details):
    ```sql
    SELECT now() AS taken_at,
      (SELECT count(*) FROM tenants) AS companies,
@@ -41,8 +44,8 @@ It proves a restore works and how long it takes. Staging holds the imported comp
      (SELECT max(created_at) FROM documents) AS newest_document,
      (SELECT count(*) FROM users) AS accounts;
    ```
-   Wait a minute, so the restore point is after these figures.
-2. **Fork the cluster** to a point a few seconds after `taken_at`: the cluster → **Actions → Fork database cluster** (or **Backups → Restore**), choosing the time, named `comprobify-staging-restore`, same region and size. Note when you started it.
+   Wait a minute, so the restore point is after these figures. Running the query starts nothing: a fork rebuilds the cluster as it was at the moment you choose in step 2, from the daily backup and the changes recorded since.
+2. **Fork the cluster** to a point a few seconds after `taken_at`: the cluster → **Actions → Fork database cluster** (or **Backups → Restore**), choosing the time, named `comprobify-<env>-restore`, same region and size. Note when you started it.
 3. **When the fork is up:**
    - note how long it took;
    - add the staging droplet to its **trusted sources**;
@@ -51,22 +54,23 @@ It proves a restore works and how long it takes. Staging holds the imported comp
 4. **Compare the figures**: run the query of step 1 on the fork. Every count matches, and `newest_document` is the same.
 5. **Run staging on the fork.**
    - In `RUNTIME_ENV` (the `staging` Environment), change the host in both database URLs to the fork's private host. Check the settings above.
-   - If the CA certificate differs, update `DATABASE_CA_CERT` too.
+   - After the cutover, the URLs are production's (its database name and passwords), and `AUTH_SECRET` and `CERT_ENCRYPTION_KEY` are production's, from your copy. Everything else stays staging's, the settings above included.
+   - If the CA certificate differs, update `DATABASE_CA_CERT` too (`gh secret set DATABASE_CA_CERT --env staging < ca-certificate.crt`).
    - Run **Deploy to staging**.
 6. **Check in the app**, on `app-staging.comprobify.com`:
    - Sign in with two-step. This proves `AUTH_SECRET`.
    - Open an authorized invoice's RIDE. This proves its XML is there.
-   - In the test copy, issue an invoice. This proves `CERT_ENCRYPTION_KEY` opens the certificate, and the mock answers.
+   - In the test copy, issue an invoice. This proves `CERT_ENCRYPTION_KEY` opens the certificate, and the mock answers. It lives only in the fork, and goes with it.
 7. **Switch back.**
-   - Put the original host, and the CA if changed, back in staging's secrets, and run **Deploy to staging**.
-   - Check `/health`, then delete the fork.
+   - Put staging's own `RUNTIME_ENV`, and the CA if changed, back in its secrets. Before the cutover, run **Deploy to staging** and check `/health`; after it, turn staging off if it was.
+   - Delete the fork: **Databases** → `comprobify-<env>-restore` → **Actions → Destroy**. Check the name ends in `-restore` before you confirm.
 8. **Record it** in the log below.
 
 ### Drill log
 
 | Date | Restore point | Fork took | Figures match | App checks | By |
 |---|---|---|---|---|---|
-| | | | | | |
+| 2026-12-14 | Staging, a couple of minutes after `taken_at` | 6 minutes (06:50 to 06:56) | Yes | Two-step sign-in, RIDE, invoice issued and authorized on the fork | Owner |
 
 ## Restoring production
 

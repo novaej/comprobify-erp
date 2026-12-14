@@ -23,6 +23,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Security
 
+- Pages now run only the scripts they were sent with: each response carries a new nonce, and the Content-Security-Policy refuses any script without it, or not loaded by one that has it. Payphone's card widget still loads what it needs. A script slipped into a page no longer runs (PRD 9.3, ADR-058, security review finding 4).
 - node-forge 1.4.4, the signer's RSA library: 1.4.3 read multi-prime RSA keys as two-prime ones (GHSA-w73w-hhm4-q25p, low).
 - ws 8.23.0 for the docs site's deploy tool (GHSA-37g9-w4hg-h9qr, high), and cross-spawn 7.1.2 for eslint (GHSA-ghv9-86vm-4v8m, critical on Windows); neither reaches the app.
 - minimatch 11.0.10 in place of 11.0.5, which Sentry's bundler plugin brought through glob: it compiled long wildcard patterns in quadratic time (GHSA-cf2h-pxjq-68xw, high), and a `__proto__` key could skew its matcher cache (GHSA-3924-r96c-gp9w, low).
@@ -32,6 +33,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The first restore drill, on staging, recorded in `docs/guides/backups-and-restore.md`: a 6-minute fork with matching figures and the app's checks passed. After the cutover the drill forks production, since the staging cluster is gone (PRD 9.4).
 - Runbooks for the operator (`docs/runbooks/`): SRI down, overdue authorizations, failed jobs, payment review, a card payment not applied, certificate expiry, stock drift, and running a production copy safely; each says what you see, what's happening, what to do and when to escalate, and the index has the shared steps to reach the logs, the droplet and the database (PRD section 13).
 - The user guide, in Spanish, at docs.comprobify.com/guia: first steps, the company's settings, going to production, invoicing, credit notes, guías and voids, SRI statuses and frequent questions, bulk invoicing, products and clients, inventory, purchasing, sales and collections, reports, users and roles, plan and payments, notifications. The app's sidebar has an **Ayuda** button beside **Mi cuenta** that opens it in a new tab. The docs site leads to it, with search and the app's colours (ADR-057).
 - Every password field shows what was typed with an eye button, the certificate's password too: sign-in, registration, password reset, invitations, two-factor and the certificate in onboarding and settings (`PasswordInput`).

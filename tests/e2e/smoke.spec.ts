@@ -20,6 +20,19 @@ test('pages carry the security headers', async ({ request }) => {
   }
 });
 
+// ADR-058: a page runs only scripts carrying its own nonce, new on every request.
+test('pages limit scripts to their nonce', async ({ request }) => {
+  const policies = await Promise.all(
+    [1, 2].map(async () => (await request.get('/es')).headers()['content-security-policy']),
+  );
+  for (const policy of policies) {
+    expect(policy).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/);
+    expect(policy).toContain("frame-ancestors 'none'");
+    expect(policy).not.toContain('unsafe-eval');
+  }
+  expect(policies[0]).not.toBe(policies[1]);
+});
+
 // next-intl picks the locale from Accept-Language.
 test.describe('a Spanish browser', () => {
   test.use({ locale: 'es-EC' });

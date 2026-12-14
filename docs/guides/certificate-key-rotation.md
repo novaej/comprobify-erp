@@ -4,7 +4,7 @@
 
 **When:** if the key may have leaked (a `RUNTIME_ENV` copied somewhere it shouldn't be, a person with access leaving), and otherwise once a year.
 
-**What you need:** the environment's current `RUNTIME_ENV` (in your password manager), and SSH to the droplet as its deploy user.
+**What you need:** the environment's current `RUNTIME_ENV` (your copy of it), and SSH to the droplet as its deploy user.
 
 ## 1. Make the new key current, keeping the old one readable
 
@@ -49,7 +49,7 @@ Remove `CERT_ENCRYPTION_KEY_PREVIOUS` from `RUNTIME_ENV`, set the secret, and de
 - **Staging:** issue an invoice in the test copy.
 - **Production:** open a document's RIDE. Signing is checked by the next real invoice, so watch Comprobantes after it.
 
-Store the new key in the password manager in place of the old one. Destroy the old key's copies only once step 3 is deployed.
+Store the new key in your copy in place of the old one. Destroy the old key's copies only once step 3 is deployed.
 
 ## Notes
 
