@@ -366,6 +366,10 @@ export function loadHostEnv(source: Source = process.env): {
   return { appUrl: result.data.APP_URL, landingUrl: result.data.LANDING_URL ?? null };
 }
 
+// `next dev`, where React needs eval; `next start` and the image are 'production' (ADR-058).
+export const isDevServer = (source: Source = process.env): boolean =>
+  source.NODE_ENV === 'development';
+
 export const loadWorkerEnv = (source: Source = process.env): WorkerEnv =>
   parseEnv(workerEnvSchema, source);
 

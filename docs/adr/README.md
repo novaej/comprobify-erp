@@ -78,3 +78,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [055](055-overdue-notices-and-the-mock-through-restarts.md) | Overdue notices per company, and the mock SRI through restarts | Accepted |
 | [056](056-rls-policies-the-planner-can-use.md) | RLS policies the planner can use | Accepted |
 | [057](057-the-user-guide.md) | The user guide on the docs site | Accepted |
+| [058](058-a-script-policy-by-nonce.md) | A script policy by nonce | Accepted |

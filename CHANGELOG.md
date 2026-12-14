@@ -23,6 +23,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Security
 
+- Pages now run only the scripts they were sent with: each response carries a new nonce, and the Content-Security-Policy refuses any script without it, or not loaded by one that has it. Payphone's card widget still loads what it needs. A script slipped into a page no longer runs (PRD 9.3, ADR-058, security review finding 4).
 - node-forge 1.4.4, the signer's RSA library: 1.4.3 read multi-prime RSA keys as two-prime ones (GHSA-w73w-hhm4-q25p, low).
 - ws 8.23.0 for the docs site's deploy tool (GHSA-37g9-w4hg-h9qr, high), and cross-spawn 7.1.2 for eslint (GHSA-ghv9-86vm-4v8m, critical on Windows); neither reaches the app.
 - minimatch 11.0.10 in place of 11.0.5, which Sentry's bundler plugin brought through glob: it compiled long wildcard patterns in quadratic time (GHSA-cf2h-pxjq-68xw, high), and a `__proto__` key could skew its matcher cache (GHSA-3924-r96c-gp9w, low).

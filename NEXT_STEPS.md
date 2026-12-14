@@ -10,15 +10,9 @@ What is left before the cutover; the gate is in PRD section 15. Everything but t
 - [ ] Public legal pages (privacy policy, terms, DPA) in the `(marketing)` area, linked from the footer, once the legal texts are approved. Mailgun's request below asks for the privacy policy's address.
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain) before the cutover. One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: the real prices, pack sizes and plan limits in place of the placeholders (platform area: Precios, Planes), the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-027, ADR-033).
-- [ ] Owner: the hardening backlog below emptied, or each remaining item accepted.
+- [ ] Owner: a Payphone test-card payment on staging (`docs/guides/payphone-test-card.md`), now that pages limit their scripts (ADR-058): the widget loads, the payment completes, and the browser console shows no "Content Security Policy" message.
 - [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, production's `.env` saved in your own copy beside staging's, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
 - [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
-
-## Hardening backlog
-
-Hardening deferred by an earlier milestone. Add an item whenever a milestone puts one off, with where it's recorded. Milestone 10's gate needs it empty or each remaining item accepted by the owner.
-
-- **A CSP that limits scripts** (`docs/security-review.md`, finding 4): a nonce-based `script-src`, with the origins Payphone's widget loads, seen in the browser's console during the owner's test-card run (`docs/guides/payphone-test-card.md`). Until then the CSP blocks framing, plugins and `<base>` only.
 
 ## After go-live
 
