@@ -19,7 +19,7 @@ A copy holds real companies, their buyers' emails, their signatures and their pa
    | `PAYPHONE_TOKEN` and `PAYPHONE_STORE_ID` unset | No card can be charged |
    | `SRI_MOCK_MODE=true` | No company's certificate reaches SRI, not even its test service |
 
-2. **Restore it** by forking the cluster, as in [the restore drill](../guides/backups-and-restore.md#the-restore-drill-staging-every-quarter), and point the copy's database URLs at the fork.
+2. **Restore it** by forking the cluster, as in [the restore drill](../guides/backups-and-restore.md#the-restore-drill-every-quarter), and point the copy's database URLs at the fork.
 3. **Check before you use it**: the yellow environment banner shows, and the first email the worker sends arrives at your address with `[REDIRIGIDO]`.
 4. **When you're done**, point the environment back or tear it down, and delete the fork. A copy left running keeps real personal data on a second server.
 
