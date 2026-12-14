@@ -20,12 +20,12 @@
     "@comprobify/config": "workspace:*",
     "@comprobify/core": "workspace:*",
     "@comprobify/db": "workspace:*",
-    "@sentry/node": "11.16.0",
+    "@sentry/node": "11.21.0",
     "pg": "8.23.1",
     "tsx": "4.23.15"
   },
   "devDependencies": {
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
     "typescript": "6.0.3"
   }
