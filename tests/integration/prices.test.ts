@@ -17,7 +17,7 @@ import {
 import { createTestP12, testRuc } from '@comprobify/core/testing';
 import { schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appDatabase, superAdmin, testNotice } from './helpers';
+import { appDatabase, billedPeriod, superAdmin, testNotice } from './helpers';
 
 // FR-BILL-6 (ADR-027): prices, their history, and the notice a rise owes paying companies.
 describe('prices', () => {
@@ -99,6 +99,7 @@ describe('prices', () => {
       { keyCipher: createKeyCipher('d1'.repeat(32)), clock },
     );
     realTenantId = org.realTenantId;
+    await billedPeriod(db, org);
   });
 
   afterAll(async () => {

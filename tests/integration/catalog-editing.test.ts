@@ -3,6 +3,7 @@ import {
   addModuleFeature,
   addPlanModule,
   changePlan,
+  setBilling,
   createModule,
   createOrganization,
   createPlan,
@@ -50,6 +51,12 @@ describe('super admin: plan and module editors', () => {
       },
       { clock },
     );
+    // Complimentary keeps the months counted from creation, which these dates rely on.
+    await setBilling(operator, db, {
+      realTenantId: org.realTenantId,
+      complimentary: true,
+      reason: 'test',
+    });
     await changePlan(operator, db, { realTenantId: org.realTenantId, planKey });
     return async (at: string) =>
       (

@@ -22,7 +22,7 @@ import {
 import { testRuc } from '@comprobify/core/testing';
 import { eq, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appDatabase } from './helpers';
+import { appDatabase, billedPeriod } from './helpers';
 
 // ADR-010, ADR-011, FR-ADM-1, FR-PLAN-1a, FR-PLAN-1b.
 const notice = { jobs: { enqueue: () => Promise.resolve(null) }, appUrl: 'https://app.test' };
@@ -104,6 +104,11 @@ describe('super admin: companies and their plans', () => {
 
   it('changes the plan in the company and its twin, and logs it in the company', async () => {
     const org = await newCompany();
+    // Unbilled and not complimentary: the company pays for a priced plan itself (ADR-011).
+    await expect(
+      changePlan(operator, db, { realTenantId: org.realTenantId, planKey: 'BUSINESS' }),
+    ).rejects.toMatchObject({ code: 'PLAN_NEEDS_BILLING' });
+    await billedPeriod(db, org);
     await changePlan(operator, db, { realTenantId: org.realTenantId, planKey: 'BUSINESS' });
     for (const tenantId of [org.realTenantId, org.twinTenantId])
       expect((await entitlements(tenantId)).features).toContain('INVENTORY');
@@ -145,6 +150,7 @@ describe('super admin: companies and their plans', () => {
     await clearLimit(operator, db, { ...id, featureKey: 'USERS' });
     expect((await entitlements(org.realTenantId)).limits.USERS).toBe(1);
 
+    await billedPeriod(db, org);
     await changePlan(operator, db, { ...id, planKey: 'STARTER' });
     const view = await getCompany(operator, db, org.realTenantId);
     expect(view.plan).toMatchObject({ negotiatedMonthlyPrice: null, limits: [] });
@@ -180,6 +186,7 @@ describe('super admin: companies and their plans', () => {
       'INVENTORY',
     );
 
+    await billedPeriod(db, org);
     await changePlan(operator, db, { ...id, planKey: 'STARTER' });
     await expect(addModule(operator, db, { ...id, moduleKey: 'BRANDING' })).rejects.toMatchObject({
       code: 'MODULE_IN_PLAN',
@@ -201,6 +208,37 @@ describe('super admin: companies and their plans', () => {
     expect((await getCompany(operator, db, org.realTenantId)).plan).toMatchObject({
       billing: 'PAID',
       complimentaryReason: null,
+    });
+  });
+
+  it('moves a company to Gratis when complimentary leaves a paid plan with no period', async () => {
+    const org = await newCompany();
+    const id = { realTenantId: org.realTenantId };
+    await setBilling(operator, db, { ...id, complimentary: true, reason: 'Owner company' });
+    await changePlan(operator, db, { ...id, planKey: 'ENTERPRISE' });
+    await setBilling(operator, db, { ...id, complimentary: false });
+    expect((await getCompany(operator, db, org.realTenantId)).plan.planKey).toBe('FREE');
+    for (const tenantId of [org.realTenantId, org.twinTenantId])
+      expect((await entitlements(tenantId)).features).not.toContain('INVENTORY');
+    const owner = await resolveActor(db, { userId: ownerId, tenantId: org.realTenantId, clock });
+    expect((await listAuditEvents(owner, db, { limit: 5 })).map((e) => e.action)).toEqual(
+      expect.arrayContaining(['subscription.plan_changed', 'subscription.billing_changed']),
+    );
+
+    // Complimentary again, and the operator gives it its plan back.
+    await setBilling(operator, db, { ...id, complimentary: true, reason: 'Owner company' });
+    await changePlan(operator, db, { ...id, planKey: 'ENTERPRISE' });
+    expect((await getCompany(operator, db, org.realTenantId)).plan).toMatchObject({
+      planKey: 'ENTERPRISE',
+      billing: 'COMPLIMENTARY',
+    });
+
+    // With a billed period it keeps its plan: billing charges it from the period end.
+    await billedPeriod(db, org);
+    await setBilling(operator, db, { ...id, complimentary: false });
+    expect((await getCompany(operator, db, org.realTenantId)).plan).toMatchObject({
+      planKey: 'ENTERPRISE',
+      billing: 'PAID',
     });
   });
 

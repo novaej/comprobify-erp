@@ -2,7 +2,7 @@ import { and, eq, inArray, isNotNull, isNull, schema, sql, type Tx } from '@comp
 import { z } from 'zod';
 import { DomainError, startOfEcuadorDay } from '../kernel';
 import { FEATURE_KEYS, FEATURES, type FeatureKey } from './features';
-import type { CompanyTenants } from './subscriptions';
+import { DEFAULT_PLAN_KEY, type CompanyTenants } from './subscriptions';
 
 // The super admin's changes (ADR-011). Each runs in the caller's system-context
 // transaction and writes the company and its twin alike (FR-ONB-6a).
@@ -50,6 +50,20 @@ export const clearOverrideInput = z.object({
 });
 
 const tenantsOf = (company: CompanyTenants) => [company.realTenantId, company.twinTenantId];
+
+// The plans a company may hold while nobody charges it: Gratis, and Personalizado until the
+// operator starts its billing (ADR-035). Any other plan is paid for, or complimentary.
+export const freeOfChargePlan = (planKey: string): boolean =>
+  planKey === DEFAULT_PLAN_KEY || planKey === CUSTOM_PLAN_KEY;
+
+// Paid but with no period: nothing will ever charge it or move it on (ADR-028).
+async function unbilledPaid(tx: Tx['db'], realTenantId: string): Promise<boolean> {
+  const [row] = await tx
+    .select({ billing: schema.subscriptions.billing, periodEnd: schema.subscriptions.periodEnd })
+    .from(schema.subscriptions)
+    .where(eq(schema.subscriptions.tenantId, realTenantId));
+  return row?.billing === 'PAID' && row.periodEnd === null;
+}
 
 type Subscription = { id: string; tenantId: string; planId: string; planKey: string };
 // A move to Personalizado due at the period end: what the operator sets now starts with it.
@@ -111,6 +125,11 @@ export async function applyPlanChange(
     throw new DomainError('PLAN_NOT_AVAILABLE', 'That plan is not published');
   const { real } = await subscriptionsOf(tx, company);
   if (real.planKey === plan.key) throw new DomainError('SAME_PLAN', 'The company is on that plan');
+  if (!freeOfChargePlan(plan.key) && (await unbilledPaid(tx, company.realTenantId)))
+    throw new DomainError(
+      'PLAN_NEEDS_BILLING',
+      'An unbilled company pays for that plan itself, or gets it complimentary first',
+    );
   const leavingCustom = real.planKey === CUSTOM_PLAN_KEY;
   for (const tenantId of tenantsOf(company)) {
     await tx
@@ -136,11 +155,13 @@ export async function applyPlanChange(
   return { from: real.planKey, to: plan.key, nameEs: plan.nameEs, nameEn: plan.nameEn };
 }
 
+// Taking complimentary away from a paid plan with no period moves the company to Gratis, where
+// it chooses and pays for its plan; with a period, billing charges it from the period end.
 export async function applyBilling(
   tx: Tx['db'],
   company: CompanyTenants,
   raw: z.input<typeof billingInput>,
-): Promise<void> {
+): Promise<{ movedToFree: PlanChange | null }> {
   const input = billingInput.parse(raw);
   for (const tenantId of tenantsOf(company))
     await tx
@@ -151,6 +172,13 @@ export async function applyBilling(
         updatedAt: sql`now()`,
       })
       .where(eq(schema.subscriptions.tenantId, tenantId));
+  if (input.complimentary) return { movedToFree: null };
+  const { real } = await subscriptionsOf(tx, company);
+  if (freeOfChargePlan(real.planKey) || !(await unbilledPaid(tx, company.realTenantId)))
+    return { movedToFree: null };
+  return {
+    movedToFree: await applyPlanChange(tx, company, { planKey: DEFAULT_PLAN_KEY }),
+  };
 }
 
 // Stored now; billing (Milestone 8) charges it from the next renewal.

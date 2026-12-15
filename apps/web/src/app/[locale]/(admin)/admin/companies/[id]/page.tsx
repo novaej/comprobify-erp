@@ -1,6 +1,7 @@
 import {
   FEATURE_KEYS,
   FEATURES,
+  freeOfChargePlan,
   getCompany,
   isDomainError,
   SHOWN_LIMITS,
@@ -97,6 +98,8 @@ export default async function AdminCompanyPage({
           billing: {
             complimentary: plan.billing === 'COMPLIMENTARY',
             reason: plan.complimentaryReason,
+            // With no period to bill, taking Cortesía away moves it to Gratis (core decides).
+            leavesForFree: !plan.period.periodEnd && !freeOfChargePlan(plan.planKey),
           },
           price: plan.negotiatedMonthlyPrice,
           plans: choices.plans.map((row) => ({ value: row.key, label: name(row) })),

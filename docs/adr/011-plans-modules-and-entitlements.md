@@ -137,3 +137,9 @@ The owner's company, which invoices through Comprobify itself (FR-BILL-4), runs 
 ## Later
 
 Personalizado's negotiated price is billed since ADR-035: the operator starts its period or moves a paying company to it, renewals charge it, and what it brings may start on a date. An add-on can be complimentary, never charged.
+
+**No paid plan without a payer** (found on staging, 2026-12-14). A paid subscription with no period end is never charged, renewed or moved on (ADR-028), so a priced plan held that way is free forever. A company that is neither complimentary nor in a billed period may therefore hold only Gratis or Personalizado, whose billing the operator starts (`freeOfChargePlan`):
+
+- The operator can't change such a company to another plan (`PLAN_NEEDS_BILLING`). The company chooses and pays for it, or the operator makes it complimentary first.
+- Taking complimentary away from a priced plan with no period moves the company to Gratis, recorded as a plan change. With a billed period it stays on its plan and is charged from the period end.
+- Complimentary can be turned on again at any time, and the operator then gives it any plan.

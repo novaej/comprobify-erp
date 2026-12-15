@@ -33,7 +33,7 @@ import {
 export type CompanyView = {
   realTenantId: string;
   plan: { key: string; name: string; custom: boolean };
-  billing: { complimentary: boolean; reason: string | null };
+  billing: { complimentary: boolean; reason: string | null; leavesForFree: boolean };
   price: string | null;
   plans: Choice[];
   modules: Choice[];
@@ -403,6 +403,8 @@ function BillingDialog({
   const t = useTranslations('admin');
   const uid = useId();
   const [complimentary, setComplimentary] = useState(company.billing.complimentary);
+  const was = company.billing.complimentary;
+  const toFree = was && !complimentary && company.billing.leavesForFree;
   return (
     <FormDialog
       open={open}
@@ -411,7 +413,13 @@ function BillingDialog({
       submitLabel={t('save')}
       action={setBillingAction}
       errors="adminError"
-      success={t('billingSaved')}
+      success={
+        complimentary
+          ? t(was ? 'complimentarySavedPlan' : 'complimentaryOn')
+          : was
+            ? t(toFree ? 'complimentaryOffToFree' : 'complimentaryOff')
+            : t('billingSaved')
+      }
       extra={{
         realTenantId: company.realTenantId,
         ...(complimentary ? { complimentary: 'on' } : {}),
@@ -430,6 +438,7 @@ function BillingDialog({
           aria-labelledby={`${uid}-label`}
         />
       </div>
+      {toFree && <p className="text-sm text-muted-foreground">{t('complimentaryOffHint')}</p>}
       {complimentary && (
         <FormField label={t('reason')} required>
           {(props) => (

@@ -136,7 +136,19 @@ export const setBilling = (
     input.realTenantId,
     'super admin: set how a company is billed',
     async (tx, c) => {
-      await applyBilling(tx, c, input);
+      const { movedToFree } = await applyBilling(tx, c, input);
+      if (movedToFree)
+        await recordAudit(tx, {
+          tenantId: c.realTenantId,
+          actorUserId: actor.userId,
+          action: 'subscription.plan_changed',
+          details: {
+            from: movedToFree.from,
+            to: movedToFree.to,
+            planEs: movedToFree.nameEs,
+            planEn: movedToFree.nameEn,
+          },
+        });
       return {
         action: 'subscription.billing_changed',
         details: {
