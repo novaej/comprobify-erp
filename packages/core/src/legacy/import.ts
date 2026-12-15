@@ -342,14 +342,15 @@ export async function importLegacyCompany(
     });
   if (company.idleTimeoutMinutes) await setIdleTimeout(actor, db, company.idleTimeoutMinutes);
 
-  // The operator's own company: its plan, free of charge (FR-PLAN-1b).
+  // The operator's own company: its plan, free of charge (FR-PLAN-1b). Complimentary first: an
+  // unbilled company can't be given a paid plan otherwise.
   const platform = await resolvePlatformActor(db.identity, { userId: superAdminId, clock });
-  await changePlan(platform, db, { realTenantId: created.realTenantId, planKey: options.planKey });
   await setBilling(platform, db, {
     realTenantId: created.realTenantId,
     complimentary: true,
     reason: 'Empresa del operador, traída del sistema anterior',
   });
+  await changePlan(platform, db, { realTenantId: created.realTenantId, planKey: options.planKey });
   await goLive(actor, db, { requireAgreements: false });
   // The plan changed: the actor carries the new features.
   actor = await resolveActor(db, { userId: ownerId, tenantId: created.realTenantId, clock });

@@ -26,6 +26,7 @@ export {
   applySubscriptionTerm,
   billingInput,
   CUSTOM_PLAN_KEY,
+  freeOfChargePlan,
   limitInput,
   overrideInput,
   priceInput,

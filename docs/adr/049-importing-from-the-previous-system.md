@@ -24,7 +24,7 @@ The old servers and databases are destroyed before the new production exists. So
 - Each account comes in through `importAccount`.
 - The company comes through `createOrganization`, the onboarding function, so its twin, branch, issue point, warehouse, membership mirror, certificate, logo, audit and default subscription are exactly what onboarding makes. `firstInvoiceNumber` is the old sequential plus one.
 - Then `updateCompanyProfile` and `setIdleTimeout` for the rest of the tax data and the idle timeout.
-- The plan: `changePlan` to Enterprise and `setBilling` complimentary, as the super admin.
+- The plan: `setBilling` complimentary, then `changePlan` to Enterprise, as the super admin. In that order, because an unbilled company can't be given a paid plan (ADR-011).
 - Then `goLive`, and the master data: `createProduct`, `createClient` and `saveTemplate`.
 - Finally `recordPayment`. A new audit action, `organization.imported`, records the import with its counts (migration 0077).
 

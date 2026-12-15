@@ -21,7 +21,7 @@ import {
 import { createTestP12, testRuc } from '@comprobify/core/testing';
 import { and, eq, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appDatabase, superAdmin } from './helpers';
+import { appDatabase, billedPeriod, superAdmin } from './helpers';
 
 type Sent = { to: string; template: string; params: Record<string, string> };
 
@@ -113,6 +113,7 @@ describe('plan change notices', () => {
     const theirs = await company('Pi');
     other = theirs.created;
     otherOwnerId = theirs.userId;
+    await billedPeriod(db, org);
     await changePlan(operator, db, { realTenantId: org.realTenantId, planKey });
   });
 

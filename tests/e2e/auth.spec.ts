@@ -2157,6 +2157,14 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delta Comercial S.A.');
     await look(page, 'admin-company');
 
+    // ADR-011: a company that doesn't pay gets a paid plan only as Cortesía.
+    await page.getByRole('button', { name: 'Cambiar el cobro' }).click();
+    const billing = page.getByRole('dialog', { name: 'Cambiar el cobro' });
+    await billing.getByRole('switch', { name: 'Cortesía' }).click();
+    await billing.getByLabel('Motivo').fill('Prueba E2E');
+    await billing.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Cortesía activada.')).toBeVisible();
+
     await page.getByRole('button', { name: 'Cambiar plan' }).click();
     const planDialog = page.getByRole('dialog', { name: 'Cambiar plan' });
     await planDialog.getByRole('combobox', { name: 'Plan' }).click();
@@ -2386,9 +2394,18 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
       page.getByText('1 de 5 usuarios, contando las invitaciones pendientes'),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Invitar', exact: true })).toBeEnabled();
+
+    // Without Cortesía and with no paid period, the company goes to Gratis to choose its plan.
+    await company();
+    await page.getByRole('button', { name: 'Cambiar el cobro' }).click();
+    const billing = page.getByRole('dialog', { name: 'Cambiar el cobro' });
+    await billing.getByRole('switch', { name: 'Cortesía' }).click();
+    await expect(billing).toContainText('la empresa pasa a Gratis');
+    await billing.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Cortesía quitada: la empresa pasó a Gratis.')).toBeVisible();
   });
 
-  // FR-BILL-1, FR-BILL-3: the operator's plan isn't billed, so the company picks a paid one and
+  // FR-BILL-1, FR-BILL-3: back on Gratis, the company picks a paid plan and
   // reports the transfer; nothing changes until the operator verifies it (step 7b).
   test('chooses a paid plan and reports its transfer with a proof (FR-BILL-1, FR-BILL-3)', async ({
     page,

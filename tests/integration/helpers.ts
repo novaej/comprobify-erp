@@ -102,6 +102,21 @@ export async function grantSeats(
   });
 }
 
+// A billed period, as a paid start leaves it, so the operator may give the company a paid plan
+// (ADR-011): an unbilled one holds only Gratis or Personalizado.
+export async function billedPeriod(
+  db: Database,
+  org: { realTenantId: string; twinTenantId: string },
+  period = { start: '2026-11-10', end: '2026-12-10' },
+): Promise<void> {
+  await db.withSystem('test: a billed period', ({ executeSql }) =>
+    executeSql(
+      `UPDATE subscriptions SET period_start = $2, period_end = $3 WHERE tenant_id = ANY($1)`,
+      [[org.realTenantId, org.twinTenantId], period.start, period.end],
+    ),
+  );
+}
+
 // A signed document straight in the tables, for tests that need one in a tenant without
 // a certificate or go-live. Same sequence and access key code as createInvoice.
 export async function insertTestDocument(
