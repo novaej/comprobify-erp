@@ -46,3 +46,10 @@ Payphone's credentials stay in your own `.env`. Never commit them or paste them 
 - **"Estamos confirmando tu pago":** Payphone didn't answer in time. The worker's `payphone.reconcile` job asks again within 5 minutes, so the worker must be running.
 
 When steps 1 to 7 pass, the card path works. Run it again after any change to the page's script policy, and tell Claude, so its step in `NEXT_STEPS.md` is removed.
+
+## Runs
+
+| Date | Where | Result | By |
+|---|---|---|---|
+| Before 2026-12-14 | Local, before the nonce script policy | Steps 1 to 7 passed | Owner |
+| 2026-12-15 | Staging, with the nonce script policy (ADR-058) | One payment, not the full run: the widget loaded and the payment was approved. The console wasn't checked; a refused script would have stopped the widget | Owner |
