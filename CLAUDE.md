@@ -57,6 +57,7 @@ pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-0
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)
 pnpm perf <seed --super-admin <email> | pages | bulk | signing>  # the Milestone 10 load test, on staging's mock SRI only (ADR-053, docs/guides/load-test.md)
 pnpm import:legacy --ruc <ruc> --super-admin <email>  # bring a company from the previous system's restored dumps; a dry run unless --commit (ADR-049, docs/guides/legacy-import.md)
+pnpm import:sri-invoice --ruc <ruc> --access-key <key> --as <email>  # a factura issued elsewhere (SRI's free system), read back from SRI; a dry run unless --commit (ADR-049)
 ```
 
 ---

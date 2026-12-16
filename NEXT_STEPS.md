@@ -10,6 +10,7 @@ What is left, in two steps; the gate is in PRD section 15. Everything but the le
 
 - [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, production's `.env` with `SIGN_UP_OPEN=false` saved in your own copy beside staging's, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
 - [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
+- [ ] Owner: right after production's import, factura 001-001-000000037, issued with SRI's free system: `pnpm import:sri-invoice --ruc 1715824775001 --access-key 0112202601171582477500120010010000000376366910511 --as japc.93@outlook.com`, dry run then `--commit`, against production's public database host (`docs/guides/legacy-import.md`, "A factura issued elsewhere"). Done on staging on 2026-12-16. Then Nueva factura offers 001-001-000000038.
 
 **Open to other companies.**
 

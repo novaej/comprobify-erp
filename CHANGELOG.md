@@ -34,6 +34,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- `pnpm import:sri-invoice`: a factura the company issued outside Comprobify, such as with SRI's free system, read back from SRI by its access key and kept as authorized history, with its client, its payment, and the issue point's next number moved past it. A dry run unless `--commit` (ADR-049, `docs/guides/legacy-import.md`).
 - Sign-up can be closed (`SIGN_UP_OPEN=false`): core refuses a new account, the register page says sign-up is closed, and the public pages hide the prices and every sign-up link. Invitations still work. Production must state the setting, so production can go live for the operator's own company before the prices and legal texts are final (ADR-059).
 - A Payphone test-card payment on staging under the nonce script policy: the widget loaded and the payment was approved. The full run had passed locally before the policy. Both are recorded in `docs/guides/payphone-test-card.md` (FR-BILL-3, ADR-033, ADR-058).
 - The first restore drill, on staging, recorded in `docs/guides/backups-and-restore.md`: a 6-minute fork with matching figures and the app's checks passed. After the cutover the drill forks production, since the staging cluster is gone (PRD 9.4).

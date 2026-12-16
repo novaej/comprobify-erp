@@ -62,6 +62,8 @@ Those cases are not in the data; supporting them is work for whenever they are. 
 
 The procedure, from the dumps to the check in the app, is `docs/guides/legacy-import.md`.
 
+**A factura issued elsewhere** (added 2026-12-16). Between the previous system's shutdown and the cutover the owner issued with SRI's free system, which keeps no XML to download. SRI holds every authorized factura, so `importSriInvoice` reads it back from SRI's authorization service by its access key. That is the same call a sent document's authorization makes, and SRI's answer is the source of record, as the dumps are for the rest. It goes through `importDocument` like the previous system's facturas, with its buyer as a client and the payment recorded, and moves the issue point's counter forward past it, never back. The script is `pnpm import:sri-invoice`, a dry run unless `--commit`.
+
 ## Consequences
 
 ### Positive
