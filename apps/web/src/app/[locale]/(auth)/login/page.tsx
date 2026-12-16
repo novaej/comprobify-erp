@@ -4,6 +4,7 @@ import { safeNextPath } from '@/server/paths';
 import { BackLink, FooterLink } from '../back-link';
 import { SignInForm } from '../forms';
 import { pageTitle } from '@/server/page-title';
+import { getRuntime } from '@/server/runtime';
 
 export const generateMetadata = pageTitle('login');
 
@@ -34,9 +35,11 @@ export default async function LoginPage({
       <AuthCard>
         <SignInForm next={safeNextPath(next) ?? undefined} />
       </AuthCard>
-      <p className="mt-5 text-center text-sm text-muted-foreground">
-        {t('login.noAccount')} <FooterLink href="/register">{t('login.register')}</FooterLink>
-      </p>
+      {(await getRuntime()).signUpOpen && (
+        <p className="mt-5 text-center text-sm text-muted-foreground">
+          {t('login.noAccount')} <FooterLink href="/register">{t('login.register')}</FooterLink>
+        </p>
+      )}
     </AuthShell>
   );
 }

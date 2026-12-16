@@ -62,10 +62,13 @@
       "submit": "Create account",
       "submitting": "Creating account...",
       "hasAccount": "Already have an account?",
-      "login": "Sign in"
+      "login": "Sign in",
+      "closedTitle": "Sign-up is closed for now",
+      "closed": "Comprobify isn't opening new accounts yet. If you were invited to a company, use the link in your invitation."
     }
   },
   "authError": {
+    "SIGN_UP_CLOSED": "Sign-up is closed for now.",
     "INVALID_CREDENTIALS": "Incorrect email or password.",
     "EMAIL_TAKEN": "An account with that email already exists.",
     "PASSWORD_MISMATCH": "Passwords do not match.",
@@ -4094,7 +4097,9 @@
       "title": "Issue your first invoice today",
       "subtitle": "Create your free account and try the SRI test environment before invoicing in production.",
       "register": "Create a free account",
-      "support": "Talk to support"
+      "support": "Talk to support",
+      "closedTitle": "Comprobify opens to more businesses soon",
+      "closedSubtitle": "If you'd like to use it in your business, write to us and we'll let you know when we open."
     }
   },
   "marketing": {

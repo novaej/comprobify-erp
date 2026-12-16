@@ -62,10 +62,13 @@
       "submit": "Crear cuenta",
       "submitting": "Creando cuenta...",
       "hasAccount": "¿Ya tienes cuenta?",
-      "login": "Inicia sesión"
+      "login": "Inicia sesión",
+      "closedTitle": "Registro cerrado por ahora",
+      "closed": "Comprobify todavía no abre cuentas nuevas. Si te invitaron a una empresa, usa el enlace de tu invitación."
     }
   },
   "authError": {
+    "SIGN_UP_CLOSED": "El registro está cerrado por ahora.",
     "INVALID_CREDENTIALS": "Correo o contraseña incorrectos.",
     "EMAIL_TAKEN": "Ya existe una cuenta con ese correo.",
     "PASSWORD_MISMATCH": "Las contraseñas no coinciden.",
@@ -4094,7 +4097,9 @@
       "title": "Emite tu primera factura hoy",
       "subtitle": "Crea tu cuenta gratis y prueba en el ambiente del SRI antes de facturar en producción.",
       "register": "Crear cuenta gratis",
-      "support": "Hablar con soporte"
+      "support": "Hablar con soporte",
+      "closedTitle": "Pronto abriremos Comprobify a más empresas",
+      "closedSubtitle": "Si quieres usarlo en tu negocio, escríbenos y te avisamos cuando abramos."
     }
   },
   "marketing": {

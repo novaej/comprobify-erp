@@ -11,8 +11,8 @@ import { docsUrl } from '@/lib/docs';
 const ITEM = 'rounded-md px-3 py-2.5 text-sm transition-colors hover:bg-accent';
 
 // The header's links are hidden on a phone; this sheet holds the same ones plus sign-in,
-// language and theme.
-export function MarketingMobileMenu() {
+// language and theme. Without sign-up there are no prices to show (ADR-059).
+export function MarketingMobileMenu({ pricing }: { pricing: boolean }) {
   const t = useTranslations('marketing');
   const tTheme = useTranslations('theme');
   const locale = useLocale();
@@ -61,9 +61,11 @@ export function MarketingMobileMenu() {
             <a href={`/${locale}#como-empezar`} onClick={() => setOpen(false)} className={ITEM}>
               {t('nav.howToStart')}
             </a>
-            <Link href="/pricing" onClick={() => setOpen(false)} className={ITEM}>
-              {t('nav.pricing')}
-            </Link>
+            {pricing && (
+              <Link href="/pricing" onClick={() => setOpen(false)} className={ITEM}>
+                {t('nav.pricing')}
+              </Link>
+            )}
             <Link href="/support" onClick={() => setOpen(false)} className={ITEM}>
               {t('nav.support')}
             </Link>

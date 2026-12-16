@@ -12,6 +12,7 @@ import { LandingPlanLadder } from '@/components/marketing/landing-plan-ladder';
 import { LandingSteps } from '@/components/marketing/landing-steps';
 import { Link } from '@/i18n/navigation';
 import { loadPublicPricing } from '@/server/public-pricing';
+import { getRuntime } from '@/server/runtime';
 
 export async function generateMetadata({
   params,
@@ -43,7 +44,9 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('landing');
-  const { plans } = await loadPublicPricing();
+  const { signUpOpen } = await getRuntime();
+  // Closed, no prices are read or shown (ADR-059).
+  const plans = signUpOpen ? (await loadPublicPricing()).plans : [];
 
   return (
     <>
@@ -69,10 +72,12 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
               {t('hero.subtitle')}
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link href="/register" className={ctaVariants()}>
-                {t('hero.cta.register')}
-              </Link>
-              <a href="#como-empezar" className={ctaVariants('outline')}>
+              {signUpOpen && (
+                <Link href="/register" className={ctaVariants()}>
+                  {t('hero.cta.register')}
+                </Link>
+              )}
+              <a href="#como-empezar" className={ctaVariants(signUpOpen ? 'outline' : 'default')}>
                 {t('hero.cta.howItWorks')}
               </a>
             </div>
@@ -103,7 +108,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <section className={SECTION}>
         <GridBackdrop side="left" />
         <div className="relative mx-auto max-w-6xl">
-          <LandingModules />
+          <LandingModules pricing={signUpOpen} />
         </div>
       </section>
 
@@ -117,7 +122,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
             </h2>
             <p className="mt-3 text-muted-foreground">{t('steps.subtitle')}</p>
           </div>
-          <LandingSteps />
+          <LandingSteps signUpOpen={signUpOpen} />
         </div>
       </section>
 
@@ -128,24 +133,26 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         </div>
       </section>
 
-      <section className={SECTION}>
-        <GridBackdrop side="right" />
-        <div className="relative mx-auto max-w-6xl">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
-            <div className="max-w-xl">
-              <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
-                {t('pricingTeaser.title')}
-              </h2>
-              <p className="mt-3 text-muted-foreground">{t('pricingTeaser.description')}</p>
+      {signUpOpen && (
+        <section className={SECTION}>
+          <GridBackdrop side="right" />
+          <div className="relative mx-auto max-w-6xl">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
+              <div className="max-w-xl">
+                <h2 className="font-display text-2xl font-bold tracking-tight md:text-3xl">
+                  {t('pricingTeaser.title')}
+                </h2>
+                <p className="mt-3 text-muted-foreground">{t('pricingTeaser.description')}</p>
+              </div>
+              <Link href="/pricing" className={cn(ctaVariants('outline'), 'shrink-0')}>
+                {t('pricingTeaser.cta')}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Link>
             </div>
-            <Link href="/pricing" className={cn(ctaVariants('outline'), 'shrink-0')}>
-              {t('pricingTeaser.cta')}
-              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-            </Link>
+            <LandingPlanLadder plans={plans.slice(0, LADDER_SIZE)} />
           </div>
-          <LandingPlanLadder plans={plans.slice(0, LADDER_SIZE)} />
-        </div>
-      </section>
+        </section>
+      )}
 
       <section className={cn(SECTION, 'bg-muted/40')}>
         <GridBackdrop side="left" />
@@ -162,15 +169,19 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
         />
         <div className="relative mx-auto max-w-6xl">
           <h2 className="font-display max-w-2xl text-3xl font-bold tracking-tight text-balance md:text-4xl">
-            {t('finalCta.title')}
+            {t(signUpOpen ? 'finalCta.title' : 'finalCta.closedTitle')}
           </h2>
-          <p className="mt-4 max-w-lg text-muted-foreground">{t('finalCta.subtitle')}</p>
+          <p className="mt-4 max-w-lg text-muted-foreground">
+            {t(signUpOpen ? 'finalCta.subtitle' : 'finalCta.closedSubtitle')}
+          </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <Link href="/register" className={ctaVariants()}>
-              {t('finalCta.register')}
-              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-            </Link>
-            <Link href="/support" className={ctaVariants('outline')}>
+            {signUpOpen && (
+              <Link href="/register" className={ctaVariants()}>
+                {t('finalCta.register')}
+                <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+              </Link>
+            )}
+            <Link href="/support" className={ctaVariants(signUpOpen ? 'outline' : 'default')}>
               {t('finalCta.support')}
             </Link>
           </div>

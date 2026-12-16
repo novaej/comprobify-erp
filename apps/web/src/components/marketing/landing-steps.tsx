@@ -11,7 +11,7 @@ const STEPS = [1, 2, 3] as const;
 
 // The three-step start. The rail fills as each step scrolls into view; the text never depends
 // on it, so the section reads the same if the observer never runs.
-export function LandingSteps() {
+export function LandingSteps({ signUpOpen }: { signUpOpen: boolean }) {
   const t = useTranslations('landing.steps');
   const locale = useLocale();
   // The step whose picture shows; the rail fills up to it.
@@ -113,13 +113,15 @@ export function LandingSteps() {
             ),
           )}
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <a href={`/${locale}/register`} className={ctaVariants()}>
-            {t('cta')}
-            <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-          </a>
-          <p className="text-xs text-muted-foreground">{t('ctaNote')}</p>
-        </div>
+        {signUpOpen && (
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <a href={`/${locale}/register`} className={ctaVariants()}>
+              {t('cta')}
+              <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+            </a>
+            <p className="text-xs text-muted-foreground">{t('ctaNote')}</p>
+          </div>
+        )}
       </div>
     </div>
   );

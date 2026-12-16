@@ -91,6 +91,7 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `WEB_DATABASE_CONNECTIONS` | 3 to 200 | — (8) | — (8); raised with a larger cluster (ADR-054) |
 | `WORKER_DATABASE_CONNECTIONS` | 4 to 200 | — (9) | — (9); raised with a larger cluster (ADR-054) |
 | `CERT_ENCRYPTION_KEY_PREVIOUS` | 64 hex characters | — (none); set only during a rotation | — (none); set only during a rotation |
+| `SIGN_UP_OPEN` | `true`, `false` | — (open) | **required**: `false` until launch, then `true` (ADR-059) |
 | `AGREEMENTS_ENABLED` | `true`, `false` | — (`false`) until the texts are approved | the same |
 | `OPERATOR_NAME`, `OPERATOR_ADDRESS` | text | set | set; required with agreements on |
 | `SUPPORT_EMAIL` | an address | set | set; required with agreements on |

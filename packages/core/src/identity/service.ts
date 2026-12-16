@@ -104,9 +104,18 @@ export type IdentityOptions = {
   clock: Clock;
   // The idle timeout of the company a session works in (FR-USR-2); the default without it.
   idleMinutesFor?: (tenantId: string | null) => Promise<number>;
+  // False while the operator keeps the system to itself (ADR-059). Invitations don't come here.
+  signUpOpen?: boolean;
 };
 
-export function createIdentity({ auth, db, rateLimiter, clock, idleMinutesFor }: IdentityOptions) {
+export function createIdentity({
+  auth,
+  db,
+  rateLimiter,
+  clock,
+  idleMinutesFor,
+  signUpOpen = true,
+}: IdentityOptions) {
   const { sessions } = schema;
   const idleOf = (session: { activeTenantId?: unknown }) =>
     idleMinutesFor
@@ -115,6 +124,7 @@ export function createIdentity({ auth, db, rateLimiter, clock, idleMinutesFor }:
 
   return {
     async signUp(raw: z.input<typeof signUpInput>, meta: RequestMeta): Promise<void> {
+      if (!signUpOpen) throw new DomainError('SIGN_UP_CLOSED', 'Sign-up is closed');
       const input = signUpInput.parse(raw);
       if (meta.ip) await rateLimiter.consume('sign-up:ip', meta.ip);
       await mapAuthErrors(() => auth.api.signUpEmail({ body: input, headers: meta.headers }));
