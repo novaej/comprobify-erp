@@ -22,7 +22,8 @@ const MODULES = [
   { key: 'reports', icon: BarChart3 },
 ] as const;
 
-export async function LandingModules() {
+// Without sign-up there is no pricing page to send anyone to (ADR-059).
+export async function LandingModules({ pricing }: { pricing: boolean }) {
   const t = await getTranslations('landing.modules');
 
   return (
@@ -49,10 +50,12 @@ export async function LandingModules() {
       </ul>
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">{t('note')}</p>
-        <Link href="/pricing" className={cn(ctaVariants('outline'), 'shrink-0')}>
-          {t('cta')}
-          <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
-        </Link>
+        {pricing && (
+          <Link href="/pricing" className={cn(ctaVariants('outline'), 'shrink-0')}>
+            {t('cta')}
+            <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+          </Link>
+        )}
       </div>
     </div>
   );

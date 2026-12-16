@@ -26,7 +26,7 @@ export default async function MarketingLayout({
   const t = await getTranslations('marketing');
   const tTheme = await getTranslations('theme');
   const signedIn = (await getSession()).status === 'active';
-  const { support } = await getRuntime();
+  const { support, signUpOpen } = await getRuntime();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -42,9 +42,11 @@ export default async function MarketingLayout({
               <a href={`/${locale}#como-empezar`} className={NAV_LINK}>
                 {t('nav.howToStart')}
               </a>
-              <Link href="/pricing" className={NAV_LINK}>
-                {t('nav.pricing')}
-              </Link>
+              {signUpOpen && (
+                <Link href="/pricing" className={NAV_LINK}>
+                  {t('nav.pricing')}
+                </Link>
+              )}
               <Link href="/support" className={NAV_LINK}>
                 {t('nav.support')}
               </Link>
@@ -65,15 +67,23 @@ export default async function MarketingLayout({
               </Link>
             ) : (
               <>
-                <Link href="/login" className={`hidden text-sm md:block ${NAV_LINK}`}>
-                  {t('nav.login')}
-                </Link>
-                <Link href="/register" className={buttonVariants({ size: 'sm' })}>
-                  {t('nav.register')}
-                </Link>
+                {signUpOpen ? (
+                  <>
+                    <Link href="/login" className={`hidden text-sm md:block ${NAV_LINK}`}>
+                      {t('nav.login')}
+                    </Link>
+                    <Link href="/register" className={buttonVariants({ size: 'sm' })}>
+                      {t('nav.register')}
+                    </Link>
+                  </>
+                ) : (
+                  <Link href="/login" className={buttonVariants({ size: 'sm' })}>
+                    {t('nav.login')}
+                  </Link>
+                )}
               </>
             )}
-            <MarketingMobileMenu />
+            <MarketingMobileMenu pricing={signUpOpen} />
           </div>
         </div>
       </header>
@@ -102,17 +112,21 @@ export default async function MarketingLayout({
               >
                 {t('nav.howToStart')}
               </a>
-              <Link href="/pricing" className="transition-colors hover:text-foreground">
-                {t('nav.pricing')}
-              </Link>
+              {signUpOpen && (
+                <Link href="/pricing" className="transition-colors hover:text-foreground">
+                  {t('nav.pricing')}
+                </Link>
+              )}
             </FooterColumn>
             <FooterColumn title={t('footer.groups.account')}>
               <Link href="/login" className="transition-colors hover:text-foreground">
                 {t('nav.login')}
               </Link>
-              <Link href="/register" className="transition-colors hover:text-foreground">
-                {t('nav.register')}
-              </Link>
+              {signUpOpen && (
+                <Link href="/register" className="transition-colors hover:text-foreground">
+                  {t('nav.register')}
+                </Link>
+              )}
             </FooterColumn>
             <FooterColumn title={t('footer.groups.help')}>
               <Link href="/support" className="transition-colors hover:text-foreground">

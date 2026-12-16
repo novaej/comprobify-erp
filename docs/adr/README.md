@@ -79,3 +79,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [056](056-rls-policies-the-planner-can-use.md) | RLS policies the planner can use | Accepted |
 | [057](057-the-user-guide.md) | The user guide on the docs site | Accepted |
 | [058](058-a-script-policy-by-nonce.md) | A script policy by nonce | Accepted |
+| [059](059-sign-up-closed-until-launch.md) | Sign-up closed until launch | Accepted |

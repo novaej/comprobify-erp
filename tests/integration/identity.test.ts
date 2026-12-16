@@ -127,6 +127,25 @@ describe('identity', () => {
     });
   });
 
+  it('refuses every sign-up while the operator keeps sign-up closed (ADR-059)', async () => {
+    const closed = createIdentity({
+      auth,
+      db: db.identity,
+      rateLimiter: createRateLimiter(db.identity, () => clock.now()),
+      clock,
+      signUpOpen: false,
+    });
+    const email = newEmail();
+    await expect(
+      closed.signUp({ name: 'Ana', email, password, locale: 'es' }, meta()),
+    ).rejects.toMatchObject({ code: 'SIGN_UP_CLOSED' });
+    const rows = await db.identity
+      .select()
+      .from(schema.users)
+      .where(eq(schema.users.email, email.toLowerCase()));
+    expect(rows).toHaveLength(0);
+  });
+
   it('refuses a short password before reaching Better Auth', async () => {
     await expect(
       identity.signUp({ name: 'Ana', email: newEmail(), password: 'short', locale: 'es' }, meta()),

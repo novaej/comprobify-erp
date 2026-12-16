@@ -191,6 +191,9 @@ export const webEnvSchema = z
     CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
     // Off until the owner approves the legal texts (docs/legal/review-notes.md).
     AGREEMENTS_ENABLED: flag.default(false),
+    // Whether anyone may create an account, and see the prices (ADR-059). Production states it;
+    // unset elsewhere means open. Invitations work either way.
+    SIGN_UP_OPEN: flag.optional(),
     // The operator named in the legal texts; required once agreements are on.
     OPERATOR_NAME: z.string().optional(),
     OPERATOR_RUC: operatorRuc,
@@ -211,6 +214,12 @@ export const webEnvSchema = z
     requireOperatorRuc(env, ctx);
     requirePayphonePair(env, ctx);
     requireBankDetails(env, ctx);
+    if (env.APP_ENV === 'production' && env.SIGN_UP_OPEN === undefined)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SIGN_UP_OPEN'],
+        message: 'is required when APP_ENV is production: true or false',
+      });
     if (!env.AGREEMENTS_ENABLED) return;
     for (const name of [
       'OPERATOR_NAME',

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PricingPlans } from '@/components/marketing/pricing-plans';
 import { loadPublicPricing } from '@/server/public-pricing';
+import { getRuntime } from '@/server/runtime';
 
 export async function generateMetadata({
   params,
@@ -21,6 +23,8 @@ export async function generateMetadata({
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // ADR-059: no prices while nobody can sign up.
+  if (!(await getRuntime()).signUpOpen) notFound();
   const t = await getTranslations('pricing');
   const pricing = await loadPublicPricing();
 

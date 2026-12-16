@@ -4,14 +4,20 @@ Open work only: nothing finished stays here. Remove a step in the change that fi
 
 ## Milestone 10
 
-What is left before the cutover; the gate is in PRD section 15. Everything but the legal pages is the owner's.
+What is left, in two steps; the gate is in PRD section 15. Everything but the legal pages is the owner's.
+
+**Go live for the operator's own company.** Sign-up stays closed, so placeholder prices and unapproved legal texts are never shown (ADR-059).
+
+- [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, production's `.env` with `SIGN_UP_OPEN=false` saved in your own copy beside staging's, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
+- [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
+
+**Open to other companies.**
 
 - [ ] Owner, or a lawyer: approve the legal texts and answer the open questions in [docs/legal/review-notes.md](docs/legal/review-notes.md); then set `AGREEMENTS_ENABLED=true` and the operator details.
 - [ ] Public legal pages (privacy policy, terms, DPA) in the `(marketing)` area, linked from the footer, once the legal texts are approved. Mailgun's request below asks for the privacy policy's address.
-- [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain) before the cutover. One 1,000-invoice batch emails 1,000 buyers' copies.
+- [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: the real prices, pack sizes and plan limits in place of the placeholders (platform area: Precios, Planes), the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-027, ADR-033).
-- [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, production's `.env` saved in your own copy beside staging's, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
-- [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
+- [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 
 ## After go-live
 

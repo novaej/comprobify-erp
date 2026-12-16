@@ -202,8 +202,25 @@ describe('the operator RUC (Anexo 26)', () => {
     const message = failure(() => loadWebEnv({ ...web, APP_ENV: 'production' }));
     expect(message).toContain('OPERATOR_RUC: is required when APP_ENV is production');
     expect(() =>
-      loadWebEnv({ ...web, APP_ENV: 'production', OPERATOR_RUC: '1712345678001' }),
+      loadWebEnv({
+        ...web,
+        APP_ENV: 'production',
+        OPERATOR_RUC: '1712345678001',
+        SIGN_UP_OPEN: 'false',
+      }),
     ).not.toThrow();
+  });
+});
+
+describe('sign-up (ADR-059)', () => {
+  it('is stated in production, and open elsewhere unless closed', () => {
+    const production = { ...web, APP_ENV: 'production', OPERATOR_RUC: '1712345678001' };
+    expect(failure(() => loadWebEnv(production))).toContain(
+      'SIGN_UP_OPEN: is required when APP_ENV is production',
+    );
+    expect(loadWebEnv({ ...production, SIGN_UP_OPEN: 'false' }).SIGN_UP_OPEN).toBe(false);
+    expect(loadWebEnv(web).SIGN_UP_OPEN).toBeUndefined();
+    expect(loadWebEnv({ ...web, SIGN_UP_OPEN: 'false' }).SIGN_UP_OPEN).toBe(false);
   });
 });
 
