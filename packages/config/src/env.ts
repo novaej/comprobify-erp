@@ -275,6 +275,13 @@ export const legacyImportEnvSchema = z.object({
   LEGACY_ENCRYPTION_KEY: certificateKey,
 });
 
+// ADR-049: one factura issued outside Comprobify, read back from SRI by its access key.
+export const sriInvoiceImportEnvSchema = z.object({
+  ...sharedShape,
+  DATABASE_URL: postgresUrl,
+  ...sriShape,
+});
+
 // ADR-052: re-encrypting the stored certificate keys under the current key, from the worker's image.
 export const certKeyRotationEnvSchema = z.object({
   ...sharedShape,
@@ -332,6 +339,7 @@ export type WorkerEnv = z.output<typeof workerEnvSchema>;
 export type MigrateEnv = z.output<typeof migrateEnvSchema>;
 export type CertKeyRotationEnv = z.output<typeof certKeyRotationEnvSchema>;
 export type LegacyImportEnv = z.output<typeof legacyImportEnvSchema>;
+export type SriInvoiceImportEnv = z.output<typeof sriInvoiceImportEnvSchema>;
 export type PerfEnv = z.output<typeof perfEnvSchema>;
 export type TestEnv = z.output<typeof testEnvSchema>;
 export type E2eEnv = z.output<typeof e2eEnvSchema>;
@@ -390,6 +398,9 @@ export const loadCertKeyRotationEnv = (source: Source = process.env): CertKeyRot
 
 export const loadLegacyImportEnv = (source: Source = process.env): LegacyImportEnv =>
   parseEnv(legacyImportEnvSchema, source);
+
+export const loadSriInvoiceImportEnv = (source: Source = process.env): SriInvoiceImportEnv =>
+  parseEnv(sriInvoiceImportEnvSchema, source);
 
 export const loadPerfEnv = (source: Source = process.env): PerfEnv =>
   parseEnv(perfEnvSchema, source);
