@@ -91,7 +91,7 @@ Issue the next real invoice only on production, after cutover.
 - Remove your machine's address from the cluster's trusted sources.
 - Keep the dumps and the previous key, apart from each other, until production is imported and checked. Then decide how long to keep them (`docs/legal/retention.md`).
 - Drop the local copies: `docker exec postgres18 dropdb -U postgres legacy_api` (and `legacy_web`).
-- On staging, the imported company is real data: treat the staging cluster like production until it is deleted.
+- On staging, the imported company is real data: treat the staging cluster like production until it is deleted. Production was imported on 2026-12-17, and staging's cluster deleted the same day.
 
 ## A factura issued elsewhere
 
