@@ -64,7 +64,7 @@ CI fails on a high or critical finding in a production dependency (`pnpm audit -
 
 ## Releasing to production
 
-Production stays live once it is up. Staging is temporary: it's up now for the cutover rehearsal, is destroyed after the first production release, and comes back only when something needs testing outside production. Its switch, `STAGING_INFRA_ENABLED`, turns its infrastructure and its deploys on and off together. A release doesn't depend on it.
+Production stays live once it is up. Staging is temporary: it was up for the cutover rehearsal, was destroyed after the first production release (2026-12-17), and comes back only when something needs testing outside production. Its switch, `STAGING_INFRA_ENABLED`, turns its infrastructure and its deploys on and off together. A release doesn't depend on it.
 
 1. **Test**, on staging when it's up (run Deploy to staging first), with `docs/guides/qa-script.md` for a full pass. Release the commit staging runs, shown in its deploy's summary: production then reuses the same image.
 2. **Prepare the release** with a PR named `chore: release vX.Y.Z`. In `CHANGELOG.md`, it renames `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` and opens a new empty `[Unreleased]` above it. Merge it.

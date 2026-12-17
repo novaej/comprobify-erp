@@ -4,15 +4,7 @@ Open work only: nothing finished stays here. Remove a step in the change that fi
 
 ## Milestone 10
 
-What is left, in two steps; the gate is in PRD section 15. Everything but the legal pages is the owner's.
-
-**Go live for the operator's own company.** Sign-up stays closed, so placeholder prices and unapproved legal texts are never shown (ADR-059).
-
-- [ ] Owner: the production cluster, `production-plan`, `production-infra` and `production` Environments with their tokens (`docs/deployment-reference.md`), `PRODUCTION_INFRA_ENABLED=true`, production's `.env` with `SIGN_UP_OPEN=false` saved in your own copy beside staging's, then the cutover (`docs/deployment.md`, "Cutover"); delete the staging cluster.
-- [ ] Data migration on production: `pnpm import:legacy` (ADR-049) from the final dumps, dry run then `--commit`, its reconciliation clean, then checked in the app (`docs/guides/legacy-import.md`), before the first release. Staging's import is done and checked; keep the dumps, the old `ENCRYPTION_KEY` and the `legacy_*_check` databases until then.
-- [ ] Owner: right after production's import, factura 001-001-000000037, issued with SRI's free system: `pnpm import:sri-invoice --ruc 1715824775001 --access-key 0112202601171582477500120010010000000376366910511 --as japc.93@outlook.com`, dry run then `--commit`, against production's public database host (`docs/guides/legacy-import.md`, "A factura issued elsewhere"). Done on staging on 2026-12-16. Then Nueva factura offers 001-001-000000038.
-
-**Open to other companies.**
+Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), with sign-up closed (ADR-059); staging is off. What is left is opening it to other companies; the gate is in PRD section 15. Everything but the legal pages is the owner's.
 
 - [ ] Owner, or a lawyer: approve the legal texts and answer the open questions in [docs/legal/review-notes.md](docs/legal/review-notes.md); then set `AGREEMENTS_ENABLED=true` and the operator details.
 - [ ] Public legal pages (privacy policy, terms, DPA) in the `(marketing)` area, linked from the footer, once the legal texts are approved. Mailgun's request below asks for the privacy policy's address.
@@ -25,6 +17,7 @@ What is left, in two steps; the gate is in PRD section 15. Everything but the le
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter.
 - **Owner, with live email:** the Mailgun webhook for the buyer's copy (delivered, failed, complained), matched by the `document-id` variable each message carries (FR-DOC-11). Needs the Mailgun signing key and a public URL.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
+- **Owner, before deleting the previous system's repositories:** keep the final dumps and the previous `ENCRYPTION_KEY` as `docs/legal/retention.md` says, then drop the local `legacy_*_check` databases. Copy the public API documentation site and the MCP server's design into this repo first (Milestone 11+ below), and stop the old MCP server's deployment, which has no API left to call.
 - **Owner, once the previous system's `comprobify` repository is deleted:** rename this repository to `comprobify` (ADR-050); the image name follows `github.repository`.
 - **Owner:** make `novaej/comprobify-erp` private. It stays public until the Terraform deploys are settled, because GitHub's free plan limits the permissions private repositories give the plan and apply workflows.
 - **After the MVP:** update the legal texts for the retention periods Milestone 9 introduces; nothing is edited before then. What the texts must say: the document, its signed and authorized XML, the authorization number and date, its timeline and one summary row per SRI exchange are kept for the tax period (the legally required record, 7 years per the Reglamento de Comprobantes de Venta, art. 41, to be confirmed by the accountant); the raw copy of SRI's answer (`sri_exchanges.raw`) is kept 90 days, being a technical duplicate used only for support; payment proofs are named and kept with the payment history, and a company removing one only hides it from its own view; the activity log is kept for the tax period; in-app notifications are kept 180 days; technical logs with IP addresses stay at 3 days (open question 2 in `docs/legal/review-notes.md`); Mailgun's delivery records follow its own policy. The periods are defined once in `RETENTION` (core) and tabled in `docs/legal/retention.md`; the texts follow that table.
