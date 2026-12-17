@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-17
+
 ### Fixed
 
 - Taking Cortesía away from a company with no paid period left it on its plan for free, with no end: nothing would ever charge it or move it on. It now moves to Gratis and chooses and pays for its plan; with a paid period it keeps its plan and is charged from the period end. The operator can no longer give a paid plan to a company that neither pays nor has Cortesía, and the toast says what changed ("Cortesía activada", "Cortesía quitada: la empresa pasó a Gratis") instead of "Cobro guardado" (FR-PLAN-1b, ADR-011).
@@ -21,6 +23,60 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The mock SRI forgot on a restart what it had received, so on staging a deploy left documents waiting on it for good. The worker's mock now finds them in the database and answers for them (ADR-055).
 - An email template whose placeholders change gets today's text as its next version on deploy, so a stale one is never sent (ADR-055).
 - The web and the worker could ask Postgres for more connections than the cluster allows, so a large batch could get a user's page refused. Each process now has its own share, which together fit the smallest cluster's 22: `WEB_DATABASE_CONNECTIONS` (8) and `WORKER_DATABASE_CONNECTIONS` (9), with pg-boss's part inside them. A request waits up to 10 seconds for a free connection, then fails (ADR-054).
+- A `docker compose` command run by hand on a droplet, such as the key rotation or the load test, gets the released image and limits: the deploy writes them to Compose's own `.env`, and the app's environment to `app.env` (ADR-048).
+- The worker fetches the next job at once while a queue has a backlog. Each worker used to wait 2 seconds between jobs, which capped every queue at 2.5 jobs a second, about 9,000 invoices an hour (ADR-005).
+- **Cuentas por cobrar** shows 50 open invoices at a time, most overdue first, with **Anterior** and **Siguiente**; the summary, the total and the CSV still count them all. Rendering every one took seconds at 10,000 and held up every other page (ADR-024, ADR-053).
+- Receivables no longer loads each invoice's XML to work out balances, and keeps working past 65,535 invoices, where Postgres refused the query (ADR-024).
+- node-forge 1.4.3, the signer's RSA library: it read keys of more than two primes as two-prime ones, and their signatures leaked a factor of the modulus (GHSA-w73w-hhm4-q25p, low; SRI certificates are two-prime).
+- The Docs workflow publishes with the docs package's own pinned wrangler; wrangler-action's install failed in the pnpm workspace (ADR-051).
+- A manual re-issue's timeline entry says it was manual; it always said "next day".
+- The email editor: **Usar como borrador** now shows the restored text at once, the button is gone from the draft and the version in use (where it did nothing), and the draft badge and a note say it is unpublished and what publishing does.
+- A company is shown by its razón social, not its nombre comercial, in the switcher, the platform and purchase orders (the nombre comercial stays beneath it on the order).
+- A suspended or past-due company opening a form that issues documents (new invoice, credit note, guide, correction, bulk, invoicing an order) sees "You can't do this right now" instead of "Algo salió mal".
+- `data-scroll-behavior="smooth"` on the page root, silencing Next's navigation warning.
+- The bell and **Notificaciones** in the production company show only production's notices; the test copy still shows all, marked as such. "Marcar todas" touches only what is shown (FR-NOT-1).
+- A "Se autorizaron N documentos" notice always opens the Comprobantes list, including ones made before, instead of the first invoice (FR-NOT-2).
+- Toasts now appear at the top centre with a close button, so they no longer cover a form's buttons at the bottom right (FR-UX-2).
+- **Plan → Límites** reads "5 de 5 + 1 de tus paquetes" instead of "6 de 5" when documents came from a pack (FR-BILL-7).
+- A field that is too short says "Escribe al menos N caracteres." instead of "Revisa este valor." (FR-UX-2).
+- The report CSV files are named in the language of the screen (`reporte-ventas-…` / `report-sales-…`), like the clients and products downloads (FR-REP-2).
+- Switching company, or between Pruebas and Producción, while on a record's page (an invoice, an order, a batch, a product's stock) goes to that list instead of "Página no encontrada", and the 404 page's **Volver al panel** opens the dashboard, not the public landing page (FR-USR-5).
+- The grouped "Se autorizaron N documentos" notice opens the Comprobantes list once it counts more than one document, instead of the first invoice (FR-NOT-2).
+- Closing a dialog with its Cancel button forgets the last error, as closing it with Esc already did, so a refusal is no longer still there when the dialog is opened again.
+- The Cobros card of an invoice shows its total, collected and balance as rows, with the balance in bold, and each payment's value on the right of its row beside the void button, instead of tiles that left the balance alone and pushed the value onto a second line (FR-SAL-10).
+- Saving an invoice as a template no longer opens the invoice's own confirmation: a dialog's submit, rendered in a portal, bubbled to the form it sat inside. Dialogs and forms built on the shared form handlers now stop their submit there.
+- A product's opening balance can be set in a second warehouse after the first has its own: the warehouse choice stays on the dialog, lists the warehouses that have not moved, and no longer keeps pointing at the one already set.
+- A CSV opened in Excel with the wrong delimiter and saved again, which holds each line as one quoted cell, is read as the lines inside instead of failing with "the file needs the columns…".
+- An import file saved by Excel for Mac as tab-delimited text or "CSV (Macintosh)" is read as Mac Roman, so accents are kept (it was read as Windows-1252, turning ú into œ and é into Ž). The downloaded templates now start with the same byte order mark as the exports, so Excel shows their accents correctly instead of "l√≠nea".
+- A file saved from Excel as tab-delimited text, or as UTF-16 "Unicode Text", imports instead of failing with "missing header": the delimiter is read from the header (`;`, `,` or tab) and the encoding from the file (UTF-8, UTF-16 or Windows-1252). A tab file takes a decimal comma or point.
+- A CSV saved from Spanish Excel as plain "CSV" (Windows-1252) is read correctly on import: accents in names no longer become replacement characters ("Az�car"). A UTF-8 file is read as before.
+- A line field that is missing or refused on the invoice form is shown in red with its message under the field, not only in the banner at the bottom.
+- The admin sidebar has one link to the account (Mi cuenta). The "back to the app" arrow is gone: for an operator with no company it only came back to the admin area.
+- The invoice form says which line and field is missing or refused ("Falta el código de la línea 1", or "Línea 1: código" for a refusal from core), moves to the field, and keeps the error on the form after the confirmation box is closed.
+- The admin sidebar has a link to Mi cuenta, so an operator with no company can reach it to set one up.
+- Actividad shows an operator who acted on a company (verifying a payment) as "Comprobify" instead of their name, unless they belong to that company.
+- The go-live form shows the real company's current next numbers instead of 1, so numbers set earlier are kept (ADR-039).
+- Actividad, viewed from the test copy, now includes the changes made to the company itself (accepting the legal texts, tax data, plan), which are recorded on the real company and were missing there (FR-NOT-4).
+- Asking for a new password reset link cancels the ones not used yet, so only the latest email works (FR-ONB-7).
+- Opening a password reset link that was already used or has expired now says so, instead of showing the form (FR-ONB-7).
+- An email verification link can no longer be used twice: once the account is verified it is refused, instead of verifying and signing the person in again (FR-ONB-1).
+- The confirm dialog wraps a long button label, so "Cerrar sesión en todos los dispositivos" no longer scrolls sideways.
+- A renewal paid before its period starts no longer applies what was due at the end straight away: the company keeps the plan it paid for until then, and the daily job moves it on that day (ADR-035).
+- A paid plan started while the operator's removal of an add-on is still pending no longer charges that add-on, and the add-on goes as soon as the first payment is verified, instead of staying free until its old date (ADR-030).
+- The RIDE draws a line under the last payment row (FR-DOC-10, ADR-015).
+- A RIMPE negocio popular company can issue invoices: its legend, `CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE`, is added to the bundled factura XSD's pattern, which SRI publishes with the emprendedor legend only (ADR-013).
+- Milestone 3's gate passed: an invoice authorized by SRI's test environment with a real certificate.
+- The SRI schemas live in the repo as the files SRI publishes (`packages/core/assets/xsd/`), with a test that holds the embedded copies to them; the nota de crédito XSD is there for Milestone 4 (ADR-013).
+- Credit notes can be created and corrected: from an authorized invoice of an identified buyer, each line held to what its invoice line has left in quantity and amount, with the invoice locked so two at once can't overspend it. A credit note SRI returned releases its share until corrected. Enabled per issue point with the Notas de crédito module (FR-SAL-8, FR-DOC-9, ADR-016).
+- Credit note screens and RIDE: an invoice that SRI authorized offers "Nota de crédito", which opens a form listing each line with what is left to credit (a line can't go over it, said before sending); the credit note's page shows "Modifies" and the invoice lists its notes, with their status. A returned credit note is corrected on the same form. `issuingOptions` takes the document type; `allowed.credit` and `creditNoteDraft` feed the screens. The RIDE reads a nota de crédito from its authorized XML (the document it modifies and the reason, no payments), and the buyer's email job now covers it (FR-DOC-9, FR-DOC-10, FR-DOC-12).
+- Guía de remisión builder: `buildGuiaRemision` writes XSD 1.1.0's elements in order (departure address, carrier and plate, transport dates, recipients each with an optional supporting document and their goods, with no prices or taxes), and `guiaDateProblem` holds the dates to SRI's rule (start not before the issue date, error 82; end not before the start). It signs and validates like the other types (FR-SAL-9).
+- Guías de remisión can be created and corrected, from an invoice (its buyer, goods and supporting document fill the form) or on their own: carrier, plate, transport dates, departure address and recipients with their goods. Dates are held to SRI's rule before signing, a guía is corrected rather than re-issued, it consumes quota and needs the Guías de remisión module (now available). The detail page shows the transport and links both ways with its invoice, and the RIDE draws the guía from its authorized XML. A guía is dated by its transport start, which is what SRI checks its access key against. The form searches clients, products and authorized invoices (picking an invoice fills the recipient) (ADR-017, FR-SAL-9, FR-DOC-10, FR-DOC-12).
+- The nota de crédito builder: the XML of schema 1.1.0 with the original's number and date and the reason, rounded like the factura, signed and re-dated like it. The factura's header and tax blocks moved to a shared module (FR-SAL-8, ADR-013).
+- A credit note line is a return (quantity at a price) or an amount (a discount or adjustment, written as quantity 1): an amount holds the invoice line's value but not its quantity, so a price credit no longer uses up the units that can still come back (migration 0036, FR-SAL-8, ADR-016).
+- A document can come from another: a credit note from its invoice, a guía optionally from one. `documents.related_document_id` has a composite foreign key (so it can't cross companies), is required for a credit note and refused for a factura, and never changes. The document detail returns the origin and what came from it (FR-SAL-8, FR-SAL-9).
+- A registry of the document types SRI's engine issues (factura, nota de crédito, guía de remisión): XSD validation, the re-issue check and the buyer's email read it. The nota de crédito and guía schemas are embedded and validate; the RIMPE legend widening covers all three (FR-DOC-1, ADR-013).
+- `OPERATOR_RUC` is required in production: Ficha v2.34's Anexo 26 makes "RUC Proveedor" mandatory on every invoice (ADR-013).
+- Onboarding asks for the tax regime, so a RIMPE company's first invoice carries its legend; it stays editable in Configuración (FR-ONB-2).
 
 ### Security
 
@@ -235,60 +291,3 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Going live can copy the test copy's active products, clients, providers and invoice templates to the real company, once and in the go-live transaction: what the real company already has is left alone, and templates are moved to the copies. The go-live event records how many (FR-ONB-5, ADR-025).
 - An invoice stops offering "Nota de crédito" once nothing is left to credit (FR-SAL-8).
 - The nightly stock check: the `inventory.verify` job compares every level with the sums of its ledger and logs any drift (FR-INV-2, NFR-JOB-2, ADR-018).
-
-### Fixed
-
-- A `docker compose` command run by hand on a droplet, such as the key rotation or the load test, gets the released image and limits: the deploy writes them to Compose's own `.env`, and the app's environment to `app.env` (ADR-048).
-- The worker fetches the next job at once while a queue has a backlog. Each worker used to wait 2 seconds between jobs, which capped every queue at 2.5 jobs a second, about 9,000 invoices an hour (ADR-005).
-- **Cuentas por cobrar** shows 50 open invoices at a time, most overdue first, with **Anterior** and **Siguiente**; the summary, the total and the CSV still count them all. Rendering every one took seconds at 10,000 and held up every other page (ADR-024, ADR-053).
-- Receivables no longer loads each invoice's XML to work out balances, and keeps working past 65,535 invoices, where Postgres refused the query (ADR-024).
-- node-forge 1.4.3, the signer's RSA library: it read keys of more than two primes as two-prime ones, and their signatures leaked a factor of the modulus (GHSA-w73w-hhm4-q25p, low; SRI certificates are two-prime).
-- The Docs workflow publishes with the docs package's own pinned wrangler; wrangler-action's install failed in the pnpm workspace (ADR-051).
-- A manual re-issue's timeline entry says it was manual; it always said "next day".
-- The email editor: **Usar como borrador** now shows the restored text at once, the button is gone from the draft and the version in use (where it did nothing), and the draft badge and a note say it is unpublished and what publishing does.
-- A company is shown by its razón social, not its nombre comercial, in the switcher, the platform and purchase orders (the nombre comercial stays beneath it on the order).
-- A suspended or past-due company opening a form that issues documents (new invoice, credit note, guide, correction, bulk, invoicing an order) sees "You can't do this right now" instead of "Algo salió mal".
-- `data-scroll-behavior="smooth"` on the page root, silencing Next's navigation warning.
-- The bell and **Notificaciones** in the production company show only production's notices; the test copy still shows all, marked as such. "Marcar todas" touches only what is shown (FR-NOT-1).
-- A "Se autorizaron N documentos" notice always opens the Comprobantes list, including ones made before, instead of the first invoice (FR-NOT-2).
-- Toasts now appear at the top centre with a close button, so they no longer cover a form's buttons at the bottom right (FR-UX-2).
-- **Plan → Límites** reads "5 de 5 + 1 de tus paquetes" instead of "6 de 5" when documents came from a pack (FR-BILL-7).
-- A field that is too short says "Escribe al menos N caracteres." instead of "Revisa este valor." (FR-UX-2).
-- The report CSV files are named in the language of the screen (`reporte-ventas-…` / `report-sales-…`), like the clients and products downloads (FR-REP-2).
-- Switching company, or between Pruebas and Producción, while on a record's page (an invoice, an order, a batch, a product's stock) goes to that list instead of "Página no encontrada", and the 404 page's **Volver al panel** opens the dashboard, not the public landing page (FR-USR-5).
-- The grouped "Se autorizaron N documentos" notice opens the Comprobantes list once it counts more than one document, instead of the first invoice (FR-NOT-2).
-- Closing a dialog with its Cancel button forgets the last error, as closing it with Esc already did, so a refusal is no longer still there when the dialog is opened again.
-- The Cobros card of an invoice shows its total, collected and balance as rows, with the balance in bold, and each payment's value on the right of its row beside the void button, instead of tiles that left the balance alone and pushed the value onto a second line (FR-SAL-10).
-- Saving an invoice as a template no longer opens the invoice's own confirmation: a dialog's submit, rendered in a portal, bubbled to the form it sat inside. Dialogs and forms built on the shared form handlers now stop their submit there.
-- A product's opening balance can be set in a second warehouse after the first has its own: the warehouse choice stays on the dialog, lists the warehouses that have not moved, and no longer keeps pointing at the one already set.
-- A CSV opened in Excel with the wrong delimiter and saved again, which holds each line as one quoted cell, is read as the lines inside instead of failing with "the file needs the columns…".
-- An import file saved by Excel for Mac as tab-delimited text or "CSV (Macintosh)" is read as Mac Roman, so accents are kept (it was read as Windows-1252, turning ú into œ and é into Ž). The downloaded templates now start with the same byte order mark as the exports, so Excel shows their accents correctly instead of "l√≠nea".
-- A file saved from Excel as tab-delimited text, or as UTF-16 "Unicode Text", imports instead of failing with "missing header": the delimiter is read from the header (`;`, `,` or tab) and the encoding from the file (UTF-8, UTF-16 or Windows-1252). A tab file takes a decimal comma or point.
-- A CSV saved from Spanish Excel as plain "CSV" (Windows-1252) is read correctly on import: accents in names no longer become replacement characters ("Az�car"). A UTF-8 file is read as before.
-- A line field that is missing or refused on the invoice form is shown in red with its message under the field, not only in the banner at the bottom.
-- The admin sidebar has one link to the account (Mi cuenta). The "back to the app" arrow is gone: for an operator with no company it only came back to the admin area.
-- The invoice form says which line and field is missing or refused ("Falta el código de la línea 1", or "Línea 1: código" for a refusal from core), moves to the field, and keeps the error on the form after the confirmation box is closed.
-- The admin sidebar has a link to Mi cuenta, so an operator with no company can reach it to set one up.
-- Actividad shows an operator who acted on a company (verifying a payment) as "Comprobify" instead of their name, unless they belong to that company.
-- The go-live form shows the real company's current next numbers instead of 1, so numbers set earlier are kept (ADR-039).
-- Actividad, viewed from the test copy, now includes the changes made to the company itself (accepting the legal texts, tax data, plan), which are recorded on the real company and were missing there (FR-NOT-4).
-- Asking for a new password reset link cancels the ones not used yet, so only the latest email works (FR-ONB-7).
-- Opening a password reset link that was already used or has expired now says so, instead of showing the form (FR-ONB-7).
-- An email verification link can no longer be used twice: once the account is verified it is refused, instead of verifying and signing the person in again (FR-ONB-1).
-- The confirm dialog wraps a long button label, so "Cerrar sesión en todos los dispositivos" no longer scrolls sideways.
-- A renewal paid before its period starts no longer applies what was due at the end straight away: the company keeps the plan it paid for until then, and the daily job moves it on that day (ADR-035).
-- A paid plan started while the operator's removal of an add-on is still pending no longer charges that add-on, and the add-on goes as soon as the first payment is verified, instead of staying free until its old date (ADR-030).
-- The RIDE draws a line under the last payment row (FR-DOC-10, ADR-015).
-- A RIMPE negocio popular company can issue invoices: its legend, `CONTRIBUYENTE NEGOCIO POPULAR - RÉGIMEN RIMPE`, is added to the bundled factura XSD's pattern, which SRI publishes with the emprendedor legend only (ADR-013).
-- Milestone 3's gate passed: an invoice authorized by SRI's test environment with a real certificate.
-- The SRI schemas live in the repo as the files SRI publishes (`packages/core/assets/xsd/`), with a test that holds the embedded copies to them; the nota de crédito XSD is there for Milestone 4 (ADR-013).
-- Credit notes can be created and corrected: from an authorized invoice of an identified buyer, each line held to what its invoice line has left in quantity and amount, with the invoice locked so two at once can't overspend it. A credit note SRI returned releases its share until corrected. Enabled per issue point with the Notas de crédito module (FR-SAL-8, FR-DOC-9, ADR-016).
-- Credit note screens and RIDE: an invoice that SRI authorized offers "Nota de crédito", which opens a form listing each line with what is left to credit (a line can't go over it, said before sending); the credit note's page shows "Modifies" and the invoice lists its notes, with their status. A returned credit note is corrected on the same form. `issuingOptions` takes the document type; `allowed.credit` and `creditNoteDraft` feed the screens. The RIDE reads a nota de crédito from its authorized XML (the document it modifies and the reason, no payments), and the buyer's email job now covers it (FR-DOC-9, FR-DOC-10, FR-DOC-12).
-- Guía de remisión builder: `buildGuiaRemision` writes XSD 1.1.0's elements in order (departure address, carrier and plate, transport dates, recipients each with an optional supporting document and their goods, with no prices or taxes), and `guiaDateProblem` holds the dates to SRI's rule (start not before the issue date, error 82; end not before the start). It signs and validates like the other types (FR-SAL-9).
-- Guías de remisión can be created and corrected, from an invoice (its buyer, goods and supporting document fill the form) or on their own: carrier, plate, transport dates, departure address and recipients with their goods. Dates are held to SRI's rule before signing, a guía is corrected rather than re-issued, it consumes quota and needs the Guías de remisión module (now available). The detail page shows the transport and links both ways with its invoice, and the RIDE draws the guía from its authorized XML. A guía is dated by its transport start, which is what SRI checks its access key against. The form searches clients, products and authorized invoices (picking an invoice fills the recipient) (ADR-017, FR-SAL-9, FR-DOC-10, FR-DOC-12).
-- The nota de crédito builder: the XML of schema 1.1.0 with the original's number and date and the reason, rounded like the factura, signed and re-dated like it. The factura's header and tax blocks moved to a shared module (FR-SAL-8, ADR-013).
-- A credit note line is a return (quantity at a price) or an amount (a discount or adjustment, written as quantity 1): an amount holds the invoice line's value but not its quantity, so a price credit no longer uses up the units that can still come back (migration 0036, FR-SAL-8, ADR-016).
-- A document can come from another: a credit note from its invoice, a guía optionally from one. `documents.related_document_id` has a composite foreign key (so it can't cross companies), is required for a credit note and refused for a factura, and never changes. The document detail returns the origin and what came from it (FR-SAL-8, FR-SAL-9).
-- A registry of the document types SRI's engine issues (factura, nota de crédito, guía de remisión): XSD validation, the re-issue check and the buyer's email read it. The nota de crédito and guía schemas are embedded and validate; the RIMPE legend widening covers all three (FR-DOC-1, ADR-013).
-- `OPERATOR_RUC` is required in production: Ficha v2.34's Anexo 26 makes "RUC Proveedor" mandatory on every invoice (ADR-013).
-- Onboarding asks for the tax regime, so a RIMPE company's first invoice carries its legend; it stays editable in Configuración (FR-ONB-2).
