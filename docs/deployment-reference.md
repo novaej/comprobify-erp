@@ -86,7 +86,7 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `MAILGUN_REGION` | `us`, `eu` | — (`us`) | — (`us`) |
 | `LOG_LEVEL` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` | — (`info`); `debug` while investigating | — (`info`) |
 | `LOG_FORMAT` | `json`, `pretty` (local only: the image has no `pino-pretty`) | — (the droplet's Compose file sets `json`) | — (the same) |
-| `BETTERSTACK_SOURCE_TOKEN` | text | optional | its own source |
+| `BETTERSTACK_SOURCE_TOKEN`, `BETTERSTACK_INGESTING_HOST` | text, both or neither | optional | its own source's token and ingesting host |
 | `SENTRY_DSN` | URL | optional | its own project |
 | `WEB_DATABASE_CONNECTIONS` | 3 to 200 | — (8) | — (8); raised with a larger cluster (ADR-054) |
 | `WORKER_DATABASE_CONNECTIONS` | 4 to 200 | — (9) | — (9); raised with a larger cluster (ADR-054) |

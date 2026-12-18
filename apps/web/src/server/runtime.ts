@@ -72,6 +72,7 @@ async function start(): Promise<Runtime> {
     level: env.LOG_LEVEL,
     pretty: env.LOG_FORMAT === 'pretty',
     betterstackSourceToken: env.BETTERSTACK_SOURCE_TOKEN,
+    betterstackIngestingHost: env.BETTERSTACK_INGESTING_HOST,
   });
   // ADR-054: the web's share of the cluster's connections, pg-boss's part included.
   const db = createDatabase({

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLogger, type LogFields } from './logger';
+import { createLogger, transportTargets, type LogFields } from './logger';
 
 function capture(level = 'info') {
   const lines: Record<string, unknown>[] = [];
@@ -56,5 +56,26 @@ describe('createLogger', () => {
     logger.info('hidden');
     logger.warn('shown');
     expect(lines.map((line) => line.msg)).toEqual(['shown']);
+  });
+});
+
+describe('transportTargets', () => {
+  it('ships to Better Stack only with the token and its source’s host (ADR-008)', () => {
+    const base = { service: 'test', level: 'info' };
+    expect(transportTargets(base).map((target) => target.target)).toEqual(['pino/file']);
+    expect(transportTargets({ ...base, betterstackSourceToken: 'token' })).toHaveLength(1);
+    expect(
+      transportTargets({
+        ...base,
+        betterstackSourceToken: 'token',
+        betterstackIngestingHost: 's123.eu-nbg-2.betterstackdata.com',
+      })[1],
+    ).toEqual({
+      target: '@logtail/pino',
+      options: {
+        sourceToken: 'token',
+        options: { endpoint: 's123.eu-nbg-2.betterstackdata.com' },
+      },
+    });
   });
 });
