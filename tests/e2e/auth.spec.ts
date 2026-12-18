@@ -434,6 +434,14 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await nav.getByRole('link', { name: 'Mi cuenta' }).click();
     await expect(page.getByText('Pruebas, activa')).toBeVisible();
     await look(page, 'account');
+    // FR-USR-1: the name is the person's to change, and the shell shows it at once.
+    const nameSection = page.getByRole('region', { name: 'Tu nombre' });
+    const nameBox = nameSection.getByRole('textbox', { name: 'Nombre' });
+    await expect(nameBox).toHaveValue('Ana Pérez');
+    await nameBox.fill('Ana Pérez Torres');
+    await nameSection.getByRole('button', { name: 'Guardar' }).click();
+    await expect(page.getByText('Nombre guardado.')).toBeVisible();
+    await expect(nav.getByText('Ana Pérez Torres')).toBeVisible();
     // The long "sign out everywhere" label must wrap, not widen the dialog.
     await page.getByRole('button', { name: 'Cerrar sesión en todos los dispositivos' }).click();
     const dialog = page.getByRole('dialog');

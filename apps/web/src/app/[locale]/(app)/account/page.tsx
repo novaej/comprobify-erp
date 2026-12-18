@@ -13,13 +13,14 @@ import { ToneBadge } from '@/components/tone-badge';
 import { Link } from '@/i18n/navigation';
 import { getRuntime } from '@/server/runtime';
 import { requireSession } from '@/server/session';
+import { NameSettings } from './name';
 import { Sessions } from './sessions';
 import { TwoFactorSettings } from './two-factor';
 import { pageTitle } from '@/server/page-title';
 
 export const generateMetadata = pageTitle('account');
 
-// The user's own account: their companies, two-step verification and sessions. Inside
+// The user's own account: their name, companies, two-step verification and sessions. Inside
 // the app shell when there is a company to work in; on its own before one exists, or
 // while the company requires a TOTP the user hasn't set up (the shell would send them here).
 export default async function AccountPage({
@@ -43,6 +44,9 @@ export default async function AccountPage({
 
   const sections = (
     <div className="space-y-4">
+      <SectionCard title={t('nameTitle')} description={t('nameDescription')}>
+        <NameSettings name={session.user.name} />
+      </SectionCard>
       <SectionCard
         title={t('organizations')}
         action={

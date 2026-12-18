@@ -23,6 +23,8 @@ export const signUpInput = z.object({
   locale: emailLocale,
 });
 export const signInInput = z.object({ email, password: z.string().min(1).max(128) });
+// The name a person goes by, theirs to change at any time (FR-USR-1).
+export const changeNameInput = signUpInput.pick({ name: true });
 export const emailInput = z.object({ email });
 export const resetPasswordInput = z.object({ token, password });
 export const verifyEmailInput = z.object({ token });
@@ -309,6 +311,12 @@ export function createIdentity({
       // The code used to turn it on can't then sign in a second time.
       const userId = (result as { user?: { id?: unknown } }).user?.id;
       if (typeof userId === 'string') await claimTotpCode(db, userId, code, clock.now());
+    },
+
+    // Only the signed-in user's own name: Better Auth takes the user from the session.
+    async changeName(raw: z.input<typeof changeNameInput>, meta: RequestMeta): Promise<void> {
+      const { name } = changeNameInput.parse(raw);
+      await mapAuthErrors(() => auth.api.updateUser({ body: { name }, headers: meta.headers }));
     },
 
     async disableTwoFactor(raw: { password: string }, meta: RequestMeta): Promise<void> {

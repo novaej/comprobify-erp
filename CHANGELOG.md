@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- **Mi cuenta** lets a person change their own name, which the menu, the member list and the activity log show. It was set once at sign-up or by an invitation and could never change, and an account brought from the previous system without one showed the start of its email (FR-USR-1).
+
 ### Changed
 
 - Production is live for the operator's own company (`v1.0.0`, 2026-12-17): the previous system's company, accounts, invoices 001-001-000000035 and 000000036 and its certificate imported with every reconciliation check passing, then factura 000000037, issued with SRI's free system, read back from SRI. Sign-up stays closed (ADR-059). Staging was destroyed and its cluster deleted the same day (ADR-049, ADR-051).

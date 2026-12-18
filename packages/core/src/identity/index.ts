@@ -21,6 +21,7 @@ export {
   emailInput,
   resetPasswordInput,
   signInInput,
+  changeNameInput,
   signUpInput,
   verifyEmailInput,
 } from './service';
