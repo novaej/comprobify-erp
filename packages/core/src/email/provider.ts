@@ -170,7 +170,7 @@ export function withCallLog(
     send: async (message) => {
       const started = performance.now();
       const fields = (outcome: string) => ({
-        event: 'email.call',
+        event: 'email.call' as const,
         operation: message.sender ?? 'platform',
         outcome,
         host,

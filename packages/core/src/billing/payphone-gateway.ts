@@ -92,7 +92,7 @@ export function createPayphoneGateway(options: {
       const result = await confirmOnce(input);
       const outcome = outcomeOf(result);
       const fields = {
-        event: 'payphone.call',
+        event: 'payphone.call' as const,
         operation: 'confirm',
         outcome,
         host,

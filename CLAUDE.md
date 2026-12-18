@@ -102,7 +102,7 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 18. **Every UI string is in the message files.** Spanish is the default, English secondary. Numbers and money a person reads go through `@comprobify/core/format` (`formatMoney`, `moneyFormat`, `costFormat`, `numberFormat`): Spanish reads $1.234,50, English $1,234.50. Messages never hold a `$`; lint refuses `new Intl.NumberFormat` elsewhere.
 19. **Every screen looks and behaves like the others** (FR-UX-2). Build it from the shared blocks in `apps/web/src/components/` (page header, stack table, section card, form and confirm dialogs, toned badges, empty state, banner, `ChoiceSelect`, `Combobox`, `PasswordInput`), copying the structure of an existing screen of the same kind. No hand-rolled headers, lists or native selects; anything destructive or immediate asks first. `look()` in the E2E suite runs axe on every screen it reaches.
 20. **English for identifiers, tables and columns.** Spanish only where SRI mandates it (XML element names).
-21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens, P12 data or request bodies. Every call to an outside service is one line from its client (`sri.call`, `payphone.call`, `email.call`, ADR-060).
+21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens, P12 data or request bodies. Every call to an outside service is one line from its client (`sri.call`, `payphone.call`, `email.call`, ADR-060). Each line's `event` is a name from `LOG_EVENTS`, tabled in `docs/guides/log-events.md` (ADR-061).
 
 ---
 
@@ -182,7 +182,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `infra/postgres/bootstrap.sql` | Local roles and databases |
 | `packages/db/migrations/` | Reviewed SQL migrations |
 | `packages/config/src/env.ts` | Env schemas per process |
-| `packages/config/src/logger.ts` | Allow-listed logger |
+| `packages/config/src/logger.ts`, `packages/config/src/log-events.ts` | Allow-listed logger, and the catalog of log events every line's `event` comes from (ADR-061; tabled with the alerts worth setting in `docs/guides/log-events.md`) |
 | `packages/core/src/kernel/` | Actor context (with its `standing`), `DomainError`, `Clock`, entitlement checks, the write block in `requirePermission` (ADR-031), Ecuador time (`ecuador-time.ts`, the one place for rule 15), keyset paging (`keyset.ts`, ADR-047), how numbers and money read (`format.ts`, `@comprobify/core/format`, rule 18) |
 | `packages/core/src/jobs/` | Queue registry and schedules |
 | `packages/core/src/identity/` | Better Auth setup, rate limits, sessions and idle timeout |
