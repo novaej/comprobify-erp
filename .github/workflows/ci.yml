@@ -158,6 +158,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker build -t comprobify:ci .
+      # The image installs production dependencies only. Load what migrate and the worker import,
+      # as the deploy starts them, so a package missing from a "dependencies" fails here and not
+      # at the release (v1.2.0's first deploy). Nothing runs: no env, no database.
+      - name: The image loads its code
+        run: |
+          docker run --rm --workdir /app/apps/worker comprobify:ci \
+            node --import tsx --input-type=module -e "
+              await import('@comprobify/core');
+              await import('@comprobify/db');
+              await import('@comprobify/db/migrator');
+              await import('@comprobify/config/env');
+              await import('@comprobify/config/logger');
+              console.log('The image loads core, db and config');
+            "
 
   e2e:
     name: E2E smoke test

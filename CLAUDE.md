@@ -153,6 +153,7 @@ Found while setting up this repo:
 32. Telling a company once per document from a sweep. A day of SRI's silence is hundreds of emails, and Mailgun disables the account. A sweep tells each company once, with the count (ADR-055).
 33. Putting an `OR` in an RLS policy. Postgres can't use either side as an index condition, so a query that leaves the tenant to RLS reads every company's rows, and a plpgsql check in it runs once a row. The tenant policy is one equality on a subquery; system context is a role of its own (ADR-056).
 34. Loading every row into the web to show a page of them. A page reads what it shows, and sums are worked out in Postgres (ADR-024, ADR-053).
+35. Importing code from a workspace package listed only in `devDependencies`. A type import vanishes at build time, so it works until the first value import; then the image, which installs production dependencies only, can't find the package at start, while CI and E2E pass on the dev install. `v1.2.0`'s first deploy stopped at migrate this way. A package imported at runtime goes in `dependencies`; CI's Docker job loads core, db and config inside the image to catch it.
 
 **Left behind on purpose** (never port): reserved API keys and pool, `requireInternalService` and the BFF secret, P12-based recovery and `alreadyLinked`, promotion key mirroring, tenant = API key identity, duplicated rows across databases, the notification-sync webhook receiver, the `sandbox` schema and `tenants.sandbox`, RabbitMQ with `pending_effects` and its sweep, droplet cron jobs, two migration tools.
 

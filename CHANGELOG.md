@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- `v1.2.0` couldn't start: core now imports the log context from `@comprobify/config` at runtime, which it listed only as a development dependency, so the image, built with production dependencies only, stopped at migrate. Production stayed on `v1.1.0`. Config is now one of core's dependencies, and CI's Docker job loads core, db and config inside the image, so a missing one fails the pull request instead of the release.
+
 ## [1.2.0] - 2026-12-18
 
 ### Added
