@@ -6,6 +6,7 @@ import {
   renderDocumentEmail,
   renderEmail,
   sendEmailHandler,
+  withCallLog,
   withRedirect,
   withTestBanner,
   type EmailMessage,
@@ -238,5 +239,46 @@ describe('test recipient, banner and off switch (ADR-015)', () => {
     expect(local.sent[0]!.subject).toMatch(/^\[LOCAL\] /);
     expect(local.sent[0]!.text).toMatch(/^ENTORNO LOCAL/);
     await expect(createNoEmailProvider().send(sent[0]!)).resolves.toBe('skipped');
+  });
+});
+
+describe('the email call log (ADR-060)', () => {
+  const message = {
+    to: 'buyer@example.com',
+    subject: 'Factura 001',
+    text: 'Hola',
+    html: '<p>Hola</p>',
+  };
+  const logged = (send: () => Promise<'sent'>) => {
+    const lines: { level: string; message: string; fields: Record<string, unknown> }[] = [];
+    const logger = {
+      info: (m: string, f: Record<string, unknown> = {}) =>
+        void lines.push({ level: 'info', message: m, fields: f }),
+      warn: (m: string, f: Record<string, unknown> = {}) =>
+        void lines.push({ level: 'warn', message: m, fields: f }),
+    };
+    return { lines, provider: withCallLog({ send }, logger, 'mailgun') };
+  };
+
+  it('logs one line per email by kind and outcome, never the address, subject or text', async () => {
+    const { lines, provider } = logged(() => Promise.resolve('sent'));
+    await provider.send({ ...message, sender: 'documents' });
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      level: 'info',
+      message: 'Email: sent',
+      fields: { event: 'email.call', operation: 'documents', outcome: 'SENT', host: 'mailgun' },
+    });
+    expect(JSON.stringify(lines)).not.toMatch(/buyer@example\.com|Factura 001|Hola/);
+  });
+
+  it('warns on a failed send and passes the error on, so the job retries', async () => {
+    const { lines, provider } = logged(() => Promise.reject(new Error('Mailgun 401')));
+    await expect(provider.send(message)).rejects.toThrow('Mailgun 401');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatchObject({
+      level: 'warn',
+      fields: { operation: 'platform', outcome: 'FAILED' },
+    });
   });
 });

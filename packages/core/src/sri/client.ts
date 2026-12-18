@@ -1,3 +1,4 @@
+import type { Logger } from '@comprobify/config/logger';
 import type { AMBIENTES } from '@comprobify/db';
 import {
   authorizationEnvelope,
@@ -118,6 +119,8 @@ export type SriClient = {
 };
 
 export type SriClientOptions = {
+  // One line per call (ADR-060): the operation, how it ended, how long it took.
+  logger?: Pick<Logger, 'info' | 'warn'>;
   // 'mock' when the transport is the mock SRI.
   source?: SriSource;
   baseUrls?: Partial<Record<Ambiente, string>>;
@@ -186,6 +189,11 @@ export function parseValidity(raw: string): ValidityResult {
   return { status, messages, raw };
 }
 
+// Outcomes where SRI gave no usable answer: the ones worth an alert (ADR-060).
+const TRANSPORT_OUTCOMES = new Set(['UNREACHABLE', 'HTTP_ERROR', 'UNREADABLE']);
+// The document's access key, for the log line of a send.
+const ACCESS_KEY = /<claveAcceso>([0-9]{49})<\/claveAcceso>/;
+
 // One request per call: retries belong to the job calendar (FR-DOC-4), never here.
 export function createSriClient(options: SriClientOptions = {}): SriClient {
   const transport = options.transport ?? fetchTransport;
@@ -193,9 +201,10 @@ export function createSriClient(options: SriClientOptions = {}): SriClient {
   const source = options.source ?? transport.source ?? 'sri';
   const baseUrls = { ...SRI_BASE_URLS, ...options.baseUrls };
 
-  async function call<T>(
+  async function call<T extends { status: string }>(
     service: keyof typeof SERVICES,
     ambiente: Ambiente,
+    accessKey: string | undefined,
     body: string,
     parse: (raw: string) => T,
   ): Promise<T & CallFacts> {
@@ -203,10 +212,26 @@ export function createSriClient(options: SriClientOptions = {}): SriClient {
     const host = new URL(url).host;
     const started = performance.now();
     const elapsed = () => Math.round(performance.now() - started);
+    const log = (outcome: string, durationMs: number, httpStatus?: number) => {
+      const fields = {
+        event: 'sri.call',
+        operation: service,
+        outcome,
+        durationMs,
+        host: source === 'mock' ? 'mock' : host,
+        ...(httpStatus === undefined ? {} : { httpStatus }),
+        ...(accessKey ? { accessKey } : {}),
+      };
+      // An answer, whatever it says, is SRI working; no answer is what to watch for.
+      if (TRANSPORT_OUTCOMES.has(outcome))
+        options.logger?.warn(`SRI ${service}: ${outcome}`, fields);
+      else options.logger?.info(`SRI ${service}: ${outcome}`, fields);
+    };
     let response: { status: number; body: string };
     try {
       response = await transport({ url, body, timeoutMs });
     } catch (error) {
+      log('UNREACHABLE', elapsed());
       throw new SriTransportError(`SRI ${service} unreachable`, null, {
         cause: error,
         durationMs: elapsed(),
@@ -215,15 +240,19 @@ export function createSriClient(options: SriClientOptions = {}): SriClient {
       });
     }
     const durationMs = elapsed();
-    if (response.status < 200 || response.status >= 300)
+    if (response.status < 200 || response.status >= 300) {
+      log('HTTP_ERROR', durationMs, response.status);
       throw new SriTransportError(
         `SRI ${service} answered HTTP ${response.status}`,
         response.status,
         { raw: response.body, durationMs, source, host },
       );
+    }
+    let parsed: T;
     try {
-      return { ...parse(response.body), httpStatus: response.status, durationMs, source, host };
+      parsed = parse(response.body);
     } catch (error) {
+      log('UNREADABLE', durationMs, response.status);
       throw new SriTransportError(`SRI ${service} answer was not understood`, response.status, {
         cause: error,
         raw: response.body,
@@ -232,14 +261,28 @@ export function createSriClient(options: SriClientOptions = {}): SriClient {
         host,
       });
     }
+    log(parsed.status, durationMs, response.status);
+    return { ...parsed, httpStatus: response.status, durationMs, source, host };
   }
 
   return {
     send: (signedXml, ambiente) =>
-      call('reception', ambiente, receptionEnvelope(signedXml), parseReception),
+      call(
+        'reception',
+        ambiente,
+        ACCESS_KEY.exec(signedXml)?.[1],
+        receptionEnvelope(signedXml),
+        parseReception,
+      ),
     authorization: (accessKey, ambiente) =>
-      call('authorization', ambiente, authorizationEnvelope(accessKey), parseAuthorization),
+      call(
+        'authorization',
+        ambiente,
+        accessKey,
+        authorizationEnvelope(accessKey),
+        parseAuthorization,
+      ),
     validity: (accessKey, ambiente) =>
-      call('validity', ambiente, validityEnvelope(accessKey), parseValidity),
+      call('validity', ambiente, accessKey, validityEnvelope(accessKey), parseValidity),
   };
 }

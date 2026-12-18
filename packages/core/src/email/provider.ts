@@ -157,3 +157,33 @@ export function withTestBanner(
     },
   };
 }
+
+// One line per email handed to the provider (ADR-060): which kind, how it ended, how long it
+// took. Never the address, the subject or the text. The outermost layer, so a redirected or
+// bannered email is still one line.
+export function withCallLog(
+  provider: EmailProvider,
+  logger: Pick<Logger, 'info' | 'warn'>,
+  host: string,
+): EmailProvider {
+  return {
+    send: async (message) => {
+      const started = performance.now();
+      const fields = (outcome: string) => ({
+        event: 'email.call',
+        operation: message.sender ?? 'platform',
+        outcome,
+        host,
+        durationMs: Math.round(performance.now() - started),
+      });
+      try {
+        const result = await provider.send(message);
+        logger.info(`Email: ${result}`, fields(result.toUpperCase()));
+        return result;
+      } catch (error) {
+        logger.warn('Email: failed', fields('FAILED'));
+        throw error;
+      }
+    },
+  };
+}

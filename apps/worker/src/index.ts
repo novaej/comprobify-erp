@@ -13,6 +13,7 @@ import {
   receivedSignedXml,
   registerHandlers,
   systemClock,
+  withCallLog,
   withRedirect,
   withTestBanner,
 } from '@comprobify/core';
@@ -61,12 +62,15 @@ if (env.EMAIL_REDIRECT_TO) {
   logger.warn('Every email goes to the test recipient', { event: 'email.redirected' });
 }
 if (env.APP_ENV !== 'production') emailProvider = withTestBanner(emailProvider, env.APP_ENV);
+// Outermost: one line per email, whatever the layers above did to it (ADR-060).
+emailProvider = withCallLog(emailProvider, logger, provider);
 
 // ADR-014: the mock answers like SRI; the env refuses it in production.
 const sri = env.SRI_MOCK_MODE
   ? createSriClient({
       // Through restarts, as SRI would (ADR-055).
       transport: createMockSri({ recall: (key) => receivedSignedXml(db, key) }).transport,
+      logger,
     })
   : createSriClient({
       baseUrls: {
@@ -74,6 +78,7 @@ const sri = env.SRI_MOCK_MODE
         ...(env.SRI_PRODUCTION_URL ? { '2': env.SRI_PRODUCTION_URL } : {}),
       },
       timeoutMs: env.SRI_TIMEOUT_MS,
+      logger,
     });
 if (env.SRI_MOCK_MODE) logger.warn('SRI mock mode: nothing is sent to SRI', { event: 'sri.mock' });
 
@@ -106,6 +111,7 @@ await registerHandlers(jobs, {
         token: env.PAYPHONE_TOKEN,
         baseUrl: env.PAYPHONE_API_URL,
         timeoutMs: env.PAYPHONE_CONFIRM_TIMEOUT_MS,
+        logger,
       })
     : null,
 });

@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The logs say what the system did: every call to SRI, Payphone and Mailgun is one line from its client (`sri.call`, `payphone.call`, `email.call`) with the operation, its outcome, the time it took and the host, and a warning when the service gave no answer; a refused attempt is `identity.rate_limited`, with the kind of limit and never the address or email. The routine `db.system_context` lines, which were most of the volume, move to `debug` (ADR-060).
+
 ## [1.1.0] - 2026-12-18
 
 ### Added

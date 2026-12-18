@@ -14,6 +14,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 ## After go-live
 
+- **Owner, in Better Stack:** an Uptime monitor on `https://app.comprobify.com/health`, and alerts on the log patterns ADR-060 lists (`sri.call` `UNREACHABLE` bursts, `jobs.failed`, `billing.daily_failed`, `inventory.drift`, `email.call` `FAILED`, `identity.rate_limited` bursts).
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter.
 - **Owner, with live email:** the Mailgun webhook for the buyer's copy (delivered, failed, complained), matched by the `document-id` variable each message carries (FR-DOC-11). Needs the Mailgun signing key and a public URL.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
@@ -26,7 +27,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
 - Retención, liquidación de compra and received XML import.
-- Public API, API keys, webhooks, MCP, OAuth, developer docs, Integración plans. With webhooks, a `WEBHOOKS_DISABLED` switch so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13). Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
+- Public API, API keys, webhooks, MCP, OAuth, developer docs, Integración plans. Each API request is logged as ADR-060 says (`api.request`: route pattern, status, duration, the key's id, never the key or the body). With webhooks, a `WEBHOOKS_DISABLED` switch so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13). Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
 
 ## Waiting on something
 

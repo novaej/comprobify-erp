@@ -88,7 +88,7 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 4. **Core inputs and outputs are Zod schemas** (NFR-ARCH-2).
 5. **Errors are `DomainError` with a stable `code`** (NFR-ARCH-6).
 6. **Permissions are enforced in core.** Page and action checks are extra layers, never the only one (FR-ROLE-3).
-7. **All data access goes through `withTenant`, `withUser` or `withSystem(reason, …)`** (NFR-SEC-2). `withUser` is for identity lookups only: the user's own memberships and organizations (ADR-010). System context needs a real reason string and is logged; the super admin area uses it for cross-tenant reads. The one exception is `db.identity`, for the global identity tables only (ADR-009).
+7. **All data access goes through `withTenant`, `withUser` or `withSystem(reason, …)`** (NFR-SEC-2). `withUser` is for identity lookups only: the user's own memberships and organizations (ADR-010). System context needs a real reason string and is logged at `debug` (ADR-060); the super admin area uses it for cross-tenant reads, which its activity log records. The one exception is `db.identity`, for the global identity tables only (ADR-009).
 8. **Every tenant-owned table has `tenant_id` and forced RLS with the fail-loud policies** (NFR-SEC-1). Use `app_enable_tenant_rls()` in the migration; the catalog test fails otherwise.
 9. **The app role is never a superuser or `BYPASSRLS`** (NFR-SEC-4). Migrations run as the owner role, and the app refuses to boot on a role that bypasses RLS. System context switches to `comprobify_system` for its transaction (ADR-056): a right granted to or revoked from the app goes to both roles, or the catalog test fails.
 10. **Enqueue jobs in the same transaction as the business write**, through the transaction handle. Never send from the pooled connection after commit. The one exception is Better Auth's emails, whose write isn't ours (ADR-009).
@@ -102,7 +102,7 @@ Both processes run from one Docker image. Postgres holds data, sessions and the 
 18. **Every UI string is in the message files.** Spanish is the default, English secondary. Numbers and money a person reads go through `@comprobify/core/format` (`formatMoney`, `moneyFormat`, `costFormat`, `numberFormat`): Spanish reads $1.234,50, English $1,234.50. Messages never hold a `$`; lint refuses `new Intl.NumberFormat` elsewhere.
 19. **Every screen looks and behaves like the others** (FR-UX-2). Build it from the shared blocks in `apps/web/src/components/` (page header, stack table, section card, form and confirm dialogs, toned badges, empty state, banner, `ChoiceSelect`, `Combobox`, `PasswordInput`), copying the structure of an existing screen of the same kind. No hand-rolled headers, lists or native selects; anything destructive or immediate asks first. `look()` in the E2E suite runs axe on every screen it reaches.
 20. **English for identifiers, tables and columns.** Spanish only where SRI mandates it (XML element names).
-21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens or P12 data.
+21. **Log fields are an explicit allow-list.** Never log headers, query strings, tokens, P12 data or request bodies. Every call to an outside service is one line from its client (`sri.call`, `payphone.call`, `email.call`, ADR-060).
 
 ---
 

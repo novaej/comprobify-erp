@@ -9,6 +9,11 @@ export type LogFields = {
   event?: string;
   reason?: string;
   durationMs?: number;
+  // A call to an outside service (ADR-060): which call, how it ended, and where it went.
+  operation?: string;
+  outcome?: string;
+  httpStatus?: number;
+  host?: string;
   err?: unknown;
 };
 
@@ -37,6 +42,10 @@ const ALLOWED: readonly (keyof LogFields)[] = [
   'event',
   'reason',
   'durationMs',
+  'operation',
+  'outcome',
+  'httpStatus',
+  'host',
 ];
 
 function serializeError(err: unknown): Record<string, unknown> {

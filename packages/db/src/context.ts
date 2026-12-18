@@ -121,7 +121,9 @@ export function createDatabase(options: DatabaseOptions): Database {
 
     async withSystem(reason, fn) {
       if (!reason.trim()) throw new Error('System context needs a reason');
-      logger.info('System context', { event: 'db.system_context', reason });
+      // Routine on most pages, so only while investigating (ADR-060); the super admin's
+      // cross-company work is in the platform activity log.
+      logger.debug('System context', { event: 'db.system_context', reason });
       return inTransaction(
         pool,
         (client) =>
@@ -204,7 +206,7 @@ export async function inOneTransaction<T>(
     },
     withSystem: (reason, run) => {
       if (!reason.trim()) throw new Error('System context needs a reason');
-      options.logger.info('System context', { event: 'db.system_context', reason });
+      options.logger.debug('System context', { event: 'db.system_context', reason });
       return scoped({ ...NO_CONTEXT, system: 'on' }, run);
     },
     identity: handle.db,

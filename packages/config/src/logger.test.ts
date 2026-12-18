@@ -22,6 +22,25 @@ describe('createLogger', () => {
     });
   });
 
+  it('keeps the fields of a call to an outside service (ADR-060)', () => {
+    const { lines, logger } = capture();
+    logger.info('SRI reception: RECEIVED', {
+      event: 'sri.call',
+      operation: 'reception',
+      outcome: 'RECEIVED',
+      httpStatus: 200,
+      host: 'cel.sri.gob.ec',
+      durationMs: 812,
+    });
+    expect(lines[0]).toMatchObject({
+      operation: 'reception',
+      outcome: 'RECEIVED',
+      httpStatus: 200,
+      host: 'cel.sri.gob.ec',
+      durationMs: 812,
+    });
+  });
+
   it('drops fields outside the allow-list', () => {
     const { lines, logger } = capture();
     const request = { requestId: 'r-1', authorization: 'Bearer x', query: 'token=y' };
