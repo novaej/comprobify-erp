@@ -98,7 +98,9 @@ export function createDatabase(options: DatabaseOptions): Database {
     max: maxConnections,
     connectionTimeoutMillis: CONNECT_TIMEOUT_MS,
   });
-  pool.on('error', (err) => logger.error('Idle database client failed', { err }));
+  pool.on('error', (err) =>
+    logger.error('Idle database client failed', { event: 'db.pool_error', err }),
+  );
 
   return {
     async withTenant(ctx, fn) {

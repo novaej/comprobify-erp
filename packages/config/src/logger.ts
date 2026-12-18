@@ -1,4 +1,7 @@
 import { pino, type DestinationStream, type TransportTargetOptions } from 'pino';
+import type { LogEvent } from './log-events';
+
+export { LOG_EVENTS, type LogEvent, type LogEventInfo } from './log-events';
 
 export type LogFields = {
   requestId?: string;
@@ -6,7 +9,8 @@ export type LogFields = {
   userId?: string;
   jobId?: string;
   accessKey?: string;
-  event?: string;
+  // One of the catalog's names (ADR-061), so a typo fails the typecheck.
+  event?: LogEvent;
   reason?: string;
   durationMs?: number;
   // A call to an outside service (ADR-060): which call, how it ended, and where it went.

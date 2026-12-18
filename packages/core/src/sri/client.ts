@@ -214,7 +214,7 @@ export function createSriClient(options: SriClientOptions = {}): SriClient {
     const elapsed = () => Math.round(performance.now() - started);
     const log = (outcome: string, durationMs: number, httpStatus?: number) => {
       const fields = {
-        event: 'sri.call',
+        event: 'sri.call' as const,
         operation: service,
         outcome,
         durationMs,
