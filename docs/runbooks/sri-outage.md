@@ -4,7 +4,7 @@
 
 - Several companies' documents stay **Sin enviar**, and they get "No pudimos enviar un documento".
 - **Respuestas del SRI** shows `Error de conexión` for recent documents.
-- The worker's log has failed sends at once for many companies.
+- The logs have `sri.call` lines with `outcome` `UNREACHABLE` (or `HTTP_ERROR`) for many companies at once, each with its `host`: `cel.sri.gob.ec` is production, `celcer.sri.gob.ec` the test service.
 
 ## What's happening
 

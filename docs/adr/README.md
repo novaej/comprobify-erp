@@ -80,3 +80,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [057](057-the-user-guide.md) | The user guide on the docs site | Accepted |
 | [058](058-a-script-policy-by-nonce.md) | A script policy by nonce | Accepted |
 | [059](059-sign-up-closed-until-launch.md) | Sign-up closed until launch | Accepted |
+| [060](060-what-the-logs-say.md) | What the logs say | Accepted |

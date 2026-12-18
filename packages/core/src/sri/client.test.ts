@@ -98,6 +98,20 @@ describe('SRI responses', () => {
   });
 });
 
+// What a client logged, by level (ADR-060).
+const recording = () => {
+  const lines: { level: 'info' | 'warn'; message: string; fields: Record<string, unknown> }[] = [];
+  return {
+    lines,
+    logger: {
+      info: (message: string, fields: Record<string, unknown> = {}) =>
+        void lines.push({ level: 'info', message, fields }),
+      warn: (message: string, fields: Record<string, unknown> = {}) =>
+        void lines.push({ level: 'warn', message, fields }),
+    },
+  };
+};
+
 describe('the SRI client against the mock', () => {
   let close: (() => Promise<void>) | undefined;
   afterEach(async () => {
@@ -186,6 +200,41 @@ describe('the SRI client against the mock', () => {
     await expect(slow.authorization(sampleFactura().accessKey, '1')).rejects.toBeInstanceOf(
       SriTransportError,
     );
+  });
+
+  it('logs every call with its operation, outcome, time and access key, warning when SRI gave no answer (ADR-060)', async () => {
+    const mock = createMockSri({ now: () => now });
+    const { lines, logger } = recording();
+    const client = createSriClient({ transport: mock.transport, logger });
+    const key = sampleFactura().accessKey;
+    await client.send(signed(), '1');
+    await client.authorization(key, '1');
+    mock.queue('validity', { kind: 'transport' });
+    await client.validity(key, '1').catch(() => undefined);
+    expect(lines.map(({ level, fields }) => ({ level, ...fields }))).toEqual([
+      expect.objectContaining({
+        level: 'info',
+        event: 'sri.call',
+        operation: 'reception',
+        outcome: 'RECEIVED',
+        accessKey: key,
+        host: 'mock',
+        httpStatus: 200,
+      }),
+      expect.objectContaining({
+        level: 'info',
+        operation: 'authorization',
+        outcome: 'AUTHORIZED',
+        accessKey: key,
+      }),
+      expect.objectContaining({
+        level: 'warn',
+        operation: 'validity',
+        outcome: 'UNREACHABLE',
+        accessKey: key,
+      }),
+    ]);
+    for (const { fields } of lines) expect(fields.durationMs).toEqual(expect.any(Number));
   });
 
   it('routes by the document’s ambiente: 1 to SRI test, 2 to production', async () => {

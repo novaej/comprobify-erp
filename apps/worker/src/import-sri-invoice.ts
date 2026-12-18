@@ -35,6 +35,7 @@ const env = loadSriInvoiceImportEnv();
 const logger = createLogger({ service: 'import-sri-invoice', level: 'warn' });
 // The real SRI, never the mock: it only reads what SRI already holds.
 const sri = createSriClient({
+  logger,
   baseUrls: {
     ...(env.SRI_TEST_URL ? { '1': env.SRI_TEST_URL } : {}),
     ...(env.SRI_PRODUCTION_URL ? { '2': env.SRI_PRODUCTION_URL } : {}),

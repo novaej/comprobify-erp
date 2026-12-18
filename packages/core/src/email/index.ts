@@ -8,6 +8,7 @@ export {
   createLogProvider,
   createMailgunProvider,
   createNoEmailProvider,
+  withCallLog,
   withRedirect,
   withTestBanner,
 } from './provider';

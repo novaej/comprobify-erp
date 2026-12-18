@@ -1,3 +1,4 @@
+import type { Logger } from '@comprobify/config/logger';
 import { createHash } from 'node:crypto';
 import { and, count, eq, gte, lt, schema, type IdentityDb } from '@comprobify/db';
 import { DomainError } from '../kernel';
@@ -32,7 +33,12 @@ const hashKey = (vector: string, key: string): string =>
   createHash('sha256').update(`${vector}:${key.trim().toLowerCase()}`).digest('hex');
 
 // Fixed window, not atomic: a burst can overshoot by a few, which is fine for abuse control.
-export function createRateLimiter(db: IdentityDb, now: () => Date): RateLimiter {
+export function createRateLimiter(
+  db: IdentityDb,
+  now: () => Date,
+  // A refusal is worth seeing: someone may be guessing (ADR-060). The vector, never the key.
+  logger?: Pick<Logger, 'warn'>,
+): RateLimiter {
   const { rateLimitHits } = schema;
 
   const check: RateLimiter['check'] = async (vector, key) => {
@@ -49,6 +55,7 @@ export function createRateLimiter(db: IdentityDb, now: () => Date): RateLimiter 
         ),
       );
     if ((row?.used ?? 0) >= limit) {
+      logger?.warn(`Rate limit: ${vector}`, { event: 'identity.rate_limited', reason: vector });
       throw new DomainError('RATE_LIMITED', 'Too many attempts', {
         retryAfterSeconds: windowSeconds,
       });

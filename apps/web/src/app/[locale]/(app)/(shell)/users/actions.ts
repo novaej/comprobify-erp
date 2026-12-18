@@ -41,7 +41,7 @@ async function run(
 
 export async function inviteAction(_: ActionState, form: FormData): Promise<ActionState> {
   const { actor } = await loadShell(localeOf(form));
-  const { db, jobs, env } = await getRuntime();
+  const { db, jobs, env, logger } = await getRuntime();
   return run(form, () =>
     inviteMember(
       actor,
@@ -55,7 +55,7 @@ export async function inviteAction(_: ActionState, form: FormData): Promise<Acti
       {
         jobs,
         appUrl: env.APP_URL,
-        rateLimiter: createRateLimiter(db.identity, () => systemClock.now()),
+        rateLimiter: createRateLimiter(db.identity, () => systemClock.now(), logger),
       },
     ),
   );

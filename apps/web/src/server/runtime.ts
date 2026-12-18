@@ -118,7 +118,7 @@ async function start(): Promise<Runtime> {
   const identity = createIdentity({
     auth,
     db: db.identity,
-    rateLimiter: createRateLimiter(db.identity, () => systemClock.now()),
+    rateLimiter: createRateLimiter(db.identity, () => systemClock.now(), logger),
     clock: systemClock,
     idleMinutesFor: (tenantId) => sessionIdleMinutes(db, tenantId),
     signUpOpen: env.SIGN_UP_OPEN ?? true,
@@ -136,13 +136,17 @@ async function start(): Promise<Runtime> {
     keyCipher,
     // ADR-014. The web's mock never sent anything, so it reads unknown keys as voided.
     sri: env.SRI_MOCK_MODE
-      ? createSriClient({ transport: createMockSri({ unknownKeys: 'VOIDED' }).transport })
+      ? createSriClient({
+          transport: createMockSri({ unknownKeys: 'VOIDED' }).transport,
+          logger,
+        })
       : createSriClient({
           baseUrls: {
             ...(env.SRI_TEST_URL ? { '1': env.SRI_TEST_URL } : {}),
             ...(env.SRI_PRODUCTION_URL ? { '2': env.SRI_PRODUCTION_URL } : {}),
           },
           timeoutMs: env.SRI_TIMEOUT_MS,
+          logger,
         }),
     notice: { jobs, appUrl: env.APP_URL },
     // ADR-059: closed, the public pages offer no account and show no prices.
@@ -162,6 +166,7 @@ async function start(): Promise<Runtime> {
             token: env.PAYPHONE_TOKEN,
             baseUrl: env.PAYPHONE_API_URL,
             timeoutMs: env.PAYPHONE_CONFIRM_TIMEOUT_MS,
+            logger,
           }),
           token: env.PAYPHONE_TOKEN,
           storeId: env.PAYPHONE_STORE_ID!,

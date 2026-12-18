@@ -168,18 +168,35 @@ describe('identity', () => {
 
   it('limits sign-ups per IP address when the proxy reports one', async () => {
     const ip = `203.0.113.${randomUUID()}`;
+    // A refusal is logged by its vector, never the address it counted (ADR-060).
+    const warned: { message: string; fields: unknown }[] = [];
+    const logged = createIdentity({
+      auth,
+      db: db.identity,
+      rateLimiter: createRateLimiter(db.identity, () => clock.now(), {
+        warn: (message, fields) => void warned.push({ message, fields }),
+      }),
+      clock,
+    });
     for (let i = 0; i < 5; i++) {
-      await identity.signUp(
+      await logged.signUp(
         { name: 'Ana', email: newEmail(), password, locale: 'es' },
         { ip, headers: new Headers() },
       );
     }
     await expect(
-      identity.signUp(
+      logged.signUp(
         { name: 'Ana', email: newEmail(), password, locale: 'es' },
         { ip, headers: new Headers() },
       ),
     ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+    expect(warned).toEqual([
+      {
+        message: 'Rate limit: sign-up:ip',
+        fields: { event: 'identity.rate_limited', reason: 'sign-up:ip' },
+      },
+    ]);
+    expect(JSON.stringify(warned)).not.toContain(ip);
     // Local development reports no address: only the per-email limits apply.
     await expect(
       identity.signUp(
