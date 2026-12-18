@@ -127,7 +127,12 @@
     "noCompanyDescription": "Configúrala para empezar a emitir comprobantes. Si te invitaron, abre el enlace del correo.",
     "activeTest": "Pruebas, activa",
     "activeProduction": "Producción, activa",
-    "addCompany": "Nueva empresa"
+    "addCompany": "Nueva empresa",
+    "nameTitle": "Tu nombre",
+    "nameDescription": "Así te ven los demás miembros de tus empresas y en el registro de actividad.",
+    "nameLabel": "Nombre",
+    "saveName": "Guardar",
+    "nameSaved": "Nombre guardado."
   },
   "onboarding": {
     "title": "Configura tu empresa",

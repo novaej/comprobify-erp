@@ -8,7 +8,7 @@ import {
   type Auth,
   type Identity,
 } from '@comprobify/core';
-import { eq, schema, type Database } from '@comprobify/db';
+import { eq, inArray, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appDatabase } from './helpers';
 
@@ -261,6 +261,32 @@ describe('identity', () => {
     const stale = await lastActivity();
     await identity.recordActivity(headers);
     expect(await lastActivity()).toEqual(stale);
+  });
+
+  it('changes only the signed-in user’s own name, trimmed, and never to blank (FR-USR-1)', async () => {
+    const email = await verifiedUser();
+    const other = await verifiedUser();
+    const cookie = await cookieFor(email);
+    await identity.changeName({ name: '  Jonathan Pillajo  ' }, meta(cookie));
+    const names = async () =>
+      new Map(
+        (
+          await db.identity
+            .select({ email: schema.users.email, name: schema.users.name })
+            .from(schema.users)
+            .where(inArray(schema.users.email, [email, other]))
+        ).map((row) => [row.email, row.name]),
+      );
+    expect(await names()).toEqual(
+      new Map([
+        [email, 'Jonathan Pillajo'],
+        [other, 'Ana'],
+      ]),
+    );
+    await expect(identity.changeName({ name: '   ' }, meta(cookie))).rejects.toThrow();
+    // Without a session there is nobody to rename.
+    await expect(identity.changeName({ name: 'Nadie' }, meta())).rejects.toThrow();
+    expect((await names()).get(email)).toBe('Jonathan Pillajo');
   });
 
   it('signs out everywhere', async () => {

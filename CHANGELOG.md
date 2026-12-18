@@ -4,13 +4,17 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-### Security
+### Added
 
-- vite 8.4.4 in place of 8.3.5, which Sentry's Next.js package brings through `@sentry/cloudflare`: 8.3.0 to 8.3.6 let anyone reach a dev server exposed to the network run code (GHSA-p4f5-76q4-ffq7, critical). The app never starts vite's dev server, but the audit in CI fails on any high or critical finding in a production dependency (`docs/guides/git-flow.md`).
+- **Mi cuenta** lets a person change their own name, which the menu, the member list and the activity log show. It was set once at sign-up or by an invitation and could never change, and an account brought from the previous system without one showed the start of its email (FR-USR-1).
 
 ### Changed
 
 - Production is live for the operator's own company (`v1.0.0`, 2026-12-17): the previous system's company, accounts, invoices 001-001-000000035 and 000000036 and its certificate imported with every reconciliation check passing, then factura 000000037, issued with SRI's free system, read back from SRI. Sign-up stays closed (ADR-059). Staging was destroyed and its cluster deleted the same day (ADR-049, ADR-051).
+
+### Security
+
+- vite 8.4.4 in place of 8.3.5, which Sentry's Next.js package brings through `@sentry/cloudflare`: 8.3.0 to 8.3.6 let anyone reach a dev server exposed to the network run code (GHSA-p4f5-76q4-ffq7, critical). The app never starts vite's dev server, but the audit in CI fails on any high or critical finding in a production dependency (`docs/guides/git-flow.md`).
 
 ## [1.0.0] - 2026-12-17
 

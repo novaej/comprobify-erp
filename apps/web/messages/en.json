@@ -127,7 +127,12 @@
     "noCompanyDescription": "Set it up to start issuing documents. If you were invited, open the link in the email.",
     "activeTest": "Test, active",
     "activeProduction": "Production, active",
-    "addCompany": "New company"
+    "addCompany": "New company",
+    "nameTitle": "Your name",
+    "nameDescription": "How the other members of your companies and the activity log see you.",
+    "nameLabel": "Name",
+    "saveName": "Save",
+    "nameSaved": "Name saved."
   },
   "onboarding": {
     "title": "Set up your company",

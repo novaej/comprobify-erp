@@ -60,3 +60,12 @@ export async function disableTwoFactorAction(_: ActionState, form: FormData): Pr
   if (state.done) refresh(form);
   return state;
 }
+
+// FR-USR-1: the top bar, the member list and the activity log show it, so every page is refreshed.
+export async function changeNameAction(_: ActionState, form: FormData): Promise<ActionState> {
+  const { identity } = await getRuntime();
+  const meta = await requestMeta();
+  const state = await toActionState(() => identity.changeName({ name: text(form, 'name') }, meta));
+  if (state.done) revalidatePath(`/${text(form, 'locale') === 'en' ? 'en' : 'es'}`, 'layout');
+  return state;
+}
