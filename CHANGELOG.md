@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
 ### Added
 
 - One search follows an action through the logs: a job carries the trace of the request or job that queued it, and every line written inside a job carries `traceId`, `jobId`, `queue` and `tenantId` without any code passing them. Issuing an invoice, its send to SRI, the authorization and the buyer's email share one `traceId`. Sentry tags a worker's error with the same ids (ADR-062).
