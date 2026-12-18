@@ -89,7 +89,8 @@ describe('tenant isolation', () => {
         return rows[0]?.count;
       });
       expect(count).toBe(2);
-      expect(logger.info).toHaveBeenCalledWith('System context', {
+      // At debug since ADR-060: routine reads would bury every other line.
+      expect(logger.debug).toHaveBeenCalledWith('System context', {
         event: 'db.system_context',
         reason: 'isolation test',
       });
