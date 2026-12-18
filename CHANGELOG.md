@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
 ### Added
 
 - **Mi cuenta** lets a person change their own name, which the menu, the member list and the activity log show. It was set once at sign-up or by an invitation and could never change, and an account brought from the previous system without one showed the start of its email (FR-USR-1).
