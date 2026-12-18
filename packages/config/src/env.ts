@@ -15,6 +15,8 @@ const sharedShape = {
   // pretty needs pino-pretty, a dev dependency the image leaves out.
   LOG_FORMAT: z.enum(['json', 'pretty']).default('json'),
   BETTERSTACK_SOURCE_TOKEN: z.string().optional(),
+  // The source's own ingesting host, from its Configure page: Better Stack has no default address.
+  BETTERSTACK_INGESTING_HOST: z.string().trim().min(1).optional(),
   SENTRY_DSN: z.url().optional(),
 };
 
@@ -151,6 +153,23 @@ function requireBankDetails(
     });
 }
 
+// The client refuses a token without its source's host, and logging would stop (ADR-008).
+function requireBetterstackPair(
+  env: {
+    BETTERSTACK_SOURCE_TOKEN?: string | undefined;
+    BETTERSTACK_INGESTING_HOST?: string | undefined;
+  },
+  ctx: z.RefinementCtx,
+): void {
+  if (Boolean(env.BETTERSTACK_SOURCE_TOKEN) !== Boolean(env.BETTERSTACK_INGESTING_HOST))
+    ctx.addIssue({
+      code: 'custom',
+      path: ['BETTERSTACK_INGESTING_HOST'],
+      message:
+        'BETTERSTACK_SOURCE_TOKEN and BETTERSTACK_INGESTING_HOST are set together, or neither',
+    });
+}
+
 function requirePayphonePair(
   env: { PAYPHONE_TOKEN?: string | undefined; PAYPHONE_STORE_ID?: string | undefined },
   ctx: z.RefinementCtx,
@@ -214,6 +233,7 @@ export const webEnvSchema = z
     requireOperatorRuc(env, ctx);
     requirePayphonePair(env, ctx);
     requireBankDetails(env, ctx);
+    requireBetterstackPair(env, ctx);
     if (env.APP_ENV === 'production' && env.SIGN_UP_OPEN === undefined)
       ctx.addIssue({
         code: 'custom',
@@ -256,12 +276,15 @@ export const workerEnvSchema = z
     requireOperatorRuc(env, ctx);
     requirePayphonePair(env, ctx);
     checkMail(env, ctx);
+    requireBetterstackPair(env, ctx);
   });
 
-export const migrateEnvSchema = z.object({
-  ...sharedShape,
-  MIGRATION_DATABASE_URL: postgresUrl,
-});
+export const migrateEnvSchema = z
+  .object({
+    ...sharedShape,
+    MIGRATION_DATABASE_URL: postgresUrl,
+  })
+  .superRefine(requireBetterstackPair);
 
 // ADR-049: the one-off import from the previous system. It writes as the app role, so RLS and
 // the boot guard apply, and reads the restored copies of the previous databases.

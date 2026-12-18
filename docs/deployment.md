@@ -153,7 +153,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `APP_ENV` | all | `local`, `staging` or `production` |
 | `LOG_LEVEL` | all | Default `info` |
 | `LOG_FORMAT` | all | `json` (default) or `pretty`. The image only supports `json`. |
-| `BETTERSTACK_SOURCE_TOKEN` | all | Optional. Ships logs to Betterstack. |
+| `BETTERSTACK_SOURCE_TOKEN`, `BETTERSTACK_INGESTING_HOST` | all | Optional, both or neither. Ships logs to Better Stack: the source's token and its ingesting host, both from the source's Configure page. Better Stack has no default address, so a token alone would stop logging; web, worker and migrate refuse to start with one without the other. |
 | `SENTRY_DSN` | all | Optional. Errors from the web server, the browser and the worker; no tracing. The browser reads it at runtime (ADR-008). |
 | `DATABASE_URL` | web, worker | `comprobify_app` |
 | `MIGRATION_DATABASE_URL` | migrate | `comprobify_owner` |

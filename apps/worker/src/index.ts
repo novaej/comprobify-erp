@@ -25,6 +25,7 @@ const logger = createLogger({
   level: env.LOG_LEVEL,
   pretty: env.LOG_FORMAT === 'pretty',
   betterstackSourceToken: env.BETTERSTACK_SOURCE_TOKEN,
+  betterstackIngestingHost: env.BETTERSTACK_INGESTING_HOST,
 });
 
 // Errors only: tracing spans would carry SQL and job data (ADR-008).

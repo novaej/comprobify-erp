@@ -23,6 +23,8 @@ export type LoggerOptions = {
   level: string;
   pretty?: boolean;
   betterstackSourceToken?: string | undefined;
+  // Required with the token: where the source takes its logs.
+  betterstackIngestingHost?: string | undefined;
   destination?: DestinationStream;
 };
 
@@ -63,14 +65,20 @@ function wrap(base: pino.Logger): Logger {
   };
 }
 
-function transportTargets(options: LoggerOptions): TransportTargetOptions[] {
+export function transportTargets(options: LoggerOptions): TransportTargetOptions[] {
   const stdout: TransportTargetOptions = options.pretty
     ? { target: 'pino-pretty', options: { destination: 1 } }
     : { target: 'pino/file', options: { destination: 1 } };
-  if (!options.betterstackSourceToken) return [stdout];
+  if (!options.betterstackSourceToken || !options.betterstackIngestingHost) return [stdout];
   return [
     stdout,
-    { target: '@logtail/pino', options: { sourceToken: options.betterstackSourceToken } },
+    {
+      target: '@logtail/pino',
+      options: {
+        sourceToken: options.betterstackSourceToken,
+        options: { endpoint: options.betterstackIngestingHost },
+      },
+    },
   ];
 }
 

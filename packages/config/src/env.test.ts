@@ -83,6 +83,21 @@ describe('env loading', () => {
     );
   });
 
+  it('takes Better Stack’s token and ingesting host together, or neither', () => {
+    const host = { BETTERSTACK_INGESTING_HOST: 's123.eu-nbg-2.betterstackdata.com' };
+    const token = { BETTERSTACK_SOURCE_TOKEN: 'token' };
+    const migrate = { APP_ENV: 'local', MIGRATION_DATABASE_URL: 'postgresql://o:p@h/d' };
+    for (const load of [
+      (extra: object) => loadWebEnv({ ...web, ...extra }),
+      (extra: object) => loadWorkerEnv({ ...worker, ...extra }),
+      (extra: object) => loadMigrateEnv({ ...migrate, ...extra }),
+    ]) {
+      expect(failure(() => load(token))).toContain('BETTERSTACK_INGESTING_HOST');
+      expect(failure(() => load(host))).toContain('BETTERSTACK_INGESTING_HOST');
+      expect(load({ ...token, ...host })).toMatchObject({ ...token, ...host });
+    }
+  });
+
   it('allows SRI mock mode outside production', () => {
     const env = loadWebEnv({ ...web, APP_ENV: 'staging', SRI_MOCK_MODE: 'true' });
     expect(env.SRI_MOCK_MODE).toBe(true);

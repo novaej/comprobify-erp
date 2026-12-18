@@ -17,6 +17,7 @@ const logger = createLogger({
   level: env.LOG_LEVEL,
   pretty: env.LOG_FORMAT === 'pretty',
   betterstackSourceToken: env.BETTERSTACK_SOURCE_TOKEN,
+  betterstackIngestingHost: env.BETTERSTACK_INGESTING_HOST,
 });
 
 await runMigrations(env.MIGRATION_DATABASE_URL);
