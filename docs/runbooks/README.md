@@ -21,7 +21,7 @@ These steps come up in several runbooks.
 
 **Errors.** Sentry gets every error from the web, the browser and the worker (`SENTRY_DSN`), with URLs cut to their path and no headers or bodies (ADR-008).
 
-**Logs.** Better Stack, when `BETTERSTACK_SOURCE_TOKEN` and `BETTERSTACK_INGESTING_HOST` are set: search by the `event` field (named in each runbook; all of them, with the alerts worth setting, in [docs/guides/log-events.md](../guides/log-events.md)). Every call to SRI, Payphone and Mailgun is a line (`sri.call`, `payphone.call`, `email.call`) with its `outcome` and `durationMs`; a refused sign-in or sign-up burst is `identity.rate_limited` (ADR-060). Routine system-context reads appear only with `LOG_LEVEL=debug`. Without it, on the droplet:
+**Logs.** Better Stack, when `BETTERSTACK_SOURCE_TOKEN` and `BETTERSTACK_INGESTING_HOST` are set: search by the `event` field (named in each runbook; all of them, with the alerts worth setting, in [docs/guides/log-events.md](../guides/log-events.md)). Every call to SRI, Payphone and Mailgun is a line (`sri.call`, `payphone.call`, `email.call`) with its `outcome` and `durationMs`; a refused sign-in or sign-up burst is `identity.rate_limited` (ADR-060). Routine system-context reads appear only with `LOG_LEVEL=debug`. To see everything one action caused, search its `traceId`: Sentry shows it on a worker's error as `trace_id` ([log events](../guides/log-events.md#following-one-action), ADR-062). Without it, on the droplet:
 
 ```bash
 ssh -i ~/.ssh/comprobify_production cpfydeploy8p@<droplet IP>

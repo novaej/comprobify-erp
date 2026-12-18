@@ -87,6 +87,16 @@ async function start(): Promise<Runtime> {
     role: 'web',
     maxConnections: JOBS_CONNECTIONS.web,
     logger,
+    // ADR-062: a job queued by a request carries its id, which the proxy set on it.
+    requestTrace: async () => {
+      try {
+        const { headers } = await import('next/headers');
+        return (await headers()).get('x-request-id') ?? undefined;
+      } catch {
+        // Outside a request (start-up, instrumentation): no trace to follow.
+        return undefined;
+      }
+    },
   });
   await jobs.start();
 

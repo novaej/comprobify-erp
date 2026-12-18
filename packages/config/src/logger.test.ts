@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createLogger, transportTargets, type LogFields } from './logger';
+import { createLogger, transportTargets, withLogContext, type LogFields } from './logger';
 
 function capture(level = 'info') {
   const lines: Record<string, unknown>[] = [];
@@ -39,6 +39,24 @@ describe('createLogger', () => {
       host: 'cel.sri.gob.ec',
       durationMs: 812,
     });
+  });
+
+  it('adds the ids of the job a line is written in, and a line’s own fields win (ADR-062)', () => {
+    const { lines, logger } = capture();
+    withLogContext({ traceId: 'trace-1', jobId: 'job-1', queue: 'sri.send' }, () => {
+      withLogContext({ tenantId: 't-1' }, () => logger.info('inside', { event: 'sri.call' }));
+      logger.info('own', { event: 'jobs.failed', jobId: 'job-2' });
+    });
+    logger.info('outside');
+    expect(lines[0]).toMatchObject({
+      traceId: 'trace-1',
+      jobId: 'job-1',
+      queue: 'sri.send',
+      tenantId: 't-1',
+      event: 'sri.call',
+    });
+    expect(lines[1]).toMatchObject({ traceId: 'trace-1', jobId: 'job-2' });
+    expect(lines[2]).not.toHaveProperty('traceId');
   });
 
   it('drops fields outside the allow-list', () => {

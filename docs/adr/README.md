@@ -82,3 +82,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [059](059-sign-up-closed-until-launch.md) | Sign-up closed until launch | Accepted |
 | [060](060-what-the-logs-say.md) | What the logs say | Accepted |
 | [061](061-a-catalog-of-log-events.md) | A catalog of log events | Accepted |
+| [062](062-following-one-action-through-the-logs.md) | Following one action through the logs | Accepted |

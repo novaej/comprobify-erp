@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { currentLogContext, type LogContext } from '@comprobify/config/logger';
 import { createJobs, type Jobs } from '@comprobify/core';
 import type { Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -111,6 +112,60 @@ describe('jobs', () => {
     vi.mocked(logger.error).mockClear();
     const job = await jobs.boss.getJobById(QUEUE, id as string);
     expect(job?.state).toBe('failed');
+  }, 15_000);
+
+  it('carries a trace from the request through every job that follows from it (ADR-062)', async () => {
+    const requestId = randomUUID();
+    const tracer = createJobs({
+      connectionString: appUrl,
+      role: 'worker',
+      logger,
+      requestTrace: () => Promise.resolve(requestId),
+    });
+    await tracer.start();
+    try {
+      // As the web would: no job context, so the request's id is the trace.
+      const first = await db.withTenant({ tenantId }, (tx) => tracer.enqueue(tx, QUEUE, {}));
+      let followUp: string | null = null;
+      const seen = new Map<string, LogContext>();
+      await new Promise<void>((resolve) => {
+        void tracer.work(QUEUE, async (job) => {
+          if (job.id === first) {
+            seen.set(job.id, currentLogContext());
+            // Queued inside the job: it inherits the trace, not this worker's request reader.
+            followUp = await db.withTenant({ tenantId }, (tx) => tracer.enqueue(tx, QUEUE, {}));
+          } else if (job.id === followUp) {
+            seen.set(job.id, currentLogContext());
+            // The handler gets the payload alone; the trace stays beside it.
+            expect(job.data).toEqual({});
+            resolve();
+          }
+        });
+      });
+      await tracer.boss.offWork(QUEUE, { wait: true });
+      expect(seen.get(first!)).toEqual({ traceId: requestId, jobId: first, queue: QUEUE });
+      expect(seen.get(followUp!)).toEqual({ traceId: requestId, jobId: followUp, queue: QUEUE });
+      // Outside any job, nothing lingers.
+      expect(currentLogContext()).toEqual({});
+    } finally {
+      await tracer.stop();
+    }
+  }, 20_000);
+
+  it('starts a new trace at a job no request or job queued, such as a schedule (ADR-062)', async () => {
+    const id = await db.withTenant({ tenantId }, (tx) => jobs.enqueue(tx, QUEUE, {}));
+    let context: LogContext = {};
+    await new Promise<void>((resolve) => {
+      void jobs.work(QUEUE, (job) => {
+        if (job.id === id) {
+          context = currentLogContext();
+          resolve();
+        }
+        return Promise.resolve();
+      });
+    });
+    await jobs.boss.offWork(QUEUE, { wait: true });
+    expect(context).toEqual({ traceId: id, jobId: id, queue: QUEUE });
   }, 15_000);
 
   it('applies the schedule in Ecuador time', async () => {

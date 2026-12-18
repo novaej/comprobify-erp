@@ -1,5 +1,5 @@
 import { emailProviderOf, loadWorkerEnv } from '@comprobify/config/env';
-import { createLogger } from '@comprobify/config/logger';
+import { createLogger, currentLogContext } from '@comprobify/config/logger';
 import {
   JOBS_CONNECTIONS,
   createJobs,
@@ -87,7 +87,13 @@ const jobs = createJobs({
   role: 'worker',
   maxConnections: JOBS_CONNECTIONS.worker,
   logger,
-  reportError: (err) => Sentry.captureException(err),
+  // The job's ids as tags, so an error in Sentry leads to its lines in the logs (ADR-062).
+  reportError: (err) => {
+    const { traceId, jobId, queue } = currentLogContext();
+    Sentry.captureException(err, {
+      tags: { trace_id: traceId, job_id: jobId, queue },
+    });
+  },
 });
 await jobs.start();
 // Before handlers, so a stale schedule can't fire into them on this start.

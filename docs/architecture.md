@@ -45,6 +45,7 @@ Under `apps/web/src/app/[locale]/`: `(marketing)` holds the public landing, pric
 3. A page or action builds the actor context and calls a core function.
 4. Core opens `withTenant(ctx, …)`. Every query in it runs in one transaction with `app.tenant_id` set, so RLS limits it to that tenant.
 5. If the work has follow-up, core enqueues a job on the same transaction. No commit, no job.
+6. The job carries the request's id as its trace. The worker runs it in a log context with that trace, its id, its queue and its company, so every line it writes, and every job it queues in turn, carries them: one search follows the whole action (ADR-062).
 
 ## Identity
 

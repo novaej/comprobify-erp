@@ -4,6 +4,16 @@ Every log line has an `event`: one of the names below, and no other. The list li
 
 Search them in Better Stack by the `event` field. Each line also carries the allow-listed fields that apply: `tenantId`, `jobId`, `accessKey`, `reason`, `durationMs`, and for a call to an outside service `operation`, `outcome`, `httpStatus` and `host` (ADR-060). Times are Ecuador time.
 
+## Following one action
+
+Every line written inside a job carries the job's ids, added by the log context without any code passing them (ADR-062):
+
+- `traceId`: the action the work started from. A web request's id when a request queued it, the same id for every job those jobs queue in turn, or a scheduled job's own id.
+- `jobId` and `queue`: the job that wrote the line.
+- `tenantId`: the company, when the job is for one.
+
+To see everything one action caused, such as issuing an invoice, search its `traceId`. You'll find the send to SRI, the authorization, the buyer's email, and each call each made. The request's id is the `x-request-id` header of its response, and Sentry tags the web's errors with it as `request_id` and the worker's as `trace_id`.
+
 ## Adding one
 
 Add the name to `LOG_EVENTS` with its levels and when it is written, and a row here, in the same change. The name is `<area>.<what happened>`, in the past tense or as a noun (`documents.reissued`, `sri.call`). A call to an outside service is one `<service>.call` line from its client.

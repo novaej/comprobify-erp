@@ -41,6 +41,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 Ideas and leftovers with no date. Each needs a decision before it's built.
 
+- **The web's own lines carrying the request's id** (ADR-062). The jobs a request queues carry it as their trace, but a line the web writes during the request doesn't: Next.js has no clean place to open a log context per request. Needed once the public API logs its requests (ADR-060).
 - **Audit (ADR-041):** retention per category (`RETENTION`; nothing prunes the log today), and an operator's read of a company's operations log (the platform log records the lookup of SRI exchanges only).
 - **Notifications:** prune in-app notifications older than 180 days, the other periodic duplicate in `docs/legal/retention.md`. It needs its own narrow exception on the pattern of ADR-038 and a `RETENTION` line.
 - **Minimum stock per product,** so the dashboard's "low stock" (FR-REP-1) and the post-MVP stock-below-minimum notice (FR-NOT-2) mean below a threshold; today the dashboard lists stocked products with nothing available.
