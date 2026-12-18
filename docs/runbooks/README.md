@@ -32,7 +32,7 @@ docker compose logs --since 1h worker     # or web
 
 Logs carry an allow-listed set of fields only: never headers, tokens or certificate data (CLAUDE.md rule 21).
 
-**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists.
+**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists. Better Stack Uptime checks it every few minutes, looking for `"status":"ok"`, and alerts the owner when it stops answering.
 
 **The database.** Only for a runbook that says so. In DigitalOcean, the production cluster → **Connection details**, user `doadmin`, database as shown. Add your own IP to the cluster's **Trusted sources** first, and remove it when you're done. Every company's rows are behind row-level security, so a session sees nothing until it says it is system work:
 
