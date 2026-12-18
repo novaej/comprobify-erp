@@ -21,7 +21,7 @@ These steps come up in several runbooks.
 
 **Errors.** Sentry gets every error from the web, the browser and the worker (`SENTRY_DSN`), with URLs cut to their path and no headers or bodies (ADR-008).
 
-**Logs.** Better Stack, when `BETTERSTACK_SOURCE_TOKEN` and `BETTERSTACK_INGESTING_HOST` are set: search by the `event` field (named in each runbook; all of them, with the alerts worth setting, in [docs/guides/log-events.md](../guides/log-events.md)). Every call to SRI, Payphone and Mailgun is a line (`sri.call`, `payphone.call`, `email.call`) with its `outcome` and `durationMs`; a refused sign-in or sign-up burst is `identity.rate_limited` (ADR-060). Routine system-context reads appear only with `LOG_LEVEL=debug`. Without it, on the droplet:
+**Logs.** Better Stack, when `BETTERSTACK_SOURCE_TOKEN` and `BETTERSTACK_INGESTING_HOST` are set: search by the `event` field (named in each runbook; all of them, with the alerts worth setting, in [docs/guides/log-events.md](../guides/log-events.md)). Every call to SRI, Payphone and Mailgun is a line (`sri.call`, `payphone.call`, `email.call`) with its `outcome` and `durationMs`; a refused sign-in or sign-up burst is `identity.rate_limited` (ADR-060). Routine system-context reads appear only with `LOG_LEVEL=debug`. To see everything one action caused, search its `traceId`: Sentry shows it on a worker's error as `trace_id` ([log events](../guides/log-events.md#following-one-action), ADR-062). Without it, on the droplet:
 
 ```bash
 ssh -i ~/.ssh/comprobify_production cpfydeploy8p@<droplet IP>
@@ -32,7 +32,7 @@ docker compose logs --since 1h worker     # or web
 
 Logs carry an allow-listed set of fields only: never headers, tokens or certificate data (CLAUDE.md rule 21).
 
-**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists.
+**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists. Better Stack Uptime checks it every few minutes, looking for `"status":"ok"`, and alerts the owner when it stops answering.
 
 **The database.** Only for a runbook that says so. In DigitalOcean, the production cluster → **Connection details**, user `doadmin`, database as shown. Add your own IP to the cluster's **Trusted sources** first, and remove it when you're done. Every company's rows are behind row-level security, so a session sees nothing until it says it is system work:
 

@@ -14,7 +14,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 ## After go-live
 
-- **Owner, in Better Stack:** an Uptime monitor on `https://app.comprobify.com/health`, and the alerts in `docs/guides/log-events.md`, "Alerts worth setting".
+- **Owner, in Better Stack, once `v1.2.0` is live:** the alerts in `docs/guides/log-events.md`, "Alerts worth setting". Most of their events (`sri.call`, `email.call`, `payphone.call`, `identity.rate_limited`) arrive with that release.
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter.
 - **Owner, with live email:** the Mailgun webhook for the buyer's copy (delivered, failed, complained), matched by the `document-id` variable each message carries (FR-DOC-11). Needs the Mailgun signing key and a public URL.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
@@ -41,6 +41,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 Ideas and leftovers with no date. Each needs a decision before it's built.
 
+- **The web's own lines carrying the request's id** (ADR-062). The jobs a request queues carry it as their trace, but a line the web writes during the request doesn't: Next.js has no clean place to open a log context per request. Needed once the public API logs its requests (ADR-060).
 - **Audit (ADR-041):** retention per category (`RETENTION`; nothing prunes the log today), and an operator's read of a company's operations log (the platform log records the lookup of SRI exchanges only).
 - **Notifications:** prune in-app notifications older than 180 days, the other periodic duplicate in `docs/legal/retention.md`. It needs its own narrow exception on the pattern of ADR-038 and a `RETENTION` line.
 - **Minimum stock per product,** so the dashboard's "low stock" (FR-REP-1) and the post-MVP stock-below-minimum notice (FR-NOT-2) mean below a threshold; today the dashboard lists stocked products with nothing available.

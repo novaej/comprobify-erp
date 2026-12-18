@@ -1,4 +1,4 @@
-import type { Logger } from '@comprobify/config/logger';
+import { currentLogContext, withLogContext, type Logger } from '@comprobify/config/logger';
 import type { Tx } from '@comprobify/db';
 import { PgBoss, type ConstructorOptions } from 'pg-boss';
 import {
@@ -48,7 +48,12 @@ export type JobsOptions = {
   logger: Logger;
   // Sentry, injected so core stays vendor-free.
   reportError?: (err: unknown) => void;
+  // The web's request id when a request queues a job, so its trace follows (ADR-062).
+  requestTrace?: () => Promise<string | undefined>;
 };
+
+// Beside the payload, never in it: the handler's schema drops it, so no queue's shape changes.
+const TRACE_KEY = '_trace';
 
 // ADR-005: each worker fetches one job, then waits pg-boss's 2 s poll, which capped a queue at
 // 2.5 jobs a second whatever the handlers cost. With a backlog it fetches again at once instead.
@@ -80,7 +85,13 @@ function bossOptions({ connectionString, role, maxConnections }: JobsOptions): C
 }
 
 export function createJobs(options: JobsOptions): Jobs {
-  const { logger, reportError } = options;
+  const { logger, reportError, requestTrace } = options;
+  // Inside a job, its trace; in a web request, the request's id; else none, and the job's own
+  // id starts one when it runs.
+  const traced = async (data: object): Promise<object> => {
+    const traceId = currentLogContext().traceId ?? (await requestTrace?.());
+    return traceId ? { ...data, [TRACE_KEY]: traceId } : data;
+  };
   const boss = new PgBoss(bossOptions(options));
   boss.on('error', (err) => {
     logger.error('Job queue error', { event: 'jobs.error', err });
@@ -100,12 +111,13 @@ export function createJobs(options: JobsOptions): Jobs {
     stop: () => boss.stop(),
 
     // The tx is the point: no commit, no job.
-    enqueue: (tx, queue, data, options = {}) =>
-      boss.send(queue, queues[queue].payload.parse(data), {
+    enqueue: async (tx, queue, data, options = {}) =>
+      boss.send(queue, await traced(queues[queue].payload.parse(data)), {
         db: tx,
         ...(options.startAfter ? { startAfter: options.startAfter } : {}),
       }),
-    enqueueWithoutTransaction: (queue, data) => boss.send(queue, queues[queue].payload.parse(data)),
+    enqueueWithoutTransaction: async (queue, data) =>
+      boss.send(queue, await traced(queues[queue].payload.parse(data))),
 
     work: async <Name extends QueueName>(queue: Name, handler: JobHandler<Name>) => {
       const { payload, concurrency } = queues[queue];
@@ -115,14 +127,24 @@ export function createJobs(options: JobsOptions): Jobs {
       };
       await boss.work(queue, options, async (jobs) => {
         for (const job of jobs) {
-          try {
-            await handler({ id: job.id, data: payload.parse(job.data) as QueuePayload<Name> });
-          } catch (err) {
-            // pg-boss only stores this on the job; rethrown so it retries or fails.
-            logger.error('Job failed', { event: 'jobs.failed', jobId: job.id, err });
-            reportError?.(err);
-            throw err;
-          }
+          const raw = (job.data ?? {}) as Record<string, unknown>;
+          const context = {
+            traceId: typeof raw[TRACE_KEY] === 'string' ? raw[TRACE_KEY] : job.id,
+            jobId: job.id,
+            queue,
+            ...(typeof raw.tenantId === 'string' ? { tenantId: raw.tenantId } : {}),
+          };
+          // Every line the handler writes, and every job it queues, carries these (ADR-062).
+          await withLogContext(context, async () => {
+            try {
+              await handler({ id: job.id, data: payload.parse(job.data) as QueuePayload<Name> });
+            } catch (err) {
+              // pg-boss only stores this on the job; rethrown so it retries or fails.
+              logger.error('Job failed', { event: 'jobs.failed', jobId: job.id, err });
+              reportError?.(err);
+              throw err;
+            }
+          });
         }
       });
     },

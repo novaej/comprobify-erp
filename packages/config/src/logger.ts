@@ -1,13 +1,18 @@
 import { pino, type DestinationStream, type TransportTargetOptions } from 'pino';
+import { currentLogContext } from './log-context';
 import type { LogEvent } from './log-events';
 
+export { currentLogContext, withLogContext, type LogContext } from './log-context';
 export { LOG_EVENTS, type LogEvent, type LogEventInfo } from './log-events';
 
 export type LogFields = {
   requestId?: string;
+  // The action a chain of work started from, across web and worker (ADR-062).
+  traceId?: string;
   tenantId?: string;
   userId?: string;
   jobId?: string;
+  queue?: string;
   accessKey?: string;
   // One of the catalog's names (ADR-061), so a typo fails the typecheck.
   event?: LogEvent;
@@ -39,9 +44,11 @@ export type LoggerOptions = {
 
 const ALLOWED: readonly (keyof LogFields)[] = [
   'requestId',
+  'traceId',
   'tenantId',
   'userId',
   'jobId',
+  'queue',
   'accessKey',
   'event',
   'reason',
@@ -101,6 +108,8 @@ export function createLogger(options: LoggerOptions): Logger {
     base: { service: options.service },
     // pick() already serialized it; pino's default would rewrite `type`.
     serializers: { err: (value: unknown) => value },
+    // The job's ids on every line written inside it (ADR-062); a line's own fields win.
+    mixin: () => pick(currentLogContext()),
   };
   if (options.destination) return wrap(pino(config, options.destination));
   return wrap(pino(config, pino.transport({ targets: transportTargets(options) })));

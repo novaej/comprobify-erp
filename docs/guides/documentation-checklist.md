@@ -8,6 +8,7 @@ A change isn't done until its docs are. Update these in the same piece of work.
 | Finishing a step in `NEXT_STEPS.md` | Remove it, and the milestone's section when its gate passes: only pending work stays. |
 | New or changed env variable | The schema in `packages/config/src/env.ts`, `.env.example`, `docs/deployment.md`, `infra/compose.yaml` if the stack needs it |
 | New log event | Its name in `LOG_EVENTS` (`packages/config/src/log-events.ts`) and its row in `docs/guides/log-events.md`, in the same change; a test checks both (ADR-061) |
+| A new process or script that runs work outside a job | Open `withLogContext` with a fresh `traceId` for each unit of work, so its lines can be followed (ADR-062). Jobs and the work they queue need nothing |
 | New command or script | `CLAUDE.md` commands, `GETTING_STARTED.md` if developers run it |
 | New package, app or top-level folder | `CLAUDE.md` architecture, `docs/architecture.md` |
 | A decision between real alternatives, or a pattern others will copy | A new ADR, and the index in `docs/adr/README.md` |

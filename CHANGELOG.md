@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- One search follows an action through the logs: a job carries the trace of the request or job that queued it, and every line written inside a job carries `traceId`, `jobId`, `queue` and `tenantId` without any code passing them. Issuing an invoice, its send to SRI, the authorization and the buyer's email share one `traceId`. Sentry tags a worker's error with the same ids (ADR-062).
+- Better Stack Uptime watches `https://app.comprobify.com/health` for `"status":"ok"` and alerts the owner when production stops answering.
 - A catalog of log events: every line's `event` is one of the names in `LOG_EVENTS`, so a misspelt one fails the typecheck, and `docs/guides/log-events.md` tables them all with the Better Stack alerts worth setting. A test holds the table to the code. The database pool's error, the one line without an event, is `db.pool_error` (ADR-061).
 
 ### Changed
