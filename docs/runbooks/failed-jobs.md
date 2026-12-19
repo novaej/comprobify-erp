@@ -5,6 +5,7 @@
 - **Trabajos** → **Trabajos fallidos** lists jobs that used up their retries, with their error.
 - In **Colas**, a queue's **En espera** keeps growing, or its **Última ejecución** is far behind its **Programación**.
 - Sentry has errors from the worker.
+- Better Stack's **Worker heartbeat stopped** alert: no `jobs.heartbeat` line for 10 minutes, so the worker is down or can't run its schedules.
 
 ## What's happening
 

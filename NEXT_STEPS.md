@@ -14,7 +14,6 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 ## After go-live
 
-- **Owner, in Better Stack, once `v1.2.0` is live:** the alerts in `docs/guides/log-events.md`, "Alerts worth setting". Most of their events (`sri.call`, `email.call`, `payphone.call`, `identity.rate_limited`) arrive with that release.
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter.
 - **Owner, with live email:** the Mailgun webhook for the buyer's copy (delivered, failed, complained), matched by the `document-id` variable each message carries (FR-DOC-11). Needs the Mailgun signing key and a public URL.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
