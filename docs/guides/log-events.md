@@ -78,19 +78,76 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `notifications.certificates_watched` | `info` | At 07:00, the certificate watch told members of expiring certificates. |
 | `notifications.quota_watched` | `info` | The quota watch, every 15 minutes, told members their quota runs low. |
 
-## Alerts worth setting
+## Alerts
 
-In Better Stack, on the production source:
+Production's Better Stack source has four alerts, set up on 2026-12-19, each on a bar chart of its own. Each runs every 5 minutes on the last 10, and emails the team.
 
-| Alert when | Search | Why |
+| Alert | Fires when | Why |
 |---|---|---|
-| No line for 15 minutes | `event:jobs.heartbeat` | The worker is down: nothing is sent to SRI, emailed or billed |
-| 3 or more in 10 minutes | `event:sri.call` and `outcome:UNREACHABLE` | SRI is down or unreachable ([runbook](../runbooks/sri-outage.md)) |
-| Any | `event:jobs.failed` | A job threw ([runbook](../runbooks/failed-jobs.md)) |
-| Any | `event:documents.authorization_overdue` | Documents stuck at SRI ([runbook](../runbooks/overdue-authorizations.md)) |
-| Any | `event:inventory.drift` | Stock differs from its ledger ([runbook](../runbooks/stock-drift.md)) |
-| Any | `event:billing.daily_failed` | A company's billing day failed |
-| Any | `event:payphone.duplicate`, `event:payphone.amount_mismatch`, `event:payphone.apply_failed` | Card money needs a person ([runbook](../runbooks/payphone-paid-nothing-happened.md)) |
-| Any | `event:email.call` and `outcome:FAILED` | Mailgun refused an email |
-| 20 or more in 10 minutes | `event:identity.rate_limited` | Someone may be guessing passwords |
-| Any | `event:web.health_failed` or `event:db.pool_error` | The database is unreachable |
+| **Worker heartbeat stopped** | No `jobs.heartbeat` in 10 minutes | The worker is down: nothing is sent to SRI, emailed or billed ([runbook](../runbooks/failed-jobs.md)) |
+| **Something needs attention** | Any line of the events below, one incident per event | Each needs a person |
+| **SRI unreachable** | 3 or more `sri.call` with `outcome` `UNREACHABLE` | SRI is down or unreachable ([runbook](../runbooks/sri-outage.md)) |
+| **Sign-in attempts refused** | 20 or more `identity.rate_limited` | Someone may be guessing passwords |
+
+What **Something needs attention** watches, and where to go when it fires:
+
+| Means | Event | Runbook |
+| --- | --- | --- |
+| A job threw | `jobs.failed` | [Failed jobs](../runbooks/failed-jobs.md) |
+| Documents stuck at SRI | `documents.authorization_overdue` | [Overdue authorizations](../runbooks/overdue-authorizations.md) |
+| Stock differs from its ledger | `inventory.drift` | [Stock drift](../runbooks/stock-drift.md) |
+| A company's billing day failed | `billing.daily_failed` |  |
+| Card money needs a person | `payphone.duplicate`, `payphone.amount_mismatch`, `payphone.apply_failed` | [Payphone](../runbooks/payphone-paid-nothing-happened.md) |
+| The database is unreachable | `web.health_failed`, `db.pool_error` |  |
+| Mailgun refused an email | `email.call` with `outcome` `FAILED` |  |
+
+A new event that needs a person goes in that alert's list, in the same change that adds it.
+
+### How they're built
+
+Better Stack alerts on charts, and its charts read the source's metrics table: counts of log lines, not the lines themselves. That table has no `raw` and sees only the fields given a label, so the source has two, made once under Sources → the production source → Configure → Labels:
+
+| SQL expression | Label |
+|---|---|
+| `JSONExtract(raw, 'event', 'Nullable(String)')` | `event` |
+| `JSONExtract(raw, 'outcome', 'Nullable(String)')` | `outcome` |
+
+A label is per field, not per event: each chart picks its events in its query, read with `label('<field>')`. A label sees only lines that arrive after it is made. `count(*)` is refused there; the table holds counts, which `sum(logs_count)` adds up.
+
+The charts, in SQL mode. Bar charts, because a line chart draws over a gap:
+
+```sql
+-- Worker heartbeat; SRI unreachable and Sign-in attempts refused are the same with their own filter:
+--   label('event') = 'sri.call' AND label('outcome') = 'UNREACHABLE'
+--   label('event') = 'identity.rate_limited'
+SELECT {{time}} AS time, sum(logs_count) AS value
+FROM {{source}}
+WHERE dt BETWEEN {{start_time}} AND {{end_time}}
+  AND label('event') = 'jobs.heartbeat'
+GROUP BY time
+
+-- Something needs attention: one series per event
+SELECT {{time}} AS time, label('event') AS series, sum(logs_count) AS value
+FROM {{source}}
+WHERE dt BETWEEN {{start_time}} AND {{end_time}}
+  AND (
+    label('event') IN ('jobs.failed', 'documents.authorization_overdue', 'inventory.drift',
+                       'billing.daily_failed', 'payphone.duplicate', 'payphone.amount_mismatch',
+                       'payphone.apply_failed', 'web.health_failed', 'db.pool_error')
+    OR (label('event') = 'email.call' AND label('outcome') = 'FAILED')
+  )
+GROUP BY time, series
+```
+
+The alerts, from each chart's Alerts tab, Threshold on any series:
+
+| Alert | Condition | Incidents | If data is missing |
+|---|---|---|---|
+| Worker heartbeat stopped | is lower than 1 | single | **start an incident** |
+| Something needs attention | is higher than 0 | per series | don't start one |
+| SRI unreachable | is higher than 2 | single | don't start one |
+| Sign-in attempts refused | is higher than 19 | single | don't start one |
+
+The heartbeat is the odd one: a stopped worker writes nothing, so its query returns no rows rather than a 0, and only the missing-data setting fires. Ten minutes holds two heartbeats, so the one a deploy may skip pages no one. For the others, no lines is the good case.
+
+To test an alert, make it fire on what's there: the heartbeat with **is lower than 100**, the others with **if data is missing: start an incident**. Wait for the email, then set it back and resolve the incident.

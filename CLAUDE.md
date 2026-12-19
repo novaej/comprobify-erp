@@ -183,7 +183,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `infra/postgres/bootstrap.sql` | Local roles and databases |
 | `packages/db/migrations/` | Reviewed SQL migrations |
 | `packages/config/src/env.ts` | Env schemas per process |
-| `packages/config/src/logger.ts`, `packages/config/src/log-events.ts`, `packages/config/src/log-context.ts` | Allow-listed logger, the catalog of log events every line's `event` comes from (ADR-061; tabled with the alerts worth setting in `docs/guides/log-events.md`), and the log context that adds a job's and its trace's ids to every line (ADR-062) |
+| `packages/config/src/logger.ts`, `packages/config/src/log-events.ts`, `packages/config/src/log-context.ts` | Allow-listed logger, the catalog of log events every line's `event` comes from (ADR-061; tabled in `docs/guides/log-events.md` with the Better Stack alerts on them), and the log context that adds a job's and its trace's ids to every line (ADR-062) |
 | `packages/core/src/kernel/` | Actor context (with its `standing`), `DomainError`, `Clock`, entitlement checks, the write block in `requirePermission` (ADR-031), Ecuador time (`ecuador-time.ts`, the one place for rule 15), keyset paging (`keyset.ts`, ADR-047), how numbers and money read (`format.ts`, `@comprobify/core/format`, rule 18) |
 | `packages/core/src/jobs/` | Queue registry and schedules |
 | `packages/core/src/identity/` | Better Auth setup, rate limits, sessions and idle timeout |
