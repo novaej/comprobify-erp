@@ -11,6 +11,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Added
 
 - Better Stack alerts on production's logs: the worker's heartbeat stopping, anything that needs a person (a failed job, documents overdue at SRI, stock drift, a failed billing day, card money, the database, a refused email), SRI unreachable, and bursts of refused sign-ins. `docs/guides/log-events.md` lists them, what each watches and how they're built.
+- A DigitalOcean alert emails the owner when production's droplet disk stays at 80% or more for 30 minutes; the runbooks say how to free space, and list the database cluster's own disk, memory and CPU alerts.
 
 ## [1.2.1] - 2026-12-18
 
