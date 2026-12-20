@@ -32,7 +32,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - **When picomatch ships a fix:** remove the `auditConfig.ignoreGhsas` entry for GHSA-fc5q-39xc-vjpf from `pnpm-workspace.yaml` (ReDoS through extglobs; only build and file-watching tooling reaches it), and run `pnpm audit --prod --audit-level high`. Checked 2026-12-10: no patched release yet (4.0.7 is affected).
 - **When English-speaking companies sign up:** the user guide in English, page for page under `apps/docs/en/guide/`, which today points to the Spanish one (ADR-057). Links from each screen to its own page of the guide can come one screen at a time.
-- **When VitePress 2 is stable:** move the docs site to it. 1.6.4 holds vite 5.4 and esbuild 0.21, whose Dependabot alerts (dev server and Windows editor launch only) were dismissed as tolerable: the site is built to static files and the app never loads them.
+- **When VitePress 2 is stable:** move the docs site to it, and drop the `vitepress>vite` override in `pnpm-workspace.yaml` with the root's `vite` dev dependency that keeps the tests on vite 8. 1.6.4 asks for vite 5, which has no fix for GHSA-p4f5-76q4-ffq7, so it runs on 6.4.6.
 - **When transport operators sign up:** the vehicle plate on their invoices, excluding taxis (Anexo 25, Ficha v2.33).
 - **When a list grows:** keyset paging for the smaller lists still on OFFSET (sale and purchase orders, bulk batches, the catalog, the platform's log and notices), each in its turn (ADR-047).
 

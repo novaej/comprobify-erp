@@ -34,6 +34,15 @@ overrides:
   # file break out of its quotes. eslint still resolved 7.0.6; 7.1.2 is within its range. A security
   # fix, so it skips the 14-day cooldown as Dependabot's own security updates do.
   'cross-spawn@>=7.0.0 <7.1.0': '7.1.2'
+  # GHSA-p4f5-76q4-ffq7 (critical) and eight lesser vite advisories: a dev server opened to the network
+  # runs code sent to it. VitePress 1.6.4, the docs site, asks for vite 5, which has no fixed release;
+  # it builds and serves on 6.4.6. Vitest would reuse that 6 too, so the root lists vite 8 as a dev
+  # dependency to keep the tests on the app's own. Remove both when VitePress requires a fixed vite.
+  'vitepress>vite': '6.4.6'
+  # GHSA-rfgr-cjwv-66j6 (moderate): semver's range parsing is quadratic on a crafted range. Next brings
+  # 7.8.5 (sharp) and 6.3.1 (Babel), parsing only ranges from package files; both fixes are patches.
+  'semver@>=7.0.0 <7.8.6': '7.8.6'
+  'semver@>=6.0.0 <6.3.2': '6.3.2'
 
 auditConfig:
   ignoreGhsas:
