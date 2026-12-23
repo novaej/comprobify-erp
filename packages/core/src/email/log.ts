@@ -93,7 +93,7 @@ export function withEmailLog(
       try {
         result = await provider.send({
           ...message,
-          variables: { ...message.variables, 'email-id': id },
+          variables: { ...message.variables, 'email-id': id, 'tenant-id': tag.tenantId },
         });
       } catch (error) {
         // The provider client's own message: a status, never the provider's body.

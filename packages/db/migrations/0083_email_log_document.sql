@@ -1,0 +1,2 @@
+-- ADR-066: a document's page reads what became of its buyer's copy from the email log.
+CREATE INDEX "email_log_document_id" ON "email_log" USING btree ("tenant_id","document_id") WHERE document_id IS NOT NULL;

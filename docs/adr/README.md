@@ -86,3 +86,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [063](063-what-search-engines-see.md) | What search engines see | Accepted |
 | [064](064-notifications-and-activity-pruned.md) | Notifications and activity pruned after their periods | Accepted |
 | [065](065-the-email-log.md) | The email log | Accepted |
+| [066](066-mailgun-delivery-webhook.md) | Mailgun's delivery webhook | Accepted |

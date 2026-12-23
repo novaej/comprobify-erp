@@ -16,6 +16,17 @@ export type EmailOutcome = (typeof EMAIL_OUTCOMES)[number];
 // What Mailgun says happened next, from its webhook.
 export const EMAIL_DELIVERY_STATUSES = ['DELIVERED', 'BOUNCED', 'COMPLAINED'] as const;
 export type EmailDeliveryStatus = (typeof EMAIL_DELIVERY_STATUSES)[number];
+// Which status each may follow (null: none yet). Events can arrive out of order and twice, so a
+// status only moves forward: a complaint after delivery, never delivered after a bounce. The
+// webhook's update carries this in its WHERE, so a late or repeated event changes nothing.
+export const EMAIL_DELIVERY_FROM: Record<
+  EmailDeliveryStatus,
+  readonly (EmailDeliveryStatus | null)[]
+> = {
+  DELIVERED: [null],
+  BOUNCED: [null],
+  COMPLAINED: [null, 'DELIVERED'],
+};
 
 // One row per attempt to send an email for a company. Written by the worker after the provider
 // answers; the body is cleared after RETENTION.emailBodyDays and the row deleted after
@@ -59,5 +70,9 @@ export const emailLog = pgTable(
     index('email_log_tenant_id').on(table.tenantId, table.id),
     // The nightly prune walks every company's oldest rows.
     index('email_log_created_idx').on(table.createdAt),
+    // A document's page asks what became of its buyer's copy (ADR-066).
+    index('email_log_document_id')
+      .on(table.tenantId, table.documentId)
+      .where(sql`document_id IS NOT NULL`),
   ],
 );

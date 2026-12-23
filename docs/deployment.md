@@ -174,6 +174,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `AUTH_SECRET` | web | At least 32 characters. Signs session cookies and tokens, and encrypts each account's two-step secret and backup codes: changing it signs everyone out and breaks every two-step setup. Never rotate it casually, and keep a copy outside GitHub. |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | worker | Required outside `local`. Locally, emails are logged instead. |
 | `MAILGUN_REGION` | worker | `us` (default) or `eu` |
+| `MAILGUN_WEBHOOK_SIGNING_KEY` | web | Mailgun's HTTP webhook signing key (Sending → Webhooks), which signs the delivery events posted to `/api/webhooks/mailgun` (ADR-066). Unset, that route answers 404 and the email log shows no delivery. Leave it unset in a restored copy of real data |
 | `EMAIL_PROVIDER` | worker | `mailgun` sends, `log` writes each email to the log (local only), `none` sends nothing. Unset: `mailgun` with the keys, `log` locally without them (ADR-015) |
 | `EMAIL_FROM_DOCUMENTS` | worker | The address buyers' copies come from, as "`<company>` via Comprobify". Unset: `EMAIL_FROM` |
 | `EMAIL_REDIRECT_TO` | worker | Every email to this address instead, marked with who it was for: for a copy of real data or a demo. Refused in production. Staging also marks every email as a test |

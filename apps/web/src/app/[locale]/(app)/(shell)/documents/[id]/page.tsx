@@ -30,6 +30,7 @@ import {
   TableCard,
 } from '@/components/stack-table';
 import { ToneBadge } from '@/components/tone-badge';
+import { DELIVERY_TONE } from '../../emails/email-status';
 import { Link } from '@/i18n/navigation';
 import { TransportCard } from './transport-card';
 import { safeBack, withBack } from '@/lib/back';
@@ -104,6 +105,10 @@ export default async function DocumentPage({
   const authorized = document.status === 'AUTHORIZED' || document.status === 'VOIDED';
   const base = `/${locale}/documents/${document.id}`;
   const today = ecuadorDate(systemClock.now());
+  const tEmail = await getTranslations('emailLog');
+  const delivery = document.buyerEmail?.deliveryStatus
+    ? { id: document.buyerEmail.id, status: document.buyerEmail.deliveryStatus }
+    : null;
   // The mock answers like SRI; only the recorded source tells them apart (ADR-014).
   const authorizedByMock = document.events.some(
     (event) => event.toStatus === 'AUTHORIZED' && event.details.source === 'mock',
@@ -223,7 +228,24 @@ export default async function DocumentPage({
           {document.buyer.email && (
             <DetailTile
               label={t('detail.email')}
-              value={<span className="break-all">{document.buyer.email}</span>}
+              value={
+                <>
+                  <span className="break-all">{document.buyer.email}</span>
+                  {/* What Mailgun said of the newest copy sent (ADR-066). */}
+                  {delivery &&
+                    (actor.permissions.includes('emails.read') ? (
+                      <Link href={withBack(`/emails/${delivery.id}`, `/documents/${document.id}`)}>
+                        <ToneBadge tone={DELIVERY_TONE[delivery.status]}>
+                          {tEmail(`deliveries.${delivery.status}`)}
+                        </ToneBadge>
+                      </Link>
+                    ) : (
+                      <ToneBadge tone={DELIVERY_TONE[delivery.status]}>
+                        {tEmail(`deliveries.${delivery.status}`)}
+                      </ToneBadge>
+                    ))}
+                </>
+              }
             />
           )}
           <DetailTile

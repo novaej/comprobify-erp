@@ -84,6 +84,7 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `EMAIL_FROM_DOCUMENTS` | an address | — (`EMAIL_FROM`'s address) | — (`EMAIL_FROM`'s address), or its own |
 | `EMAIL_REDIRECT_TO` | an address | — (none); an address for a copy of real data | — (refused) |
 | `MAILGUN_REGION` | `us`, `eu` | — (`us`) | — (`us`) |
+| `MAILGUN_WEBHOOK_SIGNING_KEY` | Mailgun's HTTP webhook signing key | optional | set, with the webhooks registered (ADR-066) |
 | `LOG_LEVEL` | `fatal`, `error`, `warn`, `info`, `debug`, `trace` | — (`info`); `debug` while investigating | — (`info`) |
 | `LOG_FORMAT` | `json`, `pretty` (local only: the image has no `pino-pretty`) | — (the droplet's Compose file sets `json`) | — (the same) |
 | `BETTERSTACK_SOURCE_TOKEN`, `BETTERSTACK_INGESTING_HOST` | text, both or neither | optional | its own source's token and ingesting host |

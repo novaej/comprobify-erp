@@ -27,6 +27,7 @@ import {
 } from '../kernel';
 import { authorizedXmlFile, CONSUMER_FINAL_ID, SELECTABLE_IVA_RATES, SRI_IVA_RATES } from '../sri';
 import { rideData, type Transport } from '../sri';
+import { documentEmailDelivery } from '../email';
 import { orderRefOfDocument } from '../sales';
 import { hasCreditLeft } from './credit-note';
 import { DOCUMENT_STATUSES, type DocumentStatus } from './status';
@@ -292,6 +293,8 @@ export type DocumentDetail = {
   derived: DocumentLink[];
   // A guía de remisión: the carrier, dates and recipients, read from its signed XML.
   transport: Transport | null;
+  // What became of the newest buyer's copy, from the email log and Mailgun's webhook (ADR-066).
+  buyerEmail: Awaited<ReturnType<typeof documentEmailDelivery>>;
   // What this user may do with it now (FR-DOC-6 to FR-DOC-8, FR-DOC-11). Core still checks
   // each when it's done; this only decides what the screen offers.
   allowed: DocumentActions;
@@ -489,6 +492,7 @@ export async function getDocument(
       derived: derived.map(link),
       transport:
         row.documentType === '06' && row.signedXml ? rideData(row.signedXml).transport : null,
+      buyerEmail: row.buyerEmail ? await documentEmailDelivery(handle, row.id) : null,
       allowed,
     };
   });
