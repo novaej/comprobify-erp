@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@better-auth/utils": "0.5.1",
+    "@better-auth/utils": "0.5.3",
     "@comprobify/config": "workspace:*",
     "@comprobify/core": "workspace:*",
     "@comprobify/db": "workspace:*",
