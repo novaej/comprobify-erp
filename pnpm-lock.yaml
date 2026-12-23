@@ -386,8 +386,8 @@ importers:
         specifier: 0.21.0
         version: 0.21.0
       pg-boss:
-        specifier: 12.40.0
-        version: 12.40.0(@opentelemetry/api@1.10.0)
+        specifier: 12.41.0
+        version: 12.41.0(@opentelemetry/api@1.10.0)
       zod:
         specifier: 4.6.7
         version: 4.6.7
@@ -3491,8 +3491,8 @@ packages:
     resolution: {integrity: sha512-vePst2VLTSqPglW7Q98VwFpGiGpOHTyXIo81MO5VyLecA5zMbZw/P/V1vmwD1jksa2iJpn/YkDrJ3XhTfzUyhQ==}
     engines: {node: '>=18'}
 
-  cron-parser@5.10.6:
-    resolution: {integrity: sha512-kpoxgQyveO1l29nw+FWdvmotyV7eOSzGHQpxiXOEZIDOjqO1iR6kfgJ0PVHTuV26uBemKq3ppzma7dHFAG7viw==}
+  cron-parser@5.10.7:
+    resolution: {integrity: sha512-ST6Y7vq40qyah/5sGTKpj2DpABiRL9khy8xC+amICUXbwAWXzzzWs11wxyV/hG+SVQHMLyUKRxBZpqElsJo8+Q==}
     engines: {node: '>=18'}
 
   cross-spawn@7.1.2:
@@ -5017,8 +5017,8 @@ packages:
   perfect-debounce@1.0.0:
     resolution: {integrity: sha512-xCy9V055GLEqoFaHoC1SoLIaLmWctgCUaBaWxDZ7/Zx4CTyX7cJQLJOok/orfjZAh9kEYpjJa4d0KcJmCbctZA==}
 
-  pg-boss@12.40.0:
-    resolution: {integrity: sha512-iGnTn4NFSkDiPy10HgtGxpbAHabb3acro5VnbIpzR0O/hgGre8x7r70aN90U8/j3RS/NkLk/aVY6r+SsB80xvg==}
+  pg-boss@12.41.0:
+    resolution: {integrity: sha512-ZYkxHbBmgMOD7WnTtkJFAQmHJa9B8DPy2zJdLCiiXH1Q0Cw+EdbQcosMzg8ElI+Y4+PAiOFaRvn+6A7YpDD4Cg==}
     engines: {node: '>=22.12.0'}
     hasBin: true
     peerDependencies:
@@ -8587,7 +8587,7 @@ snapshots:
 
   copy-anything@4.1.5: {}
 
-  cron-parser@5.10.6:
+  cron-parser@5.10.7:
     dependencies:
       luxon: 3.7.2
 
@@ -10212,10 +10212,10 @@ snapshots:
 
   perfect-debounce@1.0.0: {}
 
-  pg-boss@12.40.0(@opentelemetry/api@1.10.0):
+  pg-boss@12.41.0(@opentelemetry/api@1.10.0):
     dependencies:
       '@opentelemetry/api': 1.10.0
-      cron-parser: 5.10.6
+      cron-parser: 5.10.7
       pg: 8.23.1
       rrule-temporal: 2.3.0
       serialize-error: 13.1.0
