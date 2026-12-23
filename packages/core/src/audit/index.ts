@@ -18,6 +18,7 @@ import {
 import { DomainError, type ActorContext } from '../kernel';
 
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
+export { AUDIT_PRUNE_BATCH, pruneAuditEvents } from './prune';
 export { AUDIT_ACTIONS, auditCategoryOf };
 export type { AuditCategory };
 

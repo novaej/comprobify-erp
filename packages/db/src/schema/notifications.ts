@@ -84,6 +84,8 @@ export const notifications = pgTable(
       .where(sql`dedupe_key IS NOT NULL`),
     check('notifications_type_check', oneOf('type', NOTIFICATION_TYPES)),
     check('notifications_environment_check', oneOf('environment', TENANT_MODES)),
+    // The nightly prune walks every company's oldest rows (ADR-064).
+    index('notifications_created_idx').on(table.createdAt),
   ],
 );
 
