@@ -7,7 +7,15 @@ describe('the landing and app hosts', () => {
   const at = (host: string, pathname: string, search = '') => ({ host, pathname, search });
 
   it('knows the public pages', () => {
-    for (const path of ['/', '/es', '/en/', '/es/pricing', '/en/support'])
+    for (const path of [
+      '/',
+      '/es',
+      '/en/',
+      '/es/pricing',
+      '/en/support',
+      '/es/opengraph-image-ds8rmm',
+      '/en/pricing/opengraph-image-ptzax',
+    ])
       expect(isLandingPath(path)).toBe(true);
     for (const path of ['/es/login', '/es/dashboard', '/es/pricing/x', '/fr'])
       expect(isLandingPath(path)).toBe(false);

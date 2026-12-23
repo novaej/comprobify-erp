@@ -48,6 +48,8 @@ const guide = [
 export default defineConfig({
   title: 'Comprobify',
   cleanUrls: true,
+  // sitemap.xml, for search engines.
+  sitemap: { hostname: 'https://docs.comprobify.com' },
   lastUpdated: false,
   head: [['meta', { name: 'robots', content: 'index, follow' }]],
   themeConfig: {

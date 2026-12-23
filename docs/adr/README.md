@@ -83,3 +83,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [060](060-what-the-logs-say.md) | What the logs say | Accepted |
 | [061](061-a-catalog-of-log-events.md) | A catalog of log events | Accepted |
 | [062](062-following-one-action-through-the-logs.md) | Following one action through the logs | Accepted |
+| [063](063-what-search-engines-see.md) | What search engines see | Accepted |

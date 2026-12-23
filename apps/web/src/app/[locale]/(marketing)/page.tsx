@@ -5,6 +5,7 @@ import { cn } from '@comprobify/ui/lib/utils';
 import { ctaVariants } from '@/components/marketing/cta-button';
 import { GridBackdrop } from '@/components/marketing/grid-backdrop';
 import { HeroDocument } from '@/components/marketing/hero-document';
+import { publicPageMetadata } from '@/lib/seo';
 import { LandingDocTypes } from '@/components/marketing/landing-doc-types';
 import { LandingFaq } from '@/components/marketing/landing-faq';
 import { LandingModules } from '@/components/marketing/landing-modules';
@@ -21,12 +22,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'landing.seo' });
-  return {
-    title: { absolute: t('title') },
+  return publicPageMetadata(locale, '', {
+    title: t('title'),
     description: t('description'),
-    alternates: { canonical: `/${locale}` },
-    openGraph: { title: t('title'), description: t('description'), type: 'website', locale },
-  };
+    absoluteTitle: true,
+  });
 }
 
 const TRUST_ITEMS = [

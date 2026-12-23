@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { PricingPlans } from '@/components/marketing/pricing-plans';
+import { publicPageMetadata } from '@/lib/seo';
 import { loadPublicPricing } from '@/server/public-pricing';
 import { getRuntime } from '@/server/runtime';
 
@@ -12,12 +13,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'pricing.seo' });
-  return {
+  return publicPageMetadata(locale, '/pricing', {
     title: t('title'),
     description: t('description'),
-    alternates: { canonical: `/${locale}/pricing` },
-    openGraph: { title: t('title'), description: t('description'), type: 'website', locale },
-  };
+  });
 }
 
 export default async function PricingPage({ params }: { params: Promise<{ locale: string }> }) {
