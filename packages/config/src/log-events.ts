@@ -128,6 +128,14 @@ export const LOG_EVENTS = {
     levels: ['info'],
     when: 'At 03:30, when it cleared SRI’s raw answers past their retention.',
   },
+  'retention.notifications_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it deleted in-app notifications past their retention.',
+  },
+  'retention.audit_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it deleted activity past its category’s retention.',
+  },
   'bulk.item_failed': {
     levels: ['info'],
     when: 'One invoice of a batch was refused, with the reason’s code.',

@@ -36,6 +36,7 @@ export default async function OpenGraphImage({ params }: { params: Promise<{ loc
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: '28px' }}>
         {/* The logomark (components/logo.tsx), as an image: satori drew only half of it inline. */}
+        {/* eslint-disable-next-line @next/next/no-img-element -- satori draws img, not next/image */}
         <img src={LOGOMARK} width={112} height={112} alt="" />
         <div style={{ fontSize: 84, letterSpacing: '-0.02em' }}>Comprobify</div>
       </div>

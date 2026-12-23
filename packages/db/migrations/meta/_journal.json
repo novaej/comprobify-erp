@@ -568,6 +568,13 @@
       "when": 1796822837527,
       "tag": "0080_advanced_reports_coming_soon",
       "breakpoints": true
+    },
+    {
+      "idx": 81,
+      "version": "7",
+      "when": 1798036593790,
+      "tag": "0081_retention_prune",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,6 @@
 import type { Logger } from '@comprobify/config/logger';
 import type { Database, IdentityDb } from '@comprobify/db';
+import { pruneAuditEvents } from './audit';
 import { reconcileCardPayments, runBillingDay, type PayphoneGateway } from './billing';
 import {
   alertOverdueAuthorizations,
@@ -17,7 +18,12 @@ import { loadCopy, sendEmailHandler, type EmailProvider } from './email';
 import { createRateLimiter, pruneIdentityTables } from './identity';
 import { verifyStockLevels } from './inventory';
 import { heartbeatHandler, type Jobs } from './jobs';
-import { deliverNotificationEvent, deliverOperatorEvent, watchCertificates } from './notifications';
+import {
+  deliverNotificationEvent,
+  deliverOperatorEvent,
+  pruneNotifications,
+  watchCertificates,
+} from './notifications';
 import { sendPurchaseOrderEmail } from './purchasing';
 import type { KeyCipher } from './certificates';
 import type { IssueDeps } from './documents';
@@ -76,6 +82,8 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
   });
   await jobs.work('retention.prune', async () => {
     await pruneSriRaw({ db: deps.db, clock, logger });
+    await pruneNotifications({ db: deps.db, clock, logger });
+    await pruneAuditEvents({ db: deps.db, clock, logger });
   });
   await jobs.work('identity.prune', async (job) => {
     const now = () => clock.now();

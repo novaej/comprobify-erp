@@ -144,6 +144,8 @@ export const auditEvents = pgTable(
   (table) => [
     check('audit_events_action_check', oneOf('action', AUDIT_ACTIONS)),
     index('audit_events_tenant_time_idx').on(table.tenantId, table.occurredAt),
+    // The nightly prune walks every company's oldest rows (ADR-064).
+    index('audit_events_occurred_idx').on(table.occurredAt),
     // One "session started" per session and tenant, however many pages it opens.
     uniqueIndex('audit_events_session_started_idx')
       .on(table.tenantId, sql`(${table.details}->>'sessionId')`)
@@ -199,3 +201,41 @@ export const platformAuditEvents = pgTable(
     index('platform_audit_events_occurred_idx').on(table.occurredAt),
   ],
 );
+
+// The body of app_prune_audit_events, generated from the ACCOUNT actions so the two can't drift
+// (rule 17). A migration holds its output, and a test compares the live function with it. An
+// action missing from the list is kept the longer period, never the shorter. The floors refuse a
+// cutoff more recent than each category's period (ADR-064).
+export function auditPruneFunctionBody(years: { account: number; operations: number }): string {
+  const account = ACCOUNT_AUDIT_ACTIONS.map((action) => `'${action}'`).join(', ');
+  return `
+DECLARE
+  pruned integer;
+BEGIN
+  IF NOT public.app_is_system() THEN
+    RAISE EXCEPTION 'app_prune_audit_events needs system context' USING ERRCODE = '42501';
+  END IF;
+  IF p_category = 'ACCOUNT' THEN
+    IF p_cutoff > now() - interval '${years.account} years' THEN
+      RAISE EXCEPTION 'Account events are kept ${years.account} years' USING ERRCODE = '42501';
+    END IF;
+    DELETE FROM audit_events WHERE id IN (
+      SELECT id FROM audit_events
+      WHERE occurred_at < p_cutoff AND action IN (${account})
+      ORDER BY occurred_at LIMIT p_limit);
+  ELSIF p_category = 'OPERATIONS' THEN
+    IF p_cutoff > now() - interval '${years.operations} years' THEN
+      RAISE EXCEPTION 'Operations events are kept ${years.operations} years' USING ERRCODE = '42501';
+    END IF;
+    DELETE FROM audit_events WHERE id IN (
+      SELECT id FROM audit_events
+      WHERE occurred_at < p_cutoff AND action NOT IN (${account})
+      ORDER BY occurred_at LIMIT p_limit);
+  ELSE
+    RAISE EXCEPTION 'Unknown audit category %', p_category USING ERRCODE = '22023';
+  END IF;
+  GET DIAGNOSTICS pruned = ROW_COUNT;
+  RETURN pruned;
+END;
+`;
+}

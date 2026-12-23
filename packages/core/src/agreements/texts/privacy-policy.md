@@ -22,7 +22,7 @@ Es importante distinguir dos roles, porque determinan quién decide qué se hace
 | Rol de cada usuario en la empresa, los puntos de emisión a los que se limita y las invitaciones enviadas (correo del invitado) | Del Cliente | Gestionar quién accede a qué dentro de la cuenta del Cliente |
 | RUC, razón social, nombre comercial, direcciones de la matriz y de los establecimientos, datos tributarios, logotipo opcional y configuración de la empresa | Del Cliente | Identificar a la empresa, emitir sus comprobantes y su representación impresa (RIDE) |
 | Certificado de firma electrónica (.p12), con su clave privada cifrada, y los datos del certificado (titular, emisor, vigencia) | Del Cliente | Firmar electrónicamente (XAdES-BES) los comprobantes que el Cliente emite, como exige el SRI |
-| Datos de los comprobantes electrónicos: identificación (RUC, cédula o pasaporte), nombre o razón social, dirección, correo electrónico y teléfono del comprador, y los datos de destinatarios, transportistas y proveedores que el tipo de comprobante exija, además de los campos de texto libre que el Cliente utilice | Del Cliente, por instrucción suya | Generar, firmar, transmitir y conservar comprobantes válidos ante el SRI |
+| Datos de los comprobantes electrónicos: identificación (RUC, cédula o pasaporte), nombre o razón social, dirección, correo electrónico y teléfono del comprador, y los datos de destinatarios, transportistas (incluida la placa del vehículo, que puede identificar a una persona) y proveedores que el tipo de comprobante exija, además de los campos de texto libre que el Cliente utilice | Del Cliente, por instrucción suya | Generar, firmar, transmitir y conservar comprobantes válidos ante el SRI |
 | Catálogos de clientes y proveedores, catálogo de productos o servicios, inventario, órdenes de compra y de venta, cobros recibidos, cargas de facturación masiva y demás datos de operación | Del Cliente | Prestar las funciones de gestión empresarial del Servicio por instrucción del Cliente |
 | Correos enviados por instrucción del Cliente (la copia del comprobante para el comprador, la orden de compra para el proveedor): destinatario, asunto, adjuntos y resultado del envío | Del Cliente | Entregar a terceros los documentos que el Cliente decide enviarles |
 | Comprobantes de pago por transferencia (archivos e identificador bancario) o, si el pago es con tarjeta, el importe, el estado, el código de autorización, la marca y los últimos dígitos de la tarjeta y el identificador de la transacción | Del Cliente, o del procesador de pagos | Verificar el pago de la suscripción, conciliarlo y atender reclamos o reversos |
@@ -90,7 +90,7 @@ No vendemos ni compartimos datos personales con terceros para fines comerciales 
 
 ## 6. Registros
 
-**Registro de actividad.** Comprobify guarda, en la base de datos de cada empresa, quién realizó cada acción relevante y cuándo: los cambios de la cuenta, de los usuarios y de la suscripción, y las operaciones de comprobantes, inventario, compras y ventas. Cuando la acción cambia un dato personal (el correo de un cliente, la dirección de un proveedor), el registro indica que cambió, no su nuevo valor. Lo consultan los usuarios de la empresa con permiso para ello.
+**Registro de actividad.** Comprobify guarda, en la base de datos de cada empresa, quién realizó cada acción relevante y cuándo: los cambios de la cuenta, de los usuarios y de la suscripción, y las operaciones de comprobantes, inventario, compras y ventas. Cuando la acción cambia un dato personal (el correo de un cliente, la dirección de un proveedor), el registro indica que cambió, no su nuevo valor. Lo consultan los usuarios de la empresa con permiso para ello. Las acciones sobre la cuenta, los usuarios, la configuración y la suscripción se conservan dos (2) años; las operaciones, que respaldan los comprobantes, el plazo tributario.
 
 **Registros técnicos.** Para la seguridad y el diagnóstico del Servicio, sus procesos escriben registros técnicos, enviados a Better Stack. Cada línea indica qué ocurrió (por ejemplo, un envío al SRI y su resultado) con identificadores internos: de la empresa, del usuario, de la tarea y la clave de acceso del comprobante cuando corresponde. **No incluyen direcciones IP, contraseñas, claves, encabezados ni el contenido de las solicitudes o de los comprobantes.** Se conservan un máximo de treinta (30) días. Cuando esté disponible la API, cada solicitud a ella se registra con el identificador de la clave usada, la ruta, el resultado y su duración, nunca con la clave ni con el contenido.
 
@@ -119,12 +119,13 @@ Comprobify no usa cookies publicitarias ni herramientas de analítica o de segui
 |---|---|
 | Comprobantes electrónicos, su XML firmado y autorizado, su número y fecha de autorización, su historial y un resumen de cada intercambio con el SRI | Siete (7) años, el plazo tributario (ver abajo) |
 | Copia íntegra de cada respuesta del SRI | Noventa (90) días. Es un duplicado técnico, usado solo para soporte; el resumen se conserva |
-| Registro de actividad | Siete (7) años |
+| Registro de actividad: la cuenta, los usuarios, la configuración, el certificado, la suscripción y los pagos, incluidos los inicios de sesión | Dos (2) años |
+| Registro de actividad: comprobantes, inventario, compras, ventas, cobros y catálogos | Siete (7) años, el plazo tributario |
 | Historial de pagos, sus comprobantes y las facturas emitidas al Cliente | Los plazos de la normativa tributaria y contable |
 | Catálogos de clientes, proveedores y productos, y demás datos de operación | Mientras la cuenta esté activa (ver abajo) |
 | Cuentas de usuario | Mientras la cuenta esté activa, y hasta que se atienda una solicitud de supresión (sección 9) |
 | Sesiones y contadores de intentos | Ver sección 6 |
-| Notificaciones en la aplicación | Mientras la cuenta esté activa |
+| Notificaciones en la aplicación | Ciento ochenta (180) días |
 | Registros técnicos y de errores | Ver sección 6 |
 | Registros de envío de correos | Según la política de Mailgun |
 | Respaldos de la base de datos | Siete (7) días |

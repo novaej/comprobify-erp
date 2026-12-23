@@ -56,6 +56,8 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `documents.emailed` | `info` | The buyer’s copy was sent. |
 | `documents.email_skipped` | `info` | The buyer’s copy was not sent: email is off. |
 | `retention.sri_raw_cleared` | `info` | At 03:30, when it cleared SRI’s raw answers past their retention. |
+| `retention.notifications_pruned` | `info` | At 03:30, when it deleted in-app notifications past their retention. |
+| `retention.audit_pruned` | `info` | At 03:30, when it deleted activity past its category’s retention. |
 | `bulk.item_failed` | `info` | One invoice of a batch was refused, with the reason’s code. |
 | `bulk.batch_completed` | `info` | A batch finished every item. |
 | `bulk.items_requeued` | `warn` | Batch items that lost their job were queued again. |

@@ -16,7 +16,7 @@ El Encargado trata, por instrucción documentada del Responsable, los datos pers
 
 ## 3. Categorías de datos y de titulares
 
-- **Titulares:** los compradores y clientes del Responsable; los destinatarios y transportistas de sus guías de remisión; sus proveedores, incluidas las personas naturales; y las demás personas que el Responsable incluya en sus comprobantes, catálogos u operaciones.
+- **Titulares:** los compradores y clientes del Responsable; los destinatarios y transportistas de sus guías de remisión, con la placa del vehículo; sus proveedores, incluidas las personas naturales; y las demás personas que el Responsable incluya en sus comprobantes, catálogos u operaciones.
 - **Categorías de datos:** identificación (RUC, cédula o pasaporte), nombre o razón social, dirección, correo electrónico y teléfono; los datos de las operaciones en que intervienen (ítems, importes, impuestos, formas de pago, cobros, datos del traslado); y los demás datos exigidos por el esquema de comprobantes electrónicos del SRI según el tipo de documento.
 
 Estas categorías incluyen, cuando el Responsable los utiliza, los "Campos Adicionales" (a nivel de comprobante) y los "Detalles Adicionales" (a nivel de cada ítem) que el esquema del SRI prevé como texto libre. Su contenido lo decide el Responsable, que se obliga a no incluir en ellos datos sensibles.
