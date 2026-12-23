@@ -16,8 +16,8 @@ Las personas que invitas entran a la empresa real y a su copia de pruebas, con e
 | **Administrador** | Todo, salvo lo que es solo del propietario. |
 | **Ventas** | Emitir comprobantes, clientes, productos, pedidos de venta y cobros; ver el inventario y los reportes. |
 | **Compras y bodega** | Proveedores, órdenes de compra, inventario y sus ajustes; emitir comprobantes; ver los productos y los reportes. |
-| **Contador** | Ver todo y descargar reportes y la exportación para el contador. No cambia nada. En **Actividad** ve las operaciones del negocio, no quién ingresó ni los cambios de roles. |
-| **Solo lectura** | Ver todo, salvo usuarios, plan y actividad. No descarga reportes. |
+| **Contador** | Ver todo, salvo los correos enviados, y descargar reportes y la exportación para el contador. No cambia nada. En **Actividad** ve las operaciones del negocio, no quién ingresó ni los cambios de roles. |
+| **Solo lectura** | Ver todo, salvo usuarios, plan, actividad y correos enviados. No descarga reportes. |
 
 Cada quien ve en el menú solo lo que su rol le permite.
 

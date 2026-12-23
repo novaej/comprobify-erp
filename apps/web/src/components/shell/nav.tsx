@@ -20,6 +20,7 @@ import {
   Package,
   Receipt,
   Bell,
+  Mail,
   ScrollText,
   ShieldCheck,
   ShoppingCart,
@@ -57,6 +58,7 @@ type NavItem = {
     | 'users'
     | 'notifications'
     | 'activity'
+    | 'emails'
     | 'plan'
     | 'legal';
   group: 'operate' | 'manage';
@@ -182,6 +184,13 @@ const NAV_ITEMS: NavItem[] = [
     group: 'manage',
     // Everyone: without either audit permission the page shows only their own acts.
     permission: null,
+  },
+  {
+    href: '/emails',
+    icon: Mail,
+    labelKey: 'emails',
+    group: 'manage',
+    permission: 'emails.read',
   },
   {
     href: '/plan',

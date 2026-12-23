@@ -20,5 +20,7 @@ What the system keeps and for how long. The code reads each period it prunes by 
 | In-app notifications, a company's and the platform's, with who read them | 180 days (`RETENTION.notificationDays`) | `retention.prune`, nightly, through `app_prune_notifications` | ADR-064 |
 | Technical logs (no IP addresses) | 30 days at most | Better Stack, by the source's retention | Logs 3 days and their metrics 30 on the free plan (`review-notes.md`) |
 | Error reports (no IP addresses) | 90 days at most | Sentry, by its plan's retention | IP storage off in Sentry (`review-notes.md`) |
+| The company's email log: what each email said (HTML and text, single-use links masked) | 90 days (`RETENTION.emailBodyDays`) | `retention.prune`, nightly: clears the bodies, keeps the row | ADR-065 |
+| The company's email log: recipient, subject, attachment names, outcome and delivery | 2 years (`RETENTION.emailLogYears`) | `retention.prune`, nightly, through `app_prune_email_log` | Read by owners and admins (`emails.read`). The platform's own emails (verification, reset, the operator's) are not stored |
 | Mailgun's delivery records | Mailgun's own policy | Mailgun | |
 | Database backups | 7 days, with point-in-time recovery | DigitalOcean | Anything deleted stays in them until they expire (`docs/guides/backups-and-restore.md`) |

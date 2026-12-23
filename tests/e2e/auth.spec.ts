@@ -15,6 +15,7 @@ import {
   processItem,
   sendDocument,
   verifyStockLevels,
+  withEmailLog,
   type NotificationEvent,
   type OperatorEvent,
 } from '@comprobify/core';
@@ -124,6 +125,32 @@ async function anAuthorizedAccessKey(): Promise<string> {
     );
     if (!rows[0]) throw new Error('No authorized document with exchanges');
     return rows[0].access_key;
+  } finally {
+    await db.close();
+  }
+}
+
+// The app has no worker: an invitation to the company the user is in, through the email log's
+// own wrapper, as the worker would send it (ADR-065). The link's token is what gets masked.
+async function logAnEmail(userEmail: string, subject: string): Promise<void> {
+  const silent = { debug() {}, info() {}, warn() {}, error() {}, child: () => silent };
+  const db = createDatabase({ connectionString: process.env.DATABASE_URL!, logger: silent });
+  try {
+    const [row] = await db.withSystem('e2e: find the company in use', ({ executeSql }) =>
+      executeSql<{ tenant_id: string }>(
+        `SELECT s.active_tenant_id AS tenant_id FROM sessions s JOIN users u ON u.id = s.user_id
+         WHERE u.email = $1 AND s.active_tenant_id IS NOT NULL
+         ORDER BY s.created_at DESC LIMIT 1`,
+        [userEmail],
+      ).then((result) => result.rows),
+    );
+    await withEmailLog({ send: () => Promise.resolve('logged') }, db, silent).send({
+      to: 'invitee@example.com',
+      subject,
+      text: 'Únete: http://app.test/es/invite?token=e2e-secret-token',
+      html: '<p><a href="http://app.test/es/invite?token=e2e-secret-token">Únete</a></p>',
+      log: { tenantId: row!.tenant_id, kind: 'invitation' },
+    });
   } finally {
     await db.close();
   }
@@ -561,6 +588,20 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     // Not the sign-in or the company's creation, which belong to the other tab.
     await expect(log).not.toContainText('inició sesión');
     await look(page, 'activity-operations');
+
+    // Correos enviados: the invitation as sent, its single-use link hidden (ADR-065).
+    await logAnEmail(email, 'Te invitaron a una empresa');
+    await page.goto('/es/emails');
+    const emails = page.getByRole('table', { name: 'Correos enviados' });
+    await expect(emails).toContainText('invitee@example.com');
+    await expect(emails).toContainText('Registrado (local)');
+    await look(page, 'emails');
+    await emails.getByRole('link', { name: 'Te invitaron a una empresa', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Te invitaron a una empresa' })).toBeVisible();
+    const frame = page.frameLocator('iframe[title="Contenido del correo"]');
+    await expect(frame.getByRole('link', { name: 'Únete' })).toBeVisible();
+    expect(await page.locator('iframe').getAttribute('srcdoc')).not.toContain('e2e-secret-token');
+    await look(page, 'email');
   });
 
   test('sets the tax details and where the company issues from (FR-ONB-3, FR-PLAN-3)', async ({

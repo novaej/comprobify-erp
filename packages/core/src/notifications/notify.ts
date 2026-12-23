@@ -139,6 +139,7 @@ export async function notify(
     for (const { member } of emailed) {
       const locale = member.locale === 'en' ? 'en' : 'es';
       await deps.jobs.enqueue(tx, 'email.send', {
+        tenantId: input.tenantId,
         to: member.email,
         locale,
         template: spec.emailTemplate!,

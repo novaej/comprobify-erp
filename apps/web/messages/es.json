@@ -222,7 +222,8 @@
     "reports": "Reportes",
     "newOrganization": "Nueva empresa",
     "help": "Ayuda",
-    "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva"
+    "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva",
+    "emails": "Correos"
   },
   "shell": {
     "sandboxTitle": "Estás en el ambiente de pruebas",
@@ -627,6 +628,67 @@
     "whoseLabel": "De quién",
     "whoseAll": "Todos los usuarios",
     "whoseMine": "Solo mi actividad"
+  },
+  "emailLog": {
+    "title": "Correos enviados",
+    "description": "Los correos que Comprobify envió para esta empresa: avisos a sus miembros, invitaciones, comprobantes a compradores y órdenes a proveedores. El contenido se guarda {bodyDays} días; el registro, {years} años.",
+    "emptyTitle": "Aún no hay correos",
+    "empty": "Aquí aparecerá cada correo que se envíe para esta empresa.",
+    "noMatchesTitle": "Sin resultados",
+    "noMatches": "Ningún correo coincide con la búsqueda o los filtros.",
+    "pagination": "Páginas de correos",
+    "filters": {
+      "search": "Buscar por destinatario o asunto",
+      "outcome": "Resultado",
+      "allOutcomes": "Todos los resultados",
+      "group": "Tipo",
+      "allGroups": "Todos los tipos",
+      "from": "Desde",
+      "to": "Hasta",
+      "clear": "Quitar filtros"
+    },
+    "table": {
+      "subject": "Asunto",
+      "recipient": "Destinatario",
+      "status": "Estado",
+      "date": "Fecha",
+      "open": "Abrir el correo {subject}"
+    },
+    "outcomes": {
+      "SENT": "Enviado",
+      "LOGGED": "Registrado (local)",
+      "SKIPPED": "No enviado: correo apagado",
+      "FAILED": "Falló"
+    },
+    "deliveries": {
+      "DELIVERED": "Entregado",
+      "BOUNCED": "Rebotado",
+      "COMPLAINED": "Marcado como spam"
+    },
+    "groups": {
+      "DOCUMENT": "Comprobantes a compradores",
+      "ORDER": "Órdenes a proveedores",
+      "INVITATION": "Invitaciones",
+      "NOTICE": "Avisos a miembros"
+    },
+    "kinds": {
+      "documentCopy": "Comprobante al comprador",
+      "purchaseOrder": "Orden de compra al proveedor"
+    },
+    "detail": {
+      "back": "Correos enviados",
+      "summary": "Envío",
+      "outcome": "Resultado",
+      "delivery": "Entrega",
+      "noDelivery": "Sin confirmación",
+      "attachments": "Adjuntos",
+      "openDocument": "Ver el comprobante",
+      "openOrder": "Ver la orden",
+      "body": "Contenido",
+      "bodyHint": "Como se envió. Los enlaces de un solo uso aparecen ocultos.",
+      "frame": "Contenido del correo",
+      "cleared": "El contenido se borró: se guarda {days} días."
+    }
   },
   "goLive": {
     "title": "Pasar {organization} a producción",
@@ -1145,7 +1207,9 @@
     "importBulkBatch": "Importar facturas de un CSV",
     "adminJobs": "Trabajos",
     "adminActivity": "Registro de administración",
-    "adminExchanges": "Respuestas del SRI"
+    "adminExchanges": "Respuestas del SRI",
+    "emails": "Correos enviados",
+    "email": "Correo"
   },
   "adminNav": {
     "title": "Administración",
@@ -4231,7 +4295,8 @@
     "receivables": "Cuentas por cobrar",
     "inventory": "Inventario",
     "valuation": "Valoración",
-    "product": "Producto"
+    "product": "Producto",
+    "emails": "Correos enviados"
   },
   "listPager": {
     "previous": "Anterior",

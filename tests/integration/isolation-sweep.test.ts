@@ -29,6 +29,7 @@ import {
   setIssuePointAccess,
   type CreatedOrganization,
   type Jobs,
+  withEmailLog,
 } from '@comprobify/core';
 import { createTestP12, testRuc } from '@comprobify/core/testing';
 import { schema, type Database } from '@comprobify/db';
@@ -321,6 +322,14 @@ describe('isolation sweep over every tenant table', () => {
           enabled: false,
         });
       });
+      // The buyer's copy of the document, through the email log's own wrapper (ADR-065).
+      await withEmailLog({ send: () => Promise.resolve('sent') }, db, testLogger()).send({
+        to: 'buyer@example.com',
+        subject: 'Factura',
+        text: 'Factura',
+        html: '<p>Factura</p>',
+        log: { tenantId, kind: 'documentCopy', documentId: document.id },
+      });
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
         const { rows } = await executeSql<{ id: string }>(
@@ -402,6 +411,7 @@ describe('isolation sweep over every tenant table', () => {
         'document_templates',
         'document_versions',
         'document_packs',
+        'email_log',
         'documents',
         'invitations',
         'issue_point_document_types',

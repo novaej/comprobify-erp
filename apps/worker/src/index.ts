@@ -14,6 +14,7 @@ import {
   registerHandlers,
   systemClock,
   withCallLog,
+  withEmailLog,
   withRedirect,
   withTestBanner,
 } from '@comprobify/core';
@@ -62,8 +63,10 @@ if (env.EMAIL_REDIRECT_TO) {
   logger.warn('Every email goes to the test recipient', { event: 'email.redirected' });
 }
 if (env.APP_ENV !== 'production') emailProvider = withTestBanner(emailProvider, env.APP_ENV);
-// Outermost: one line per email, whatever the layers above did to it (ADR-060).
+// One line per email, whatever the layers above did to it (ADR-060).
 emailProvider = withCallLog(emailProvider, logger, provider);
+// Outermost: a company's email goes in its email log as the app asked for it (ADR-065).
+emailProvider = withEmailLog(emailProvider, db, logger);
 
 // ADR-014: the mock answers like SRI; the env refuses it in production.
 const sri = env.SRI_MOCK_MODE

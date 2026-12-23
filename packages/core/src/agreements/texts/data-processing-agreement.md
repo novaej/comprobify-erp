@@ -67,7 +67,7 @@ El Encargado notificará al Responsable con al menos treinta (30) días de antel
 
 ## 8. Retención, supresión y devolución
 
-El Servicio almacena los datos de los titulares en los comprobantes electrónicos, con los metadatos de su firma, transmisión y autorización, y en los catálogos y datos de operación descritos en la sección 3. Fuera de ellos, el Servicio no almacena datos de los titulares del Responsable, salvo los registros de envío de correos, que se conservan según la política de Mailgun.
+El Servicio almacena los datos de los titulares en los comprobantes electrónicos, con los metadatos de su firma, transmisión y autorización, y en los catálogos y datos de operación descritos en la sección 3. Fuera de ellos, el Servicio no almacena datos de los titulares del Responsable, salvo el registro de los correos que el Servicio envía por cuenta del Responsable, cuyo contenido se conserva noventa (90) días y su destinatario, asunto, adjuntos y resultado dos (2) años, y los registros de entrega de Mailgun, que se conservan según su política.
 
 **Comprobantes autorizados.** Los datos contenidos en comprobantes electrónicos están sujetos al período de conservación obligatorio de la normativa tributaria ecuatoriana, en particular el Código Tributario y el Reglamento de Comprobantes de Venta, Retención y Documentos Complementarios. **Durante ese período (siete (7) años, el mayor de los previstos en el Art. 55 del Código Tributario), el Encargado no eliminará estos datos, incluso ante una solicitud del Responsable**, en aplicación de la limitación del derecho de supresión por obligación legal prevista en la LOPDP.
 

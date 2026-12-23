@@ -44,6 +44,7 @@ Still drafts, so these join v2 rather than a v3:
 
 - Privacy Policy section 8: in-app notifications are kept 180 days, and the activity log 2 years for the account (sign-ins, members, settings, certificate, plan, payments) and 7 for operations (ADR-064). Section 7 (the activity log) says the same.
 - Privacy Policy section 2 and DPA section 3: a guía's carrier includes the vehicle's plate, which can identify a person.
+- The email log (ADR-065): Privacy Policy section 2 lists the emails sent for the company with their content, masked single-use links and who reads them; section 8 and DPA section 8 give its periods, 90 days for the content and 2 years for the rest, with Mailgun's own records apart.
 
 ## What the texts rely on
 
@@ -60,6 +61,7 @@ A change to any of these is a change to the texts, in the same piece of work (`d
 | Files (proofs, logos) are in the database | `payment_proofs`, `tenant_logos` |
 | The retention periods | `RETENTION` in `packages/core/src/kernel/retention.ts`, tabled in `docs/legal/retention.md` |
 | Notifications and the activity log are deleted after their periods, and only then | `app_prune_notifications`, `app_prune_audit_events` (migration 0081, ADR-064), which refuse a more recent cutoff |
+| The email log keeps content 90 days and rows 2 years, single-use links masked, platform emails not stored | `withEmailLog` and `maskTokens` (`packages/core/src/email/log.ts`), `pruneEmailLog`, `app_prune_email_log` and the `email_log_protect` trigger (migration 0082, ADR-065) |
 | The billing rules | `BILLING_DAYS`, `NOTICE_DAYS`, `YEARLY_MONTHS`; ADR-027 to ADR-035 |
 | No analytics or ad cookies | Nothing in `apps/web` loads one |
 | Servers in the United States | `region = "nyc1"` in `infra/terraform/environments/production/` |

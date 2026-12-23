@@ -48,6 +48,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `email.logged` | `info` | Local only: the email written to the log instead of sent. |
 | `email.off` | `warn` | The worker started with email off: nothing is sent. |
 | `email.redirected` | `warn` | The worker started sending every email to one test address. |
+| `email.log_failed` | `warn` | A company’s email went to the provider but its email log row was not written. |
 | `documents.sequential_taken` | `error` | SRI says the document’s number is already registered (code 45). |
 | `documents.authorization_overdue` | `warn` | Every 15 minutes, a company has documents with no SRI answer 24 hours after reception. |
 | `documents.reissued` | `info` | A document was re-issued with today’s date. |
@@ -58,6 +59,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `retention.sri_raw_cleared` | `info` | At 03:30, when it cleared SRI’s raw answers past their retention. |
 | `retention.notifications_pruned` | `info` | At 03:30, when it deleted in-app notifications past their retention. |
 | `retention.audit_pruned` | `info` | At 03:30, when it deleted activity past its category’s retention. |
+| `retention.email_log_pruned` | `info` | At 03:30, when it cleared email bodies or deleted email log rows past their retention. |
 | `bulk.item_failed` | `info` | One invoice of a batch was refused, with the reason’s code. |
 | `bulk.batch_completed` | `info` | A batch finished every item. |
 | `bulk.items_requeued` | `warn` | Batch items that lost their job were queued again. |

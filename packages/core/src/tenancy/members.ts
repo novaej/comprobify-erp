@@ -282,6 +282,7 @@ export async function inviteMember(
       expiresAt: new Date(now.getTime() + INVITATION_DAYS * 86_400_000),
     });
     await deps.jobs.enqueue(tx, 'email.send', {
+      tenantId: pair.realTenantId,
       to: input.email,
       locale: input.locale,
       template: 'invitation',

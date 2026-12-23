@@ -17,7 +17,8 @@ export type BackKey =
   | 'receivables'
   | 'inventory'
   | 'valuation'
-  | 'product';
+  | 'product'
+  | 'emails';
 
 // What a path is, by its segments: a list, or one record of it.
 function keyOf(segments: string[]): BackKey | null {
@@ -41,6 +42,8 @@ function keyOf(segments: string[]): BackKey | null {
       return next === undefined ? 'purchaseOrders' : record ? 'purchaseOrder' : null;
     case 'receivables':
       return next === undefined ? 'receivables' : null;
+    case 'emails':
+      return next === undefined ? 'emails' : null;
     case 'inventory':
       return next === undefined
         ? 'inventory'

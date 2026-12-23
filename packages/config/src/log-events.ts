@@ -100,6 +100,10 @@ export const LOG_EVENTS = {
     levels: ['warn'],
     when: 'The worker started sending every email to one test address.',
   },
+  'email.log_failed': {
+    levels: ['warn'],
+    when: 'A company’s email went to the provider but its email log row was not written.',
+  },
 
   // Documents and SRI
   'documents.sequential_taken': {
@@ -135,6 +139,10 @@ export const LOG_EVENTS = {
   'retention.audit_pruned': {
     levels: ['info'],
     when: 'At 03:30, when it deleted activity past its category’s retention.',
+  },
+  'retention.email_log_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it cleared email bodies or deleted email log rows past their retention.',
   },
   'bulk.item_failed': {
     levels: ['info'],

@@ -14,7 +14,7 @@ import {
   watchQuota,
 } from './documents';
 import { completeBatches, feedBatches, processItem } from './bulk';
-import { loadCopy, sendEmailHandler, type EmailProvider } from './email';
+import { loadCopy, pruneEmailLog, sendEmailHandler, type EmailProvider } from './email';
 import { createRateLimiter, pruneIdentityTables } from './identity';
 import { verifyStockLevels } from './inventory';
 import { heartbeatHandler, type Jobs } from './jobs';
@@ -84,6 +84,7 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     await pruneSriRaw({ db: deps.db, clock, logger });
     await pruneNotifications({ db: deps.db, clock, logger });
     await pruneAuditEvents({ db: deps.db, clock, logger });
+    await pruneEmailLog({ db: deps.db, clock, logger });
   });
   await jobs.work('identity.prune', async (job) => {
     const now = () => clock.now();
