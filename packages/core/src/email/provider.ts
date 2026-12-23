@@ -1,4 +1,5 @@
 import type { Logger } from '@comprobify/config/logger';
+import type { EmailLogKind } from '@comprobify/db';
 
 export type EmailAttachment = { filename: string; content: Buffer; contentType: string };
 
@@ -18,6 +19,15 @@ export type EmailMessage = {
   sender?: 'documents';
   // For the notes the redirect and the staging banner add.
   locale?: 'es' | 'en';
+  // An email for a company: written to its email log (ADR-065). Absent for the platform's own.
+  log?: EmailLogTag;
+};
+
+export type EmailLogTag = {
+  tenantId: string;
+  kind: EmailLogKind;
+  documentId?: string;
+  purchaseOrderId?: string;
 };
 
 // What happened, so a document's timeline never claims an email that wasn't sent.

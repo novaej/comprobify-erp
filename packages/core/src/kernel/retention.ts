@@ -10,4 +10,7 @@ export const RETENTION = {
   // The activity log by category (ADR-041, ADR-064): who the company is and who can do what,
   // and what the business did, which backs its documents for the tax period.
   auditYears: { account: 2, operations: 7 },
+  // The email log (ADR-065): what an email said is cleared sooner than the row that says it went.
+  emailBodyDays: 90,
+  emailLogYears: 2,
 } as const;

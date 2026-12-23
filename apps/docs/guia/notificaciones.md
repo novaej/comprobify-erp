@@ -25,3 +25,9 @@ En **Notificaciones**, elige para cada tipo de aviso si lo recibes en la aplicac
 
 - **Documentos autorizados** viene desactivado: actívalo si quieres un aviso cuando el SRI autoriza tus comprobantes. Llega uno por minuto con la cuenta, no uno por comprobante.
 - **Cambio de precio** no se puede desactivar.
+
+## Correos enviados
+
+El propietario y los administradores ven en **Correos enviados** cada correo que Comprobify envió para la empresa: los avisos a sus miembros, las invitaciones, los comprobantes a compradores y las órdenes de compra a proveedores. Busca por destinatario o asunto y filtra por resultado, tipo y fechas. Al abrir uno lo ves tal como se envió; los enlaces de un solo uso, como el de una invitación, aparecen ocultos.
+
+El contenido de cada correo se guarda 90 días; el registro de a quién se envió, con su asunto y resultado, 2 años. Para enviar otra vez un comprobante al comprador, usa **Reenviar al comprador** en el comprobante.

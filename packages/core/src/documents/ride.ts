@@ -157,6 +157,7 @@ export async function emailDocument(
       },
     ],
     variables: { 'document-id': row.id, 'tenant-id': row.tenantId },
+    log: { tenantId: row.tenantId, kind: 'documentCopy', documentId: row.id },
   });
 
   // EMAIL_PROVIDER=none: nothing went out, so the timeline says nothing.

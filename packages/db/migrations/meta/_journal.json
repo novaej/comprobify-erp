@@ -575,6 +575,13 @@
       "when": 1798036593790,
       "tag": "0081_retention_prune",
       "breakpoints": true
+    },
+    {
+      "idx": 82,
+      "version": "7",
+      "when": 1798048339355,
+      "tag": "0082_email_log",
+      "breakpoints": true
     }
   ]
 }

@@ -12,8 +12,24 @@ export {
   withRedirect,
   withTestBanner,
 } from './provider';
+export {
+  EMAIL_LOG_GROUPS,
+  EMAIL_LOG_PAGE_SIZE,
+  EMAIL_LOG_SORTS,
+  EMAIL_OUTCOMES,
+  EMAIL_DELIVERY_STATUSES,
+  emailLogDetail,
+  emailLogFilters,
+  emailLogGroupOf,
+  listEmailLog,
+  maskTokens,
+  pruneEmailLog,
+  withEmailLog,
+} from './log';
+export type { EmailLogDetail, EmailLogFilters, EmailLogGroup, EmailLogRow } from './log';
 export type {
   EmailAttachment,
+  EmailLogTag,
   EmailMessage,
   EmailProvider,
   MailgunOptions,
@@ -39,6 +55,8 @@ export type {
 
 // The email.send job payload. The URL may hold a token; jobs are purged by pg-boss retention.
 export const sendEmailPayload = z.object({
+  // The company it is for, so it goes in that company's email log (ADR-065).
+  tenantId: z.uuid().optional(),
   to: z.email(),
   locale: emailLocale,
   template: emailTemplate,
@@ -72,9 +90,12 @@ export function sendEmailHandler(
   logger?: Pick<Logger, 'info'>,
 ) {
   return async (job: { data: SendEmailPayload }): Promise<void> => {
-    const { to, locale, template, params, copy } = job.data;
+    const { tenantId, to, locale, template, params, copy } = job.data;
     const text = copy ?? (resolve ? await resolve(template, locale) : undefined);
-    const result = await provider.send(renderEmail(template, locale, to, params, text));
+    const result = await provider.send({
+      ...renderEmail(template, locale, to, params, text),
+      ...(tenantId ? { log: { tenantId, kind: template } } : {}),
+    });
     // What became of it, without the address: 'sent' means the provider took it, so a missing
     // email is then a delivery matter (spam, a sandbox's authorized recipients), not ours.
     logger?.info(`Email ${template}: ${result}`, { event: 'email.sent' });

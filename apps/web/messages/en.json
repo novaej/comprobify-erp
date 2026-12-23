@@ -222,7 +222,8 @@
     "reports": "Reports",
     "newOrganization": "New company",
     "help": "Help",
-    "helpLabel": "Help: the user guide, in a new tab"
+    "helpLabel": "Help: the user guide, in a new tab",
+    "emails": "Emails"
   },
   "shell": {
     "sandboxTitle": "You're in the test environment",
@@ -627,6 +628,67 @@
     "whoseLabel": "Whose",
     "whoseAll": "All users",
     "whoseMine": "Only my activity"
+  },
+  "emailLog": {
+    "title": "Emails sent",
+    "description": "The emails Comprobify sent for this company: notices to its members, invitations, documents to buyers and orders to providers. What they said is kept {bodyDays} days; the record, {years} years.",
+    "emptyTitle": "No emails yet",
+    "empty": "Each email sent for this company will appear here.",
+    "noMatchesTitle": "No results",
+    "noMatches": "No email matches the search or filters.",
+    "pagination": "Email pages",
+    "filters": {
+      "search": "Search by recipient or subject",
+      "outcome": "Outcome",
+      "allOutcomes": "All outcomes",
+      "group": "Kind",
+      "allGroups": "All kinds",
+      "from": "From",
+      "to": "To",
+      "clear": "Clear filters"
+    },
+    "table": {
+      "subject": "Subject",
+      "recipient": "Recipient",
+      "status": "Status",
+      "date": "Date",
+      "open": "Open the email {subject}"
+    },
+    "outcomes": {
+      "SENT": "Sent",
+      "LOGGED": "Logged (local)",
+      "SKIPPED": "Not sent: email off",
+      "FAILED": "Failed"
+    },
+    "deliveries": {
+      "DELIVERED": "Delivered",
+      "BOUNCED": "Bounced",
+      "COMPLAINED": "Marked as spam"
+    },
+    "groups": {
+      "DOCUMENT": "Documents to buyers",
+      "ORDER": "Orders to providers",
+      "INVITATION": "Invitations",
+      "NOTICE": "Notices to members"
+    },
+    "kinds": {
+      "documentCopy": "Document to the buyer",
+      "purchaseOrder": "Purchase order to the provider"
+    },
+    "detail": {
+      "back": "Emails sent",
+      "summary": "Sending",
+      "outcome": "Outcome",
+      "delivery": "Delivery",
+      "noDelivery": "Not confirmed",
+      "attachments": "Attachments",
+      "openDocument": "Open the document",
+      "openOrder": "Open the order",
+      "body": "Content",
+      "bodyHint": "As sent. Single-use links are hidden.",
+      "frame": "Email content",
+      "cleared": "The content was cleared: it is kept {days} days."
+    }
   },
   "goLive": {
     "title": "Take {organization} live",
@@ -1145,7 +1207,9 @@
     "importBulkBatch": "Import invoices from a CSV",
     "adminJobs": "Jobs",
     "adminActivity": "Admin log",
-    "adminExchanges": "SRI answers"
+    "adminExchanges": "SRI answers",
+    "emails": "Emails sent",
+    "email": "Email"
   },
   "adminNav": {
     "title": "Administration",
@@ -4231,7 +4295,8 @@
     "receivables": "Receivables",
     "inventory": "Inventory",
     "valuation": "Valuation",
-    "product": "Product"
+    "product": "Product",
+    "emails": "Emails sent"
   },
   "listPager": {
     "previous": "Previous",

@@ -70,3 +70,4 @@ export {
   type KeysetRequest,
 } from './keyset';
 export { RETENTION } from './retention';
+export { uuidv7 } from './ids';

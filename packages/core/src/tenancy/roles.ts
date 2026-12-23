@@ -33,6 +33,8 @@ export const PERMISSIONS = [
   'audit.read',
   // The second category of the activity log: what the business did (ADR-041).
   'audit.operations.read',
+  // The emails sent for the company, with what they said (ADR-065).
+  'emails.read',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -75,10 +77,20 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
     'reports.read',
   ],
   // The accountant reads what the business did, not who signed in or changed a role.
-  ACCOUNTANT: [...READS.filter((permission) => permission !== 'audit.read'), 'reports.export'],
+  // Nor the emails, which hold members' and buyers' addresses and what they were told.
+  ACCOUNTANT: [
+    ...READS.filter((permission) => !['audit.read', 'emails.read'].includes(permission)),
+    'reports.export',
+  ],
   VIEWER: READS.filter(
     (permission) =>
-      !['users.read', 'billing.read', 'audit.read', 'audit.operations.read'].includes(permission),
+      ![
+        'users.read',
+        'billing.read',
+        'audit.read',
+        'audit.operations.read',
+        'emails.read',
+      ].includes(permission),
   ),
 };
 

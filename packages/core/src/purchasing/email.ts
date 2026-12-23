@@ -202,6 +202,7 @@ export async function sendPurchaseOrderEmail(
         ...(replyTo ? { replyTo } : {}),
         attachments: [{ filename, content, contentType: 'application/pdf' }],
         variables: { 'purchase-order-id': job.orderId, 'tenant-id': job.tenantId },
+        log: { tenantId: job.tenantId, kind: 'purchaseOrder', purchaseOrderId: job.orderId },
       }),
     );
   }
