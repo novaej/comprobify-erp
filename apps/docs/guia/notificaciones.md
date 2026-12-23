@@ -28,6 +28,6 @@ En **Notificaciones**, elige para cada tipo de aviso si lo recibes en la aplicac
 
 ## Correos enviados
 
-El propietario y los administradores ven en **Correos enviados** cada correo que Comprobify envió para la empresa: los avisos a sus miembros, las invitaciones, los comprobantes a compradores y las órdenes de compra a proveedores. Busca por destinatario o asunto y filtra por resultado, tipo y fechas. Al abrir uno lo ves tal como se envió; los enlaces de un solo uso, como el de una invitación, aparecen ocultos.
+El propietario y los administradores ven en **Correos enviados** cada correo que Comprobify envió para la empresa: los avisos a sus miembros, las invitaciones, los comprobantes a compradores y las órdenes de compra a proveedores. Busca por destinatario o asunto y filtra por resultado, tipo y fechas. Al abrir uno lo ves tal como se envió; los enlaces de un solo uso, como el de una invitación, aparecen ocultos. Cuando el proveedor de correo lo confirma, cada correo dice también si fue **Entregado**, **Rebotado** (la dirección no existe o lo rechazó) o **Marcado como spam**. En un comprobante, ese estado aparece junto al correo del comprador.
 
 El contenido de cada correo se guarda 90 días; el registro de a quién se envió, con su asunto y resultado, 2 años. Para enviar otra vez un comprobante al comprador, usa **Reenviar al comprador** en el comprobante.

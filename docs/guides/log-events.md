@@ -49,6 +49,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `email.off` | `warn` | The worker started with email off: nothing is sent. |
 | `email.redirected` | `warn` | The worker started sending every email to one test address. |
 | `email.log_failed` | `warn` | A company’s email went to the provider but its email log row was not written. |
+| `email.webhook` | `info`, `warn` | Each event Mailgun posts: applied to an email, or ignored; `warn` when its signature or shape is refused. |
 | `documents.sequential_taken` | `error` | SRI says the document’s number is already registered (code 45). |
 | `documents.authorization_overdue` | `warn` | Every 15 minutes, a company has documents with no SRI answer 24 hours after reception. |
 | `documents.reissued` | `info` | A document was re-issued with today’s date. |

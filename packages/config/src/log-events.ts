@@ -104,6 +104,10 @@ export const LOG_EVENTS = {
     levels: ['warn'],
     when: 'A company’s email went to the provider but its email log row was not written.',
   },
+  'email.webhook': {
+    levels: ['info', 'warn'],
+    when: 'Each event Mailgun posts: applied to an email, or ignored; `warn` when its signature or shape is refused.',
+  },
 
   // Documents and SRI
   'documents.sequential_taken': {

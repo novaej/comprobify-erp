@@ -26,6 +26,8 @@ export {
   pruneEmailLog,
   withEmailLog,
 } from './log';
+export { documentEmailDelivery, mailgunSignatureValid, recordMailgunEvent } from './webhook';
+export type { MailgunOutcome } from './webhook';
 export type { EmailLogDetail, EmailLogFilters, EmailLogGroup, EmailLogRow } from './log';
 export type {
   EmailAttachment,

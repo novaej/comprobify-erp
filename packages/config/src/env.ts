@@ -225,6 +225,9 @@ export const webEnvSchema = z
       .optional(),
     CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
     WEB_DATABASE_CONNECTIONS: connections(3, 8),
+    // Mailgun's "HTTP webhook signing key" (Sending → Webhooks), which signs each delivery event
+    // (ADR-066). Unset, the webhook answers 404 and the email log shows no delivery.
+    MAILGUN_WEBHOOK_SIGNING_KEY: z.string().min(16).optional(),
     ...payphoneShape,
     ...bankShape,
   })
