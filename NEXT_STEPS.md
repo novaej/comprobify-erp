@@ -9,6 +9,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner, or a lawyer: approve the legal texts and answer the open questions in [docs/legal/review-notes.md](docs/legal/review-notes.md); then set `AGREEMENTS_ENABLED=true` and the operator details.
 - [ ] Before `AGREEMENTS_ENABLED=true`: a way to anonymize one client or provider on request, which the texts promise (open question 1 in `docs/legal/review-notes.md`): a runbook with the SQL, or an action in the platform area.
 - [ ] Public legal pages (privacy policy, terms, DPA) in the `(marketing)` area, linked from the footer, once the legal texts are approved. Mailgun's request below asks for the privacy policy's address.
+- [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: the real prices, pack sizes and plan limits in place of the placeholders (platform area: Precios, Planes), the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-027, ADR-033).
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).

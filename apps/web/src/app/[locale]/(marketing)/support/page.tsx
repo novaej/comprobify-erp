@@ -2,6 +2,7 @@ import { Mail, MessageCircle } from 'lucide-react';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EmptyState } from '@/components/empty-state';
+import { publicPageMetadata } from '@/lib/seo';
 import { getRuntime } from '@/server/runtime';
 
 export async function generateMetadata({
@@ -11,7 +12,10 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'support' });
-  return { title: t('title'), description: t('description') };
+  return publicPageMetadata(locale, '/support', {
+    title: t('title'),
+    description: t('description'),
+  });
 }
 
 const CARD =
