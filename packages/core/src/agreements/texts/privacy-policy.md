@@ -1,113 +1,165 @@
 # Política de Privacidad — Comprobify
 
-Esta Política de Privacidad describe cómo **{{operador.nombre}}**, persona natural con RUC **{{operador.ruc}}**, titular de la plataforma Comprobify ("Comprobify", "nosotros") trata los datos personales en el contexto de la prestación del servicio de facturación electrónica y gestión empresarial (ERP), en cumplimiento de la Ley Orgánica de Protección de Datos Personales de la República del Ecuador (la "LOPDP").
+Esta Política de Privacidad describe cómo **{{operador.nombre}}**, persona natural con RUC **{{operador.ruc}}**, titular de la plataforma Comprobify ("Comprobify", "nosotros"), trata los datos personales en la prestación de su servicio de facturación electrónica y gestión empresarial (ERP) (el "Servicio"), en cumplimiento de la Ley Orgánica de Protección de Datos Personales de la República del Ecuador (la "LOPDP") y su Reglamento.
+
+El Servicio comprende la aplicación web, los procesos que la acompañan (envío de comprobantes al SRI, correos, tareas programadas) y, cuando estén disponibles, sus integraciones: la interfaz de programación (API), las notificaciones a sistemas del Cliente (webhooks) y la conexión con asistentes de inteligencia artificial. El sitio público y el sitio de documentación de Comprobify no requieren cuenta y no recogen datos personales más allá de los técnicos descritos en la sección 6.
 
 ## 1. Roles: quién es responsable de qué
 
 Es importante distinguir dos roles, porque determinan quién decide qué se hace con los datos:
 
-- **El Cliente (la persona natural o jurídica que usa Comprobify) es el Responsable del Tratamiento** de los datos de sus propios compradores/clientes finales. Es el Cliente quien decide qué datos de comprador se incluyen en cada comprobante y con qué finalidad.
-- **Comprobify actúa como Encargado del Tratamiento** respecto de esos datos: los procesamos únicamente para generar, firmar y transmitir comprobantes electrónicos por instrucción del Cliente, y no los utilizamos para ningún fin propio (marketing, perfilamiento, venta a terceros, etc.), salvo cuando sea estrictamente necesario para la seguridad del Servicio, prevención de fraude, cumplimiento de obligaciones legales, o resolución de incidencias.
+- **El Cliente (la persona natural o jurídica que usa Comprobify) es el Responsable del Tratamiento** de los datos personales de terceros que ingresa al Servicio para operar su negocio: sus compradores, los destinatarios y transportistas de sus guías de remisión, sus proveedores y las demás personas que figuren en sus comprobantes, catálogos y operaciones. Es el Cliente quien decide qué datos se incluyen y con qué finalidad.
+- **Comprobify actúa como Encargado del Tratamiento** respecto de esos datos: los procesa únicamente para prestar el Servicio por instrucción del Cliente, y no los utiliza para ningún fin propio (marketing, perfilamiento, venta a terceros u otros), salvo cuando sea estrictamente necesario para la seguridad del Servicio, la prevención de fraude, el cumplimiento de obligaciones legales o la resolución de incidencias. Este tratamiento se rige además por el Acuerdo de Procesamiento de Datos ("DPA").
 
-Para los datos del propio Cliente (su cuenta, su correo, su certificado de firma), Comprobify es el Responsable del Tratamiento.
+**Comprobify es el Responsable del Tratamiento** de los datos de las cuentas de usuario (de quien registra la empresa y de cada usuario que el Cliente invita), de sus sesiones y de la seguridad del acceso, de la relación comercial con el Cliente (suscripción, pagos y las facturas que Comprobify le emite) y de la evidencia de aceptación de estos documentos.
 
-## 2. Qué datos recopilamos
+## 2. Qué datos tratamos
 
 | Dato | De quién | Por qué |
 |---|---|---|
-| Correo electrónico, RUC, razón social del Cliente | Del Cliente (titular de la cuenta) | Identificación de la cuenta, comunicaciones operativas (verificación, facturación, alertas) |
-| Datos contenidos en los comprobantes electrónicos, incluyendo RUC/cédula, nombre, dirección, correo electrónico, teléfono, y demás campos exigidos por la normativa del SRI según el tipo de comprobante | Del Cliente, por instrucción suya | Requisito legal del SRI para la emisión válida de comprobantes electrónicos |
-| Nombre comercial, direcciones (matriz y sucursal) y logotipo opcional del emisor | Del Cliente | Se imprimen en los comprobantes electrónicos y en su representación impresa (RIDE), según lo exige el SRI o lo decide el Cliente |
-| Clave privada de firma (cifrada con AES-256-GCM) y certificado digital (.p12) | Del Cliente | Almacenados únicamente para prestar el servicio de firma electrónica (XAdES-BES) solicitado por el Cliente, requerido por el SRI |
-| Dirección IP y user-agent del Cliente | Del Cliente | Evidencia de aceptación al aceptar los Términos de Servicio, la Política de Privacidad o el DPA (ver sección de Registros) |
-| Nombre, correo electrónico, contraseña (almacenada como hash, nunca en texto plano), rol y, si la activa, la configuración de verificación en dos pasos (cifrada) de cada usuario que el Cliente invita | Del Cliente y de cada usuario | Gestionar el acceso y los permisos de cada usuario dentro de la cuenta del Cliente |
-| Datos de los clientes y proveedores del Cliente, su catálogo de productos o servicios, inventario, órdenes de compra y de venta, y demás datos de operación que el Cliente ingresa | Del Cliente | Prestar las funciones de gestión empresarial del Servicio por instrucción del Cliente |
-| Comprobante de pago por transferencia bancaria, o datos de la transacción cuando el pago se realiza con tarjeta (marca de la tarjeta, últimos dígitos, código de autorización e identificador de la transacción asignado por el procesador de pagos) | Del Cliente, o del procesador de pagos según el medio de pago utilizado | Verificación del pago de la suscripción, conciliación contable y atención de reclamos o reversos |
+| Nombre, correo electrónico, contraseña (almacenada solo como hash, nunca en texto plano), idioma preferido y, si el usuario la activa, la configuración de verificación en dos pasos (cifrada) | De cada usuario | Crear y proteger la cuenta, identificar al usuario y enviarle las comunicaciones del Servicio |
+| Dirección IP, navegador y dispositivo (user-agent), fechas de inicio y de última actividad de cada sesión, y los dispositivos que el usuario decide recordar | De cada usuario | Mantener la sesión, cerrarla por inactividad y proteger la cuenta (secciones 5 y 6) |
+| Rol de cada usuario en la empresa, los puntos de emisión a los que se limita y las invitaciones enviadas (correo del invitado) | Del Cliente | Gestionar quién accede a qué dentro de la cuenta del Cliente |
+| RUC, razón social, nombre comercial, direcciones de la matriz y de los establecimientos, datos tributarios, logotipo opcional y configuración de la empresa | Del Cliente | Identificar a la empresa, emitir sus comprobantes y su representación impresa (RIDE) |
+| Certificado de firma electrónica (.p12), con su clave privada cifrada, y los datos del certificado (titular, emisor, vigencia) | Del Cliente | Firmar electrónicamente (XAdES-BES) los comprobantes que el Cliente emite, como exige el SRI |
+| Datos de los comprobantes electrónicos: identificación (RUC, cédula o pasaporte), nombre o razón social, dirección, correo electrónico y teléfono del comprador, y los datos de destinatarios, transportistas y proveedores que el tipo de comprobante exija, además de los campos de texto libre que el Cliente utilice | Del Cliente, por instrucción suya | Generar, firmar, transmitir y conservar comprobantes válidos ante el SRI |
+| Catálogos de clientes y proveedores, catálogo de productos o servicios, inventario, órdenes de compra y de venta, cobros recibidos, cargas de facturación masiva y demás datos de operación | Del Cliente | Prestar las funciones de gestión empresarial del Servicio por instrucción del Cliente |
+| Correos enviados por instrucción del Cliente (la copia del comprobante para el comprador, la orden de compra para el proveedor): destinatario, asunto, adjuntos y resultado del envío | Del Cliente | Entregar a terceros los documentos que el Cliente decide enviarles |
+| Comprobantes de pago por transferencia (archivos e identificador bancario) o, si el pago es con tarjeta, el importe, el estado, el código de autorización, la marca y los últimos dígitos de la tarjeta y el identificador de la transacción | Del Cliente, o del procesador de pagos | Verificar el pago de la suscripción, conciliarlo y atender reclamos o reversos |
+| RUC, razón social, dirección y correo electrónico del Cliente para la facturación de su suscripción | Del Cliente | Emitir a nombre del Cliente la factura electrónica de su suscripción, como exige la normativa tributaria |
+| Registro de actividad: qué usuario realizó cada acción relevante sobre la cuenta, la empresa y sus operaciones, y cuándo | Del Cliente y de cada usuario | Trazabilidad, seguridad y atención de incidencias (sección 6) |
+| Notificaciones en la aplicación y preferencias de notificación de cada usuario | De cada usuario | Avisar de lo que requiere atención por el canal que el usuario elige |
+| Dirección IP, user-agent, fecha, usuario y copia exacta de cada documento legal aceptado | Del usuario que acepta en nombre del Cliente | Evidencia de la aceptación de los Términos de Servicio, esta Política y el DPA |
+| Cuando estén disponibles: claves de la API (almacenadas solo como hash), autorizaciones otorgadas a asistentes de inteligencia artificial, direcciones de notificación (webhooks) configuradas, el registro de sus entregas y el registro de uso de la API | Del Cliente | Prestar las integraciones del Servicio y protegerlas (secciones 4 a 6) |
 
-Cuando el Cliente paga su suscripción con tarjeta, Comprobify **no recibe, no transmite y no almacena en ningún momento el número completo de la tarjeta ni su código de seguridad**. Dichos datos se ingresan directamente en el formulario del procesador de pagos y no transitan por los sistemas de Comprobify.
+**Datos de tarjeta.** Cuando el Cliente paga con tarjeta, Comprobify **no recibe, no transmite y no almacena en ningún momento el número completo de la tarjeta ni su código de seguridad**. Esos datos se ingresan directamente en el formulario del procesador de pagos. De la respuesta del procesador, Comprobify conserva solo los datos indicados en la tabla; los datos de identificación del titular de la tarjeta que el procesador devuelva (correo, teléfono, documento) se descartan sin almacenarse.
 
-Los datos contenidos en el comprobante incluyen, cuando el Cliente los utiliza, los denominados "Campos Adicionales" (a nivel de comprobante) y "Detalles Adicionales" (a nivel de cada ítem), previstos por el esquema del SRI como campos de texto libre — su contenido es determinado libremente por el Cliente y puede incluir información adicional a la exigida por la normativa del SRI.
+**Campos de texto libre.** El esquema del SRI prevé "Campos Adicionales" (a nivel de comprobante) y "Detalles Adicionales" (a nivel de cada ítem) como texto libre. Su contenido lo decide el Cliente y puede incluir información distinta de la exigida por la normativa del SRI. El Cliente no debe incluir en ellos datos sensibles.
 
-**Datos de operación.** Además de los comprobantes, Comprobify almacena los datos que el Cliente ingresa para operar su negocio en el Servicio — catálogos de clientes y proveedores (con fines de reutilización en comprobantes, órdenes y compras), catálogo de productos o servicios, inventario, órdenes de compra y de venta —, así como otra información funcionalmente similar que se incorpore conforme evolucione el Servicio.
+**Copia de pruebas.** Cada empresa cuenta con una copia de pruebas para ensayar el Servicio en el ambiente de pruebas del SRI. Los datos que el Cliente ingresa en ella reciben el mismo tratamiento y protección que los de la empresa real. Al activar la empresa en producción, y si el Cliente lo elige, el Servicio copia a la empresa real los catálogos y plantillas de la copia de pruebas.
 
 ## 3. Base legal y finalidad
 
-Respecto de los datos del propio Cliente, el tratamiento se realiza para la ejecución de los Términos de Servicio entre Comprobify y el Cliente, que constituyen el contrato de servicio bajo el cual se presta el Servicio. Respecto de los datos del comprador, el tratamiento se realiza por instrucción directa del Cliente en su calidad de Responsable del Tratamiento, con la finalidad exclusiva de generar y transmitir comprobantes electrónicos válidos ante el SRI.
+- **Ejecución del contrato:** los Términos de Servicio, aceptados electrónicamente por el Cliente, son el contrato entre el Cliente y el Operador. Los datos de las cuentas de usuario, de la empresa, del certificado y de la suscripción se tratan para cumplirlo, es decir, para prestar el Servicio.
+- **Cumplimiento de obligaciones legales:** la emisión de las facturas de Comprobify al Cliente y la conservación de comprobantes y registros durante los plazos de la normativa tributaria.
+- **Interés legítimo:** la seguridad del Servicio, la prevención de fraude y abuso, y el diagnóstico de errores, con los datos mínimos descritos en las secciones 5 y 6.
+- **Instrucción del Responsable:** los datos de terceros que el Cliente ingresa se tratan por su instrucción, con la finalidad de prestarle el Servicio, conforme al DPA.
+- **Consentimiento:** solo para lo que se pida expresamente en el momento correspondiente; hoy, ningún tratamiento del Servicio depende de él.
+
+Comprobify envía a los usuarios las comunicaciones necesarias para el Servicio: verificación de la cuenta, restablecimiento de contraseña, invitaciones, avisos de facturación y de seguridad y cambios en estos documentos. Las demás notificaciones se configuran en las preferencias de cada usuario. Comprobify no envía publicidad sin consentimiento previo.
 
 ## 4. Con quién compartimos datos
 
-**Subencargados del tratamiento.** Los siguientes proveedores tratan datos personales por cuenta de Comprobify y conforme a sus instrucciones, según sus propios términos de servicio y compromisos de confidencialidad y seguridad:
+**Subencargados del tratamiento.** Estos proveedores tratan datos personales por cuenta de Comprobify, conforme a sus instrucciones y a sus propios compromisos de confidencialidad y seguridad:
 
-- **DigitalOcean** — infraestructura y alojamiento del Servicio (todos los Clientes).
-- **DigitalOcean Managed Postgres** — base de datos PostgreSQL del Servicio (todos los Clientes).
-- **Cloudflare** — proxy inverso, red de entrega de contenido (CDN) y protección contra ataques para el tráfico dirigido al Servicio; dicho tráfico atraviesa su red, por lo que su contenido puede ser procesado de forma transitoria durante el tránsito (todos los Clientes).
-- **Mailgun** — envío de correos transaccionales (verificación de cuenta, RIDE/PDF de comprobantes autorizados, notificaciones) (todos los Clientes).
-- **Sentry** — monitoreo de errores (configurado para minimizar el tratamiento de datos personales) (todos los Clientes).
-- **Betterstack** — plataforma de registro (logging) para monitoreo operativo y diagnóstico de errores; puede incluir la dirección IP de cada solicitud al Servicio, conforme a lo descrito en la sección 6 (todos los Clientes).
+| Proveedor | Para qué | Dónde |
+|---|---|---|
+| DigitalOcean | Servidores del Servicio, base de datos PostgreSQL y sus respaldos | Estados Unidos |
+| Cloudflare | Resolución de nombres (DNS), proxy inverso, red de entrega de contenido y protección contra ataques; aloja además el sitio de documentación. El tráfico hacia el Servicio atraviesa su red, por lo que su contenido puede tratarse de forma transitoria durante el tránsito | Red global |
+| Mailgun | Envío de los correos del Servicio y de los que el Cliente envía a sus compradores y proveedores | Estados Unidos |
+| Sentry | Monitoreo de errores, configurado para no recibir encabezados, cuerpos de las solicitudes ni direcciones IP (sección 6) | Estados Unidos |
+| Better Stack | Registros técnicos del Servicio (sección 6) y monitoreo de su disponibilidad | Estados Unidos |
 
-**Terceros que actúan como responsables independientes.** Los siguientes destinatarios no tratan datos por cuenta de Comprobify: determinan sus propios fines y medios en cumplimiento de obligaciones legales y regulatorias propias.
+**Terceros que actúan como responsables independientes.** Estos destinatarios no tratan datos por cuenta de Comprobify: determinan sus propios fines y medios en cumplimiento de sus obligaciones legales.
 
-- **SRI (Servicio de Rentas Internas)** — autoridad tributaria ecuatoriana receptora obligatoria por mandato legal; la transmisión de comprobantes electrónicos es exigida por la normativa tributaria aplicable (todos los Clientes).
-- **Payphone** — procesamiento de pagos con tarjeta de crédito o débito para el pago de la suscripción del Cliente, cuando el Cliente elige este medio de pago. Los datos de la tarjeta se ingresan directamente en el formulario de Payphone y no son recibidos ni almacenados por Comprobify. Comprobify recibe de Payphone únicamente el resultado de la transacción y los datos indicados en la sección 2. Payphone trata dichos datos como responsable independiente, conforme a su propia política de privacidad y a la normativa aplicable a los medios de pago (solo Clientes que pagan con tarjeta).
+- **SRI (Servicio de Rentas Internas):** autoridad tributaria, receptora obligatoria de los comprobantes electrónicos por mandato legal.
+- **Payphone:** procesa los pagos con tarjeta de la suscripción del Cliente, cuando el Cliente elige ese medio. Comprobify recibe de Payphone solo el resultado de la transacción y los datos indicados en la sección 2.
+- **Autoridades competentes:** cuando una ley o una orden de autoridad competente lo exija.
 
-Algunos de estos proveedores pueden procesar datos en servidores ubicados fuera del Ecuador. Dichas transferencias se realizan únicamente para la prestación del Servicio y bajo los compromisos de confidencialidad y seguridad propios de cada proveedor.
+**Destinatarios que el Cliente elige.** Cuando el Cliente lo decide, el Servicio entrega datos a quienes él indica: el correo de un comprador o de un proveedor y, cuando estén disponibles las integraciones, la dirección de notificación (webhook) que configure, las aplicaciones a las que entregue una clave de la API y los asistentes de inteligencia artificial que autorice. Esas entregas son instrucciones del Cliente. El proveedor de una aplicación o de un asistente que el Cliente elige no es subencargado de Comprobify: trata los datos conforme a sus propios términos y a la relación que tenga con el Cliente.
 
-No vendemos ni compartimos datos personales con terceros para fines comerciales o publicitarios.
+**Transferencias internacionales.** Los datos del Servicio se alojan y tratan fuera del Ecuador, principalmente en Estados Unidos, como se indica arriba. Esas transferencias se realizan solo para prestar el Servicio, con proveedores que mantienen medidas de seguridad apropiadas.
 
-Esta lista de proveedores puede actualizarse conforme evolucione la infraestructura del Servicio, garantizando en todo momento un nivel adecuado de protección de datos personales.
+No vendemos ni compartimos datos personales con terceros para fines comerciales o publicitarios. Comprobify avisará de los cambios en esta lista de proveedores conforme a la sección 12 y al DPA.
 
 ## 5. Medidas de seguridad
 
-- **Aislamiento de los datos a nivel de base de datos** mediante Row-Level Security (RLS) de PostgreSQL — las tablas con datos de cada empresa (comprobantes, catálogos, inventario, usuarios, firmas electrónicas y registros de actividad) están protegidas directamente en el motor de base de datos, no solo por la lógica de la aplicación. La protección es de falla cerrada: una consulta que no declare a qué empresa pertenece es rechazada con un error, no devuelve datos.
-- **Cifrado AES-256-GCM** de la clave privada de firma; la clave de cifrado se gestiona fuera de la base de datos.
-- **TLS** en todas las comunicaciones con el Servicio.
-- **Contraseñas almacenadas únicamente como hash**, nunca en texto plano, y **verificación en dos pasos** (código de una aplicación de autenticación) opcional para cada usuario, que la empresa puede exigir a todos sus miembros.
-- **Acceso administrativo** restringido mediante mecanismos de autenticación independientes de las credenciales de los Clientes.
-- **Enlaces de un solo uso que caducan** para verificar el correo electrónico, restablecer la contraseña y aceptar invitaciones; abrir un enlace no lo consume, solo confirmar la acción.
-- **Diseño anti-enumeración** en el registro y el restablecimiento de contraseña — una solicitud con un correo registrado o no registrado recibe la misma respuesta, de modo que estos flujos no puedan usarse para confirmar si un correo existe en el sistema.
-- **Limitación de tasa (rate limiting)** por correo electrónico y por dirección IP en el inicio de sesión, el registro, el restablecimiento de contraseña, la verificación y las invitaciones, y bloqueo temporal tras códigos de verificación en dos pasos incorrectos.
-- La cuenta de base de datos utilizada por la aplicación no tiene privilegios de superusuario, y las políticas de RLS están diseñadas para impedir su elusión desde la capa de aplicación.
+- **Aislamiento de los datos de cada empresa en la base de datos** mediante Row-Level Security (RLS) de PostgreSQL: las tablas con datos de cada empresa están protegidas en el propio motor de base de datos, no solo por la lógica de la aplicación. La protección es de falla cerrada: una consulta que no declara a qué empresa pertenece es rechazada con un error y no devuelve datos.
+- **Cuentas de base de datos con privilegios mínimos:** la aplicación no usa una cuenta de superusuario, no puede eludir las políticas de RLS ni borrar registros, y las tareas que necesitan ver varias empresas usan una cuenta separada que deja constancia de su motivo.
+- **Cifrado de la clave privada de firma** con AES-256-GCM. La clave de cifrado se guarda fuera de la base de datos y puede rotarse.
+- **Cifrado en tránsito y en reposo:** TLS en todas las comunicaciones con el Servicio, y la base de datos y sus respaldos cifrados en reposo por el proveedor.
+- **Contraseñas almacenadas solo como hash**, y **verificación en dos pasos** (código de una aplicación de autenticación) opcional para cada usuario, que la empresa puede exigir a todos sus miembros. Un usuario puede pedir que un dispositivo se recuerde por treinta (30) días; cerrar todas las sesiones, restablecer la contraseña o desactivar la verificación lo olvida.
+- **Cierre de sesión por inactividad**, con el plazo que fija cada empresa (de 5 minutos a 8 horas).
+- **Acceso de Comprobify a los datos del Cliente** limitado a lo necesario para soporte, verificación de pagos y resolución de incidencias, protegido con verificación en dos pasos y registrado.
+- **Enlaces de un solo uso que caducan** para verificar el correo, restablecer la contraseña y aceptar invitaciones. Abrir un enlace no lo consume; solo confirmar la acción.
+- **Diseño anti-enumeración** en el registro y el restablecimiento de contraseña: un correo registrado y uno no registrado reciben la misma respuesta.
+- **Limitación de intentos** por correo electrónico y por dirección IP en el inicio de sesión, el registro, el restablecimiento de contraseña, la verificación y las invitaciones, y bloqueo temporal tras códigos de verificación incorrectos.
+- **Registros técnicos con una lista cerrada de campos**, que nunca incluyen contraseñas, claves, encabezados, cuerpos de solicitudes ni datos de certificados (sección 6).
+- **Respaldos diarios** de la base de datos, con recuperación a cualquier momento de los últimos siete (7) días, y un simulacro de restauración periódico.
+- **Integraciones, cuando estén disponibles:** las claves de la API se guardan solo como hash y pueden revocarse; las notificaciones a sistemas del Cliente van firmadas; un asistente de inteligencia artificial solo realiza cambios que el usuario confirma en el Servicio.
 
-## 6. Registros (logs)
+## 6. Registros
 
-Comprobify mantiene un registro de auditoría de los eventos relevantes del ciclo de vida de cada comprobante y de la cuenta del Cliente (creación, envío, autorización, cambios de estado, entre otros), con la finalidad de garantizar la seguridad del Servicio, diagnosticar errores y mantener la trazabilidad de las operaciones.
+**Registro de actividad.** Comprobify guarda, en la base de datos de cada empresa, quién realizó cada acción relevante y cuándo: los cambios de la cuenta, de los usuarios y de la suscripción, y las operaciones de comprobantes, inventario, compras y ventas. Cuando la acción cambia un dato personal (el correo de un cliente, la dirección de un proveedor), el registro indica que cambió, no su nuevo valor. Lo consultan los usuarios de la empresa con permiso para ello.
 
-La dirección IP y el user-agent del Cliente se registran al momento de aceptar los Términos de Servicio, la Política de Privacidad o el DPA, como evidencia de dicha aceptación. Adicionalmente, con fines de seguridad y diagnóstico operativo, la dirección IP de cada solicitud individual al Servicio se incluye en los registros técnicos del Servicio (no se guarda en la base de datos de la cuenta) junto con identificadores técnicos de la solicitud (método, ruta, código de respuesta, y los identificadores internos de la cuenta, del emisor y de la clave de acceso del comprobante cuando corresponden; nunca el contenido de los comprobantes ni credenciales), los cuales se conservan durante un período máximo de tres (3) días, transcurrido el cual se eliminan de forma automática.
+**Registros técnicos.** Para la seguridad y el diagnóstico del Servicio, sus procesos escriben registros técnicos, enviados a Better Stack. Cada línea indica qué ocurrió (por ejemplo, un envío al SRI y su resultado) con identificadores internos: de la empresa, del usuario, de la tarea y la clave de acceso del comprobante cuando corresponde. **No incluyen direcciones IP, contraseñas, claves, encabezados ni el contenido de las solicitudes o de los comprobantes.** Se conservan un máximo de treinta (30) días. Cuando esté disponible la API, cada solicitud a ella se registra con el identificador de la clave usada, la ruta, el resultado y su duración, nunca con la clave ni con el contenido.
 
-Comprobify también utiliza contadores temporales en su base de datos, con fines de limitación de tasa (rate limiting) y detección de intentos repetidos de acceso no autorizado; la dirección IP y el correo electrónico se guardan en ellos únicamente como huella criptográfica (hash). Estos contadores se eliminan automáticamente al cabo de un día y no constituyen un registro histórico.
+**Errores.** Los errores del Servicio se envían a Sentry con la ruta de la página (sin parámetros), sin encabezados, cuerpos de solicitudes ni direcciones IP, y se conservan según la política de ese proveedor, con un máximo de noventa (90) días.
 
-## 7. Cookies y tecnologías similares
+**Direcciones IP.** El Servicio guarda la dirección IP de un usuario solo en tres lugares:
+- en cada sesión, mientras está vigente (hasta siete días) y un día más;
+- en la evidencia de aceptación de los documentos legales, que se conserva con ella;
+- como huella criptográfica (hash), nunca en claro, en los contadores que limitan los intentos de acceso, que se eliminan al cabo de un día.
 
-El Servicio utiliza cookies técnicas necesarias para mantener la sesión del usuario autenticado, recordar la empresa activa seleccionada, garantizar la seguridad, y mejorar el funcionamiento del Servicio. Comprobify no utiliza cookies con fines publicitarios ni de seguimiento de terceros, salvo que se indique expresamente en el momento correspondiente.
+Cloudflare trata la dirección IP de cada solicitud de forma transitoria para entregarla y proteger el Servicio.
+
+## 7. Cookies y almacenamiento en el navegador
+
+El Servicio usa solo lo necesario para funcionar:
+
+- una cookie de sesión, que mantiene al usuario autenticado;
+- una cookie de dispositivo recordado, solo si el usuario la pide al verificar su código, por treinta (30) días;
+- una cookie con el idioma elegido, y el tema visual (claro u oscuro) guardado en el navegador.
+
+Comprobify no usa cookies publicitarias ni herramientas de analítica o de seguimiento de terceros. El formulario de pago de Payphone, que se carga cuando el Cliente paga con tarjeta, puede usar las suyas conforme a su propia política.
 
 ## 8. Retención de datos
 
-Comprobify almacena los datos relacionados con comprobantes electrónicos emitidos a través del Servicio (facturas, notas de crédito y documentos similares) y los metadatos necesarios para su autorización por el SRI, así como, de forma independiente al comprobante, los datos de operación descritos en la sección 2.
+| Datos | Se conservan |
+|---|---|
+| Comprobantes electrónicos, su XML firmado y autorizado, su número y fecha de autorización, su historial y un resumen de cada intercambio con el SRI | Siete (7) años, el plazo tributario (ver abajo) |
+| Copia íntegra de cada respuesta del SRI | Noventa (90) días. Es un duplicado técnico, usado solo para soporte; el resumen se conserva |
+| Registro de actividad | Siete (7) años |
+| Historial de pagos, sus comprobantes y las facturas emitidas al Cliente | Los plazos de la normativa tributaria y contable |
+| Catálogos de clientes, proveedores y productos, y demás datos de operación | Mientras la cuenta esté activa (ver abajo) |
+| Cuentas de usuario | Mientras la cuenta esté activa, y hasta que se atienda una solicitud de supresión (sección 9) |
+| Sesiones y contadores de intentos | Ver sección 6 |
+| Notificaciones en la aplicación | Mientras la cuenta esté activa |
+| Registros técnicos y de errores | Ver sección 6 |
+| Registros de envío de correos | Según la política de Mailgun |
+| Respaldos de la base de datos | Siete (7) días |
 
-Los comprobantes electrónicos y su historial de autorización, firma y transmisión están sujetos a los plazos de conservación establecidos por la normativa tributaria ecuatoriana — en particular el Código Tributario y el Reglamento de Comprobantes de Venta, Retención y Documentos Complementarios —, que exigen conservar los documentos tributarios durante el período de prescripción de las obligaciones tributarias. **Durante este período — que conforme al Art. 55 del Código Tributario es de cinco (5) años para los casos ordinarios y de siete (7) años cuando la declaración no fue presentada o fue presentada de forma incompleta; se recomienda conservar durante el plazo mayor como medida prudente —, Comprobify no eliminará ni permitirá la eliminación de dichos datos, incluso ante una solicitud de supresión.** El derecho de supresión reconocido por la LOPDP no es aplicable cuando la conservación es necesaria para el cumplimiento de una obligación legal (Art. 15 LOPDP).
+**Comprobantes y plazo tributario.** Los comprobantes electrónicos y su historial de autorización, firma y transmisión están sujetos a los plazos de conservación de la normativa tributaria ecuatoriana, en particular el Código Tributario y el Reglamento de Comprobantes de Venta, Retención y Documentos Complementarios. El Art. 55 del Código Tributario fija la prescripción en cinco (5) años en los casos ordinarios y en siete (7) cuando la declaración no fue presentada o lo fue de forma incompleta; Comprobify aplica el plazo mayor. **Durante ese plazo, Comprobify no eliminará ni permitirá eliminar esos datos, incluso ante una solicitud de supresión**: el derecho de supresión no aplica cuando la conservación es necesaria para cumplir una obligación legal (LOPDP). Por la misma razón, un comprobante no se borra: el Servicio permite registrar su anulación ante el SRI, y el comprobante se conserva con esa marca.
 
-**Los catálogos de clientes, proveedores y productos o servicios no están sujetos a esta limitación.** A diferencia de los datos ya incorporados en un comprobante autorizado, una entrada de estos catálogos no constituye por sí misma un documento tributario — el Cliente puede eliminarla directamente desde el Servicio en cualquier momento, sin las restricciones aplicables a los datos de comprobantes ya autorizados.
+**Catálogos y datos de operación.** Una entrada de los catálogos no es por sí misma un documento tributario. El Cliente puede corregirla o desactivarla desde el Servicio en cualquier momento; una entrada desactivada deja de ofrecerse, pero se conserva. Para suprimir los datos personales de una entrada que no figure en un comprobante autorizado, el Cliente escribe a `{{soporte.email}}`, y Comprobify los anonimiza: la entrada queda sin nombre, identificación ni datos de contacto, y lo que la usa conserva su historia.
 
-Para los datos de la cuenta del Cliente (correo electrónico, metadatos de registro, historial de pagos) — y los datos de los usuarios que invitó — que no formen parte de un comprobante electrónico autorizado por el SRI, Comprobify atenderá solicitudes de supresión una vez terminada la relación con Comprobify, siempre que no existan obligaciones legales que requieran su conservación.
+**Copia de pruebas.** El Cliente puede vaciar su copia de pruebas en cualquier momento desde el Servicio. Sus datos se eliminan de forma definitiva y la copia vuelve a recibir los catálogos de la empresa real.
 
-Los datos de las transacciones de pago con tarjeta forman parte del historial de pagos del Cliente y se conservan conforme a lo indicado en el párrafo anterior y a los plazos exigidos por la normativa tributaria y contable aplicable a los pagos recibidos por Comprobify. **De la respuesta que devuelve el procesador de pagos, Comprobify conserva únicamente los datos indicados en la sección 2 — importe, estado de la transacción, código de autorización y marca y últimos dígitos de la tarjeta —; los datos de identificación del titular de la tarjeta que el procesador pueda devolver no se almacenan.**
+**Logotipo.** El Cliente puede eliminar el logotipo de su empresa en cualquier momento. La representación impresa (RIDE) de todos sus comprobantes, incluidos los ya autorizados, se genera entonces sin él; el XML autorizado por el SRI no cambia.
 
-El Cliente puede eliminar en cualquier momento el logotipo de un emisor mediante el Servicio; al hacerlo, la representación impresa (RIDE) de todos sus comprobantes, incluidos los ya autorizados, se genera sin logotipo — el XML del comprobante electrónico autorizado por el SRI no se modifica.
+**Al terminar la relación.** Terminada la relación con el Cliente, Comprobify atenderá las solicitudes de supresión de los datos de la cuenta, de los usuarios y de operación que no formen parte de un comprobante autorizado ni deban conservarse por otra obligación legal. Lo eliminado de la base de datos permanece en los respaldos hasta que estos caducan, a los siete (7) días.
 
-Actualmente el sistema no implementa un mecanismo de eliminación definitiva de comprobantes electrónicos ni de su historial de auditoría y cumplimiento normativo; únicamente admite la desactivación lógica de recursos como emisores.
+## 9. Derechos de los titulares
 
-## 9. Derechos del titular de los datos
+La LOPDP reconoce a los titulares los derechos de acceso, rectificación y actualización, eliminación, oposición, portabilidad, suspensión del tratamiento y a no ser objeto de decisiones basadas únicamente en tratamientos automatizados.
 
-Bajo la LOPDP, los compradores cuyos datos constan en un comprobante pueden ejercer sus derechos de acceso, rectificación, actualización, eliminación (cuando proceda), oposición y portabilidad (si aplica), **directamente ante el Cliente** (Responsable del Tratamiento), quien decidió incluir esos datos. Comprobify, como Encargado, colaborará con el Cliente para atender dichas solicitudes en la medida técnicamente posible. **El derecho de eliminación no aplica a los datos contenidos en comprobantes electrónicos autorizados por el SRI durante el período de conservación obligatorio establecido por la normativa tributaria ecuatoriana (ver sección 8).**
+- **Los compradores, proveedores y demás terceros** cuyos datos constan en los comprobantes u operaciones del Cliente ejercen sus derechos **ante el Cliente**, Responsable del Tratamiento. Comprobify, como Encargado, colaborará con el Cliente para atenderlos en la medida técnicamente posible. La eliminación no aplica a los datos de comprobantes autorizados durante el plazo de conservación obligatorio (sección 8).
+- **Cada usuario** puede consultar y corregir su nombre, cambiar su contraseña, gestionar su verificación en dos pasos y cerrar sus sesiones desde su cuenta, y fijar sus preferencias de notificación.
+- **El Cliente** puede exportar desde el Servicio sus catálogos, reportes y comprobantes (XML y RIDE), lo que le permite llevar sus datos a otro servicio.
+- **Cualquier otra solicitud** sobre los datos de los que Comprobify es Responsable (sección 1) se dirige a `{{soporte.email}}`. Comprobify responderá dentro de los plazos de la LOPDP. Si el titular no queda conforme, puede acudir a la Superintendencia de Protección de Datos Personales.
 
-El Cliente, respecto de los datos de su propia cuenta (correo, certificado, historial de pagos), puede ejercer los mismos derechos señalados anteriormente directamente ante Comprobify, escribiendo a `{{soporte.email}}`.
+## 10. Decisiones automatizadas
 
-Cada usuario que el Cliente invita puede ejercer los mismos derechos respecto de sus propios datos (nombre, correo electrónico, contraseña). El acceso y la rectificación de su nombre y contraseña están disponibles directamente desde su cuenta en el Servicio; cualquier otra solicitud puede dirigirse a `{{soporte.email}}`.
+El Servicio no toma decisiones basadas únicamente en tratamientos automatizados que produzcan efectos jurídicos sobre las personas, ni elabora perfiles. Las reglas automáticas de la suscripción (por ejemplo, el paso al plan gratuito por falta de pago) aplican los Términos de Servicio y se avisan con anticipación.
 
-## 10. Cambios a esta política
+## 11. Vulneraciones de seguridad
 
-Publicaremos cualquier cambio material en esta página con una nueva versión. Cuando las modificaciones sean sustanciales y la legislación aplicable así lo requiera, Comprobify podrá solicitar una nueva aceptación antes de continuar utilizando el Servicio.
+Si ocurre una vulneración de seguridad que afecte datos personales, Comprobify cumplirá las obligaciones de notificación que establece la LOPDP ante la Superintendencia de Protección de Datos Personales y los titulares afectados, y notificará al Cliente conforme al DPA cuando afecte datos que trata por su cuenta.
 
-## 11. Contacto
+## 12. Cambios a esta política
+
+Publicaremos cualquier cambio en esta política como una nueva versión. Cuando un cambio sea sustancial, Comprobify lo avisará y pedirá una nueva aceptación antes de que el Cliente continúe usando el Servicio.
+
+## 13. Contacto
 
 `{{operador.nombre}}` — RUC `{{operador.ruc}}` — {{operador.domicilio}} — `{{soporte.email}}`
