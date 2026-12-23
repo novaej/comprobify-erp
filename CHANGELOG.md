@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-23
+
 ### Added
 
 - Mailgun's delivery events reach the email log (ADR-066, FR-DOC-11): delivered, bounced (a permanent failure) and marked as spam, through a signed webhook at `/api/webhooks/mailgun`. Correos enviados shows them, and a document's page shows what became of its buyer's copy next to the buyer's email. Off until `MAILGUN_WEBHOOK_SIGNING_KEY` is set.
