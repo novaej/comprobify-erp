@@ -4,14 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
-### Security
-
-- The docs site's vite moves from 5.4.21 to 6.4.6: vite 4 to 6.4.5 let anyone reach a dev server exposed to the network run code (GHSA-p4f5-76q4-ffq7, critical, with eight lesser dev-server advisories). VitePress 1.6.4 asks for vite 5, which has no fixed release, and builds and serves on 6. The site is static files and its dev server is never exposed, but the alert was open. semver moves to 6.3.2 and 7.8.6 inside Next, past a slow parse of crafted version ranges (GHSA-rfgr-cjwv-66j6, moderate).
-
 ### Added
 
 - Better Stack alerts on production's logs: the worker's heartbeat stopping, anything that needs a person (a failed job, documents overdue at SRI, stock drift, a failed billing day, card money, the database, a refused email), SRI unreachable, and bursts of refused sign-ins. `docs/guides/log-events.md` lists them, what each watches and how they're built.
 - A DigitalOcean alert emails the owner when production's droplet disk stays at 80% or more for 30 minutes; the runbooks say how to free space, and list the database cluster's own disk, memory and CPU alerts.
+
+### Changed
+
+- The legal texts (Terms of Service, Privacy Policy, DPA), still drafts behind `AGREEMENTS_ENABLED`, now describe the system as built: billing and its cycle, the test copy, the ERP's data and the people it concerns, the logs as they are (no IP addresses), the cookies, a retention table, and the LOPDP rights in full. They also describe the planned API, webhooks and AI assistants. Catalog entries are no longer promised deletion: they are deactivated, and a person's data is anonymized on request. `docs/legal/review-notes.md` lists the changes, what the texts rely on in the code, and the open questions.
+
+### Security
+
+- The docs site's vite moves from 5.4.21 to 6.4.6: vite 4 to 6.4.5 let anyone reach a dev server exposed to the network run code (GHSA-p4f5-76q4-ffq7, critical, with eight lesser dev-server advisories). VitePress 1.6.4 asks for vite 5, which has no fixed release, and builds and serves on 6. The site is static files and its dev server is never exposed, but the alert was open. semver moves to 6.3.2 and 7.8.6 inside Next, past a slow parse of crafted version ranges (GHSA-rfgr-cjwv-66j6, moderate).
 
 ## [1.2.1] - 2026-12-18
 

@@ -1,82 +1,92 @@
 # Acuerdo de Procesamiento de Datos (DPA) — Comprobify
 
-Este Acuerdo de Procesamiento de Datos ("DPA") complementa los Términos de Servicio y se celebra entre **{{operador.nombre}}**, persona natural con RUC **{{operador.ruc}}**, titular de la plataforma Comprobify (en adelante, "Comprobify" o "el Encargado"), y **{{cliente.razonSocial}}**, RUC **{{cliente.ruc}}** ("el Responsable"), y se aplica al tratamiento de datos personales de terceros (compradores) que el Responsable instruye al Encargado a procesar a través del Servicio.
+Este Acuerdo de Procesamiento de Datos ("DPA") complementa los Términos de Servicio y se celebra entre **{{operador.nombre}}**, persona natural con RUC **{{operador.ruc}}**, titular de la plataforma Comprobify (en adelante, "Comprobify" o "el Encargado"), y **{{cliente.razonSocial}}**, RUC **{{cliente.ruc}}** ("el Responsable"). Se aplica a los datos personales de terceros que el Responsable ingresa al Servicio y que el Encargado trata por su cuenta.
 
 ## 1. Definiciones
 
-A los efectos de este DPA, los términos "Responsable del Tratamiento", "Encargado del Tratamiento", "datos personales" y "tratamiento" tendrán el significado previsto en la Ley Orgánica de Protección de Datos Personales de la República del Ecuador ("LOPDP").
+Los términos "Responsable del Tratamiento", "Encargado del Tratamiento", "datos personales", "titular" y "tratamiento" tienen el significado previsto en la Ley Orgánica de Protección de Datos Personales de la República del Ecuador ("LOPDP"). Los demás términos con mayúscula tienen el significado de los Términos de Servicio.
 
 ## 2. Objeto
 
-El Encargado procesa, por instrucción documentada del Responsable, los datos personales de los compradores incluidos en los comprobantes electrónicos que el Responsable genera a través del Servicio, con la finalidad de generar, firmar electrónicamente, transmitir al Servicio de Rentas Internas ("SRI") y conservar los comprobantes electrónicos, así como almacenar los datos de clientes y proveedores que el Responsable guarda para reutilizarlos, conforme a lo descrito en la sección 3.
+El Encargado trata, por instrucción documentada del Responsable, los datos personales de terceros que el Responsable ingresa al Servicio, con la finalidad de:
 
-## 3. Categorías de datos e interesados
+- generar, firmar electrónicamente, transmitir al Servicio de Rentas Internas ("SRI") y conservar sus comprobantes electrónicos;
+- enviar, por su instrucción, la copia de esos comprobantes y sus órdenes de compra a los destinatarios que el Responsable indica;
+- almacenar y procesar los catálogos y datos de operación con los que el Responsable gestiona su negocio en el Servicio.
 
-- **Interesados:** compradores/clientes finales y proveedores del Responsable.
-- **Categorías de datos:** RUC/cédula, nombre o razón social, dirección, correo electrónico, teléfono, y demás datos del comprador incluidos en el comprobante, entre otros datos exigidos por el esquema de comprobantes electrónicos del SRI según el tipo de documento.
+## 3. Categorías de datos y de titulares
 
-Estas categorías incluyen, cuando el Responsable los utiliza, los denominados "Campos Adicionales" (a nivel de comprobante) y "Detalles Adicionales" (a nivel de cada ítem), previstos por el esquema del SRI como campos de texto libre — su contenido es determinado libremente por el Responsable.
+- **Titulares:** los compradores y clientes del Responsable; los destinatarios y transportistas de sus guías de remisión; sus proveedores, incluidas las personas naturales; y las demás personas que el Responsable incluya en sus comprobantes, catálogos u operaciones.
+- **Categorías de datos:** identificación (RUC, cédula o pasaporte), nombre o razón social, dirección, correo electrónico y teléfono; los datos de las operaciones en que intervienen (ítems, importes, impuestos, formas de pago, cobros, datos del traslado); y los demás datos exigidos por el esquema de comprobantes electrónicos del SRI según el tipo de documento.
 
-El Encargado no trata ninguna otra categoría de datos de los interesados, ni los utiliza para fines distintos a los instruidos por el Responsable.
+Estas categorías incluyen, cuando el Responsable los utiliza, los "Campos Adicionales" (a nivel de comprobante) y los "Detalles Adicionales" (a nivel de cada ítem) que el esquema del SRI prevé como texto libre. Su contenido lo decide el Responsable, que se obliga a no incluir en ellos datos sensibles.
 
-**Catálogos de clientes y proveedores.** Cuando el Responsable guarda perfiles de sus clientes o proveedores para reutilizarlos en comprobantes, órdenes y compras, el Encargado almacena las mismas categorías de datos indicadas arriba de forma independiente al comprobante.
+**Catálogos y datos de operación.** Cuando el Responsable guarda a sus clientes o proveedores en los catálogos del Servicio, registra órdenes o cobros, o carga un lote de facturación masiva, el Encargado almacena esos datos de forma independiente del comprobante, con las mismas categorías indicadas arriba.
 
-El catálogo de productos o servicios, el inventario y las órdenes que el Responsable registra en el Servicio constituyen información propia del negocio del Responsable, no datos personales de un interesado, por lo que no forma parte del objeto de este DPA; su tratamiento se rige por los Términos de Servicio y la Política de Privacidad.
+El catálogo de productos o servicios y el inventario son información propia del negocio del Responsable, no datos personales de un titular, y su tratamiento se rige por los Términos de Servicio y la Política de Privacidad.
 
-## 4. Obligaciones del Encargado
+El Encargado no trata otras categorías de datos de los titulares, ni los utiliza para fines distintos de los instruidos por el Responsable.
+
+## 4. Instrucciones
+
+El Responsable instruye al Encargado mediante el uso normal del Servicio: lo que hacen sus usuarios en la aplicación y, cuando estén disponibles, lo que hacen las aplicaciones a las que entrega una clave de la API y los asistentes de inteligencia artificial que sus usuarios autorizan. El envío de datos a las direcciones de notificación (webhooks) que el Responsable configura, y a las aplicaciones y asistentes que conecta, es una instrucción suya: esos destinatarios los elige el Responsable y no son subencargados del Encargado.
+
+## 5. Obligaciones del Encargado
 
 El Encargado se compromete a:
 
-1. Tratar los datos únicamente conforme a las instrucciones documentadas del Responsable (incluyendo las transmitidas mediante el uso normal del Servicio).
-2. Garantizar la confidencialidad del personal con acceso a los datos.
-3. Implementar medidas técnicas y organizativas apropiadas para proteger los datos personales tratados. Estas medidas se describen de manera general, a título informativo, en la Política de Privacidad de Comprobify, sección 5.
-4. Notificar al Responsable sin demora indebida ante cualquier vulneración de seguridad que afecte los datos personales tratados por su cuenta, tan pronto como tenga conocimiento de ella.
-5. Realizar transferencias internacionales de datos únicamente cuando sean necesarias para la prestación del Servicio y mediante los subencargados identificados en la sección 6.
-6. Asistir al Responsable, en la medida de lo razonable, para que este pueda atender solicitudes de los interesados respecto de sus derechos bajo la LOPDP.
-7. Suprimir o devolver los datos personales al Responsable, cuando este así lo solicite y ello sea técnica y legalmente posible, sin perjuicio de los casos en que el Encargado deba conservarlos para cumplir obligaciones legales, fiscales, de auditoría o seguridad.
+1. tratar los datos únicamente conforme a las instrucciones documentadas del Responsable, y avisarle si considera que una instrucción infringe la LOPDP;
+2. garantizar la confidencialidad del personal con acceso a los datos, y limitar ese acceso a lo necesario para soporte, verificación de pagos y resolución de incidencias;
+3. implementar medidas técnicas y organizativas apropiadas para proteger los datos, descritas de manera general, a título informativo, en la sección 5 de la Política de Privacidad;
+4. notificar al Responsable, sin demora indebida y a más tardar dentro de las setenta y dos (72) horas desde que tenga conocimiento, cualquier vulneración de seguridad que afecte los datos que trata por su cuenta, con la información disponible sobre su naturaleza, los datos y titulares afectados y las medidas adoptadas;
+5. realizar transferencias internacionales únicamente cuando sean necesarias para prestar el Servicio, mediante los subencargados de la sección 7;
+6. asistir al Responsable, en la medida de lo razonable, para atender las solicitudes de los titulares respecto de sus derechos bajo la LOPDP;
+7. suprimir o devolver los datos al Responsable cuando este lo solicite y sea técnica y legalmente posible, conforme a la sección 8.
 
-## 5. Declaración del Responsable
+## 6. Declaración del Responsable
 
-El Responsable declara que cuenta con una base legal para el tratamiento de los datos personales que remite al Encargado, y que ha cumplido con las obligaciones que le corresponden conforme a la legislación aplicable. El Responsable es el único responsable de la exactitud, licitud y actualidad de los datos personales enviados al Servicio.
+El Responsable declara que cuenta con base legal para el tratamiento de los datos personales que ingresa al Servicio y que ha cumplido las obligaciones que le corresponden conforme a la legislación aplicable, incluida la de informar a los titulares. Es el único responsable de la exactitud, licitud y actualidad de esos datos.
 
-## 6. Subencargados
+## 7. Subencargados
 
-El Responsable autoriza el uso de los siguientes subencargados, ya en operación al momento de la aceptación de este DPA:
+El Responsable autoriza el uso de los siguientes subencargados, en operación al momento de la aceptación de este DPA:
 
-| Subencargado | Finalidad | Aplica a |
+| Subencargado | Finalidad | Dónde |
 |---|---|---|
-| DigitalOcean | Infraestructura y alojamiento del Servicio | Todos los clientes |
-| DigitalOcean Managed Postgres | Base de datos del Servicio | Todos los clientes |
-| Cloudflare | Proxy inverso, red de entrega de contenido (CDN) y protección contra ataques para el tráfico hacia el Servicio; el contenido de las solicitudes puede ser procesado de forma transitoria durante el tránsito | Todos los clientes |
-| Mailgun | Envío de correos transaccionales | Todos los clientes |
-| Sentry | Monitoreo y diagnóstico de errores | Todos los clientes |
-| Betterstack | Plataforma de registro (logging) para monitoreo operativo y diagnóstico de errores | Todos los clientes |
-| SRI | Recepción obligatoria de comprobantes electrónicos conforme a la normativa ecuatoriana | Todos los clientes |
+| DigitalOcean | Servidores del Servicio, base de datos y sus respaldos | Estados Unidos |
+| Cloudflare | Resolución de nombres, proxy inverso, red de entrega de contenido y protección contra ataques; el contenido de las solicitudes puede tratarse de forma transitoria durante el tránsito | Red global |
+| Mailgun | Envío de correos, incluida la copia de comprobantes a compradores y las órdenes de compra a proveedores | Estados Unidos |
+| Sentry | Monitoreo y diagnóstico de errores | Estados Unidos |
+| Better Stack | Registros técnicos para monitoreo operativo y diagnóstico | Estados Unidos |
 
-Algunos subencargados pueden procesar datos personales fuera del territorio ecuatoriano. Comprobify selecciona y procura mantener proveedores que implementen medidas de seguridad apropiadas para la protección de los datos personales.
+El SRI recibe los comprobantes como autoridad tributaria, por mandato legal y como responsable independiente; no es subencargado del Encargado.
 
-El Responsable autoriza las transferencias internacionales de datos que resulten necesarias para la prestación del Servicio mediante los subencargados identificados en este DPA.
+El Responsable autoriza las transferencias internacionales de datos necesarias para prestar el Servicio mediante estos subencargados, que el Encargado selecciona y mantiene por aplicar medidas de seguridad apropiadas.
 
-El Encargado notificará al Responsable con razonable antelación antes de incorporar un nuevo subencargado, indicando expresamente si dicha incorporación implica una nueva transferencia internacional de datos. La lista de subencargados podrá actualizarse cuando resulte necesario para la prestación del Servicio, conforme a lo dispuesto en esta sección.
+El Encargado notificará al Responsable con al menos treinta (30) días de antelación antes de incorporar un nuevo subencargado, indicando si implica una nueva transferencia internacional. El Responsable puede oponerse dentro de ese plazo por motivos razonables relativos a la protección de datos; si las partes no llegan a un acuerdo, el Responsable puede terminar el Servicio sin penalidad.
 
-## 7. Retención y eliminación al término de la relación con Comprobify
+## 8. Retención, supresión y devolución
 
-El Servicio almacena los datos relacionados con comprobantes electrónicos (facturas, notas de crédito y documentos similares) autorizados por el Servicio de Rentas Internas ("SRI"), así como los metadatos de su firma, transmisión y autorización. El Servicio también almacena, de forma independiente al comprobante, los catálogos de clientes y proveedores descritos en la sección 3. Fuera de estos dos contextos, el Servicio no almacena datos de los compradores del Responsable.
+El Servicio almacena los datos de los titulares en los comprobantes electrónicos, con los metadatos de su firma, transmisión y autorización, y en los catálogos y datos de operación descritos en la sección 3. Fuera de ellos, el Servicio no almacena datos de los titulares del Responsable, salvo los registros de envío de correos, que se conservan según la política de Mailgun.
 
-Los datos contenidos en comprobantes electrónicos autorizados por el SRI están sujetos al período de conservación obligatorio establecido por la normativa tributaria ecuatoriana — en particular el Código Tributario y el Reglamento de Comprobantes de Venta, Retención y Documentos Complementarios. **Durante dicho período — que conforme al Art. 55 del Código Tributario es de cinco (5) años en los casos ordinarios y de siete (7) años cuando la declaración no fue presentada o fue presentada de forma incompleta; se recomienda conservar durante el plazo mayor como medida prudente —, el Encargado no eliminará estos datos, incluso ante una solicitud del Responsable.** Esta limitación se fundamenta en la obligación legal del Encargado de conservar documentos tributarios durante el período de prescripción de las obligaciones tributarias (Art. 15 LOPDP — limitación del derecho de supresión por obligación legal).
+**Comprobantes autorizados.** Los datos contenidos en comprobantes electrónicos están sujetos al período de conservación obligatorio de la normativa tributaria ecuatoriana, en particular el Código Tributario y el Reglamento de Comprobantes de Venta, Retención y Documentos Complementarios. **Durante ese período (siete (7) años, el mayor de los previstos en el Art. 55 del Código Tributario), el Encargado no eliminará estos datos, incluso ante una solicitud del Responsable**, en aplicación de la limitación del derecho de supresión por obligación legal prevista en la LOPDP.
 
-**Los catálogos de clientes y proveedores no están sujetos a esta limitación.** A diferencia de los datos ya incorporados en un comprobante autorizado, una entrada de estos catálogos no constituye por sí misma un documento tributario — el Responsable puede eliminarla directamente desde el Servicio en cualquier momento, conforme a la obligación establecida en la sección 4(7), sin las restricciones aplicables a los datos de comprobantes ya autorizados.
+**Catálogos y datos de operación.** Una entrada de los catálogos no es por sí misma un documento tributario. El Responsable puede corregirla o desactivarla desde el Servicio en cualquier momento. Cuando el Responsable pide la supresión de los datos personales de una entrada que no figura en un comprobante autorizado, el Encargado los anonimiza: la entrada queda sin nombre, identificación ni datos de contacto, y las operaciones que la usan conservan su historia.
 
-Para los datos del Responsable que no formen parte de comprobantes electrónicos autorizados (datos de cuenta, metadatos de registro), el Encargado atenderá solicitudes de supresión conforme a la obligación establecida en la sección 4(7), una vez que no existan obligaciones legales que requieran su conservación.
+**Copia de pruebas.** El Responsable puede vaciar su copia de pruebas desde el Servicio; sus datos se eliminan de forma definitiva.
 
-## 8. Auditoría
+**Devolución.** El Responsable puede exportar en cualquier momento, desde el Servicio, sus catálogos, reportes y comprobantes (XML y RIDE).
 
-El Encargado pondrá a disposición del Responsable información razonable que demuestre el cumplimiento de las obligaciones establecidas en este DPA, sin que ello implique acceso directo a la infraestructura, código fuente, ni información de otros clientes del Encargado.
+**Al terminar la relación.** El Encargado atenderá las solicitudes de supresión de los datos que no formen parte de comprobantes autorizados ni deban conservarse por otra obligación legal. Lo eliminado permanece en los respaldos de la base de datos hasta que estos caducan, a los siete (7) días.
 
-## 9. Responsabilidad
+## 9. Auditoría
+
+El Encargado pondrá a disposición del Responsable información razonable que demuestre el cumplimiento de este DPA, sin que ello implique acceso directo a la infraestructura, al código fuente ni a información de otros clientes del Encargado.
+
+## 10. Responsabilidad
 
 La responsabilidad de las partes bajo este DPA se rige por lo dispuesto en los Términos de Servicio.
 
-## 10. Vigencia y aceptación
+## 11. Vigencia y aceptación
 
-Este DPA forma parte integrante de la relación entre el Responsable y Comprobify y requiere aceptación expresa, independiente de la aceptación de los Términos de Servicio, según lo descrito en la sección 1 de dichos Términos. Permanecerá vigente mientras el Responsable mantenga una cuenta activa en el Servicio, y se entiende automáticamente terminado al darse de baja dicha cuenta, sin perjuicio de las obligaciones de confidencialidad y de las descritas en la sección 7 que sobrevivan a la terminación.
+Este DPA forma parte de la relación entre el Responsable y Comprobify y requiere aceptación expresa, junto con los Términos de Servicio y la Política de Privacidad, según la sección 1 de los Términos. Permanece vigente mientras el Responsable mantenga una cuenta en el Servicio y termina con su baja, sin perjuicio de las obligaciones de confidencialidad y de las de la sección 8, que sobreviven a la terminación.

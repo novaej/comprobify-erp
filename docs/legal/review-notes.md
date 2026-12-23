@@ -1,38 +1,72 @@
 # Legal Texts: Review Notes
 
-The Terms of Service, Privacy Policy and DPA in `packages/core/src/agreements/texts/` were ported from the previous product, which was an invoicing API with a separate web app. They are **v1 drafts awaiting the owner's or a lawyer's approval**. Until then `AGREEMENTS_ENABLED` stays `false`, so no company is asked to accept them and go-live doesn't require them.
+The Terms of Service, Privacy Policy and DPA in `packages/core/src/agreements/texts/` are **v2 drafts awaiting the owner's or a lawyer's approval**. Until then `AGREEMENTS_ENABLED` stays `false`, so no company is asked to accept them and go-live doesn't require them.
 
 Editing a text and deploying publishes a new version, and companies that accepted an older one are asked to accept again.
 
-## What was changed from the previous texts
+## v2 (2026-12-20): the texts describe the system as it is
 
-Only statements that are untrue for this product were removed or reworded. Nothing else was rewritten.
+v1 was ported from the previous product, an invoicing API, with only untrue statements removed. v2 rewrites what changed since: billing, the test copy, bulk invoicing, receivables, notifications, the operator's area and the actual logs. It also describes the planned integrations (public API, webhooks, AI assistants through MCP), so they can ship without a new version if they match what is written.
 
 **All three**
-- Removed every reference to the API, to API-only use and to `comprobify-web` as a separate product.
-- Removed the paragraphs on AI assistants connected through OAuth. That integration is planned after the MVP (PRD 5.14); restore and review the wording when it ships.
+- The service is an ERP: documents, catalogs, inventory, purchases, sales, receivables, reports and notifications. Guías de remisión bring their recipients and carriers as data subjects; suppliers include natural persons, for the coming liquidaciones de compra and retenciones.
+- The integrations are described as "when available": API keys (test for the test copy, live for production, stored hashed, revocable), webhooks to the client's endpoints (signed), and AI assistants a user authorizes, which change nothing without the user's confirmation. What they do counts as the client's own instruction; the API's apps and the assistants' providers are recipients the client chooses, never Comprobify's sub-processors.
+- Sub-processors carry where they process data: DigitalOcean (`nyc1`), Cloudflare (which also hosts the docs site), Mailgun, Sentry, Better Stack (logs and uptime).
+- Catalog entries are deactivated, never deleted (CLAUDE.md rule 12). The texts no longer promise deletion: the client deactivates from the app, and asks support to suppress a person's data, which the operator does by anonymizing the row (v1's open question 1).
 
 **Privacy Policy**
-- Section 1: "prestación de la API de facturación electrónica" became "servicio de facturación electrónica y gestión empresarial (ERP)".
-- Section 2: added two rows to the data table, for invited users (name, email, password hash, role, two-step configuration) and for business data (clients, suppliers, products, inventory, orders). Replaced the "web interface" paragraph with a "Datos de operación" paragraph covering the same.
-- Section 4: sub-processors reduced to what this system uses; removed CloudAMQP (no RabbitMQ) and the web-only hosting line.
-- Section 5: replaced the security measures that no longer exist (API keys stored as hashes, account recovery by certificate, signed webhooks, rate limiting per API key) with the ones that do: password hashes, optional two-step verification that a company can require, single-use expiring links that only a confirmation consumes, rate limits per email and IP address, and lockout after wrong two-step codes. The RLS paragraph now describes per-company isolation.
-- Section 6: replaced the Redis counters with the database counters actually used: hashed keys, deleted after one day.
-- Section 7: the cookie paragraph no longer distinguishes API and web use.
-- Sections 8 and 9: catalogs now cover clients, suppliers and products; the invited-users rights paragraph no longer refers to the web app.
+- Section 1: Comprobify is controller for user accounts and sessions, the commercial relationship (subscription, payments, Comprobify's own invoices to the client) and the acceptance evidence; processor for everything else.
+- Section 2: the data table, rebuilt from the schema: sessions with IP and user agent, remembered devices, roles and issue-point limits, the certificate, document data by type, operation data with bulk loads, emails sent on the client's instruction, payment data with what is dropped from Payphone's answer, Comprobify's invoice data, the activity log, notifications, acceptance evidence, and the integrations' data.
+- Section 3: legal bases one by one (contract, legal obligation, legitimate interest, the controller's instruction, consent for nothing today).
+- Section 5: the measures that exist: the least-privilege roles and the system role, key rotation, encryption at rest, the remembered device and its revocation, the company's idle timeout, the operator's always-asked second step, the allow-listed logs, daily backups with 7 days of point-in-time recovery.
+- Section 6: rewritten from the code. The technical logs carry no IP address (the logger's allow-list has no such field, and Caddy writes no access log); they hold event names and internal ids, kept 30 days at most. IP addresses are stored only in sessions, in acceptance evidence, and hashed in the rate-limit counters.
+- Section 7: the cookies that exist: session, remembered device, language; the theme in local storage; Payphone's widget's own.
+- Section 8: a retention table from `docs/legal/retention.md`, the test copy's reset, backups, and the anonymization on request.
+- Sections 9 to 11 are new or expanded: the LOPDP rights in full, self-service exports, the Superintendencia; no automated decisions; breach notification.
 
 **Terms of Service**
-- Section 3: the stored-data paragraph now describes ERP data; removed the AI-assistant paragraph; credential recovery is now password reset by email, not certificate-based recovery.
+- Section 1: the owner accepts for the company, before going live.
+- Section 2: issue date and the next-day re-issue (FR-DOC-6), correction under the same number, void recorded after SRI.
+- Section 3: users and ownership transfer, the test copy and going live, the certificate's authorization (including bulk and re-issue), emails to third parties.
+- Section 4: billing as built (ADR-027 to ADR-035): yearly at ten months, add-on modules, extra users, packs that don't expire, IVA on top, prorated upgrades and deferred downgrades, renewal 7 days ahead, 7 days of grace, restricted access, Gratis 14 days later, a transfer in review pausing the cycle, 30 days' notice for a rise or a module taken from a plan, Personalizado and complimentary, pack refunds only unused, suspension not lifted by paying.
+- Section 6 is new: the integrations.
 
 **DPA**
-- Sections 2, 3 and 7: data subjects now include the company's **suppliers**, and the client and supplier catalogs replace the web-only buyer catalog.
-- Section 6: same sub-processor changes as the Privacy Policy; removed the AI-assistant paragraph.
+- Section 3: the data subjects and categories above.
+- Section 4 is new: how the client instructs, including the API and assistants.
+- Section 5: a 72-hour breach notice, and a duty to warn of an unlawful instruction.
+- Section 7: 30 days' notice of a new sub-processor, with a right to object and to leave without penalty.
+- Section 8: retention, anonymization, the test copy, returning the data through the exports, backups.
+
+## What the texts rely on
+
+A change to any of these is a change to the texts, in the same piece of work (`docs/guides/documentation-checklist.md`):
+
+| The texts say | Where it holds |
+|---|---|
+| Logs carry no IP, headers, bodies or credentials | The allow-list in `packages/config/src/logger.ts`; no `log` directive in `infra/deploy/caddy/` |
+| Sentry gets no headers, bodies or IP | `apps/web/src/lib/sentry.ts` (`sendDefaultPii: false`, `scrubEvent`), the worker's `Sentry.init` |
+| Sessions last 7 days and are pruned a day after | `SESSION_LIFETIME_SECONDS`, `pruneIdentityTables` |
+| Rate-limit counters are hashed and pruned after a day | `packages/core/src/identity/rate-limit.ts` |
+| A device is remembered 30 days, never the operator's | ADR-045 |
+| Payphone's payer details are dropped | `packages/core/src/billing/payphone.ts` |
+| Files (proofs, logos) are in the database | `payment_proofs`, `tenant_logos` |
+| The retention periods | `RETENTION` in `packages/core/src/kernel/retention.ts`, tabled in `docs/legal/retention.md` |
+| The billing rules | `BILLING_DAYS`, `NOTICE_DAYS`, `YEARLY_MONTHS`; ADR-027 to ADR-035 |
+| No analytics or ad cookies | Nothing in `apps/web` loads one |
+| Servers in the United States | `region = "nyc1"` in `infra/terraform/environments/production/` |
+| Mailgun and Better Stack in the United States | Mailgun's US region (`MAILGUN_REGION` `us`, the default); the Better Stack source on a US cluster (us-west-2), checked 2026-12-21 |
+| Sentry keeps no IP addresses, 90 days at most | *Prevent Storing of IP Addresses* on in the organization's Security & Privacy, checked 2026-12-21; Sentry's retention is set by the plan (30 days on the free plan, 90 on the paid ones), not by a setting |
+| Technical logs kept 30 days at most | Better Stack's free plan keeps logs 3 days and the metrics built from them (counts by event and outcome, nothing personal) 30 days, checked 2026-12-21; a paid plan with longer retention breaks the promise |
 
 ## Open questions for the owner or a lawyer
 
-1. **Deleting catalog entries.** The texts say the company can delete a client or supplier entry at any time. This system never hard-deletes rows: entries are deactivated (`CLAUDE.md`, rule 12). Either the texts change, or a real suppression path is built for personal data outside authorized documents (LOPDP).
-2. **Log retention of three days.** The Privacy Policy promises that technical logs with IP addresses are kept at most three days. The Betterstack retention must be configured to match before production, or the text must change.
-3. **Suppliers as data subjects** are new in the DPA. Confirm the wording, since suppliers are often companies and only natural persons are protected by the LOPDP.
-4. **ERP data in general** (inventory, purchases, orders) is described in one sentence per text. A lawyer should check that this is enough.
-5. **Operator details.** The texts name the operator as a natural person with a RUC. They come from `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL`, set when agreements are enabled.
-6. **Placeholders.** Each company's accepted copy fills `{{cliente.razonSocial}}`, `{{cliente.ruc}}`, `{{operador.*}}` and `{{soporte.email}}`, and that copy is stored exactly as shown.
+1. **Anonymizing a catalog entry.** The texts promise it on request through support. There is no screen for it: before `AGREEMENTS_ENABLED=true`, either a runbook with the SQL (in system context, clearing the name, identification and contact fields of one client or provider) or an action in the platform area.
+2. **The tax period.** The texts keep documents for 7 years, the longer of Código Tributario art. 55's periods. `docs/legal/retention.md` also cites the Reglamento de Comprobantes de Venta, art. 41; the accountant confirms.
+3. **LOPDP obligations of the operator** a lawyer should confirm: whether a data protection officer (delegado) is required, any registration with the Superintendencia, the response period for rights requests, the breach-notice period to it, and what an international transfer to the United States needs (every sub-processor but Cloudflare's edge is there, and the texts only inform of it). The Superintendencia is working and issues its own rules, among them a general rule on transfers (Registro Oficial, 13 February 2026) and the delegado's registration: the lawyer checks the texts against them. The texts defer to "the LOPDP's periods" for all of these.
+4. **The commitments that are new in v2:** the 72-hour breach notice to the client, 30 days' notice of a new sub-processor with a right to leave, and a complimentary plan withdrawn only with notice. Each is the operator's to keep by hand.
+5. **The integrations, described before they exist.** When each ships, compare the texts with what was built; a difference is a new version. Their own logs and stores (`api.request` lines, webhook delivery log, OAuth grants) need a line in `docs/legal/retention.md`.
+6. **Suppliers as data subjects.** Suppliers are often companies, and only natural persons are protected by the LOPDP; the DPA names natural-person suppliers explicitly.
+7. **ERP data in general** (inventory, purchases, orders, receivables) is described by category. A lawyer should check that this is enough.
+8. **Operator details.** The texts name the operator as a natural person with a RUC, from `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL`, set when agreements are enabled.
+9. **Placeholders.** Each company's accepted copy fills `{{cliente.razonSocial}}`, `{{cliente.ruc}}`, `{{operador.*}}` and `{{soporte.email}}`, and that copy is stored exactly as shown.
