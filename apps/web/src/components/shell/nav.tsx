@@ -15,7 +15,6 @@ import {
   HandCoins,
   Layers,
   LayoutDashboard,
-  LogOut,
   Menu,
   Package,
   Receipt,
@@ -32,8 +31,7 @@ import {
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
-import { signOutAction } from '@/app/[locale]/(app)/actions';
-import { VersionLabel } from '@/components/shell/version-label';
+import { UserMenu } from '@/components/shell/user-menu';
 import { Link, usePathname } from '@/i18n/navigation';
 import { guideUrl } from '@/lib/docs';
 import { LocaleSwitcher } from '../locale-switcher';
@@ -247,14 +245,6 @@ export type NavProps = {
   bell?: ReactNode;
 };
 
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join('');
-
 export function Nav({
   organizations,
   activeRealTenantId,
@@ -273,7 +263,9 @@ export function Nav({
   const [mobileOpen, setMobileOpen] = useState(false);
   const collapsed = useSyncExternalStore(subscribeCollapsed, readCollapsed, () => false);
   const [hovered, setHovered] = useState(false);
-  const expanded = !collapsed || hovered;
+  // An open user menu sits outside the nav: leaving the nav for it mustn't collapse it.
+  const [menuOpen, setMenuOpen] = useState(false);
+  const expanded = !collapsed || hovered || menuOpen;
   const items = NAV_ITEMS.filter(
     (item) =>
       (!item.permission ||
@@ -337,63 +329,19 @@ export function Nav({
     </div>
   );
 
-  const footer = (showLabels: boolean) => (
-    <div className={cn('flex items-center gap-2', !showLabels && 'flex-col')}>
-      <div
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sidebar-primary text-xs font-semibold text-sidebar-primary-foreground select-none"
-        title={showLabels ? undefined : user.name}
-        aria-hidden
-      >
-        {initialsOf(user.name) || user.email.slice(0, 2).toUpperCase()}
-      </div>
-      {showLabels && (
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-medium text-sidebar-foreground">{user.name}</p>
-          <span className="mt-0.5 inline-flex items-center rounded bg-sidebar-primary/15 px-1.5 py-0.5 text-2xs leading-none font-medium text-sidebar-foreground">
-            {user.roleLabel}
-          </span>
-        </div>
-      )}
-      {isSuperAdmin && (
-        <Link
-          href="/admin"
-          title={t('platformAdmin')}
-          aria-label={t('platformAdmin')}
-          className="rounded-md p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        >
-          <ShieldCheck className="h-4 w-4" aria-hidden />
-        </Link>
-      )}
-      <a
-        href={guideUrl(locale)}
-        target="_blank"
-        rel="noopener"
-        title={t('help')}
-        aria-label={t('helpLabel')}
-        className="rounded-md p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      >
-        <CircleHelp className="h-4 w-4" aria-hidden />
-      </a>
-      <Link
-        href="/account"
-        title={t('account')}
-        aria-label={t('account')}
-        className="rounded-md p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-      >
-        <UserRound className="h-4 w-4" aria-hidden />
-      </Link>
-      <form action={signOutAction}>
-        <input type="hidden" name="locale" value={locale} />
-        <button
-          type="submit"
-          title={t('signOut')}
-          aria-label={t('signOut')}
-          className="rounded-md p-1.5 text-sidebar-muted transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-        >
-          <LogOut className="h-4 w-4" aria-hidden />
-        </button>
-      </form>
-    </div>
+  const userMenu = (showLabels: boolean) => (
+    <UserMenu
+      user={user}
+      badge={user.roleLabel}
+      version={version}
+      showLabels={showLabels}
+      onOpenChange={setMenuOpen}
+      links={[
+        { href: '/account', label: t('account'), icon: UserRound },
+        { href: guideUrl(locale), label: t('help'), icon: CircleHelp, external: true },
+        ...(isSuperAdmin ? [{ href: '/admin', label: t('platformAdmin'), icon: ShieldCheck }] : []),
+      ]}
+    />
   );
 
   return (
@@ -444,12 +392,11 @@ export function Nav({
           {links(true, () => setMobileOpen(false))}
         </div>
         <div className="space-y-3 border-t border-sidebar-border px-3 py-3">
-          {footer(true)}
+          {userMenu(true)}
           <div className="flex items-center justify-between px-1">
             <LocaleSwitcher />
             <ThemeToggle labels={themeLabels} />
           </div>
-          <VersionLabel version={version} />
         </div>
       </nav>
 
@@ -506,10 +453,7 @@ export function Nav({
             </div>
           )}
           <div className="flex-1 overflow-y-auto px-2 py-3">{links(expanded)}</div>
-          <div className="space-y-2 border-t border-sidebar-border px-3 py-3">
-            {footer(expanded)}
-            {expanded && <VersionLabel version={version} />}
-          </div>
+          <div className="border-t border-sidebar-border px-2 py-2">{userMenu(expanded)}</div>
         </nav>
       </div>
     </>

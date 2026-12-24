@@ -224,7 +224,8 @@
     "help": "Help",
     "helpLabel": "Help: the user guide, in a new tab",
     "emails": "Emails",
-    "version": "Version {version}"
+    "version": "Version {version}",
+    "userMenu": "account menu"
   },
   "shell": {
     "sandboxTitle": "You're in the test environment",

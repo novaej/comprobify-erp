@@ -224,7 +224,8 @@
     "help": "Ayuda",
     "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva",
     "emails": "Correos",
-    "version": "Versión {version}"
+    "version": "Versión {version}",
+    "userMenu": "menú de la cuenta"
   },
   "shell": {
     "sandboxTitle": "Estás en el ambiente de pruebas",

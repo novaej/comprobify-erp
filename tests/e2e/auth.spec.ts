@@ -461,7 +461,11 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await page.keyboard.press('Tab');
     await expect(page.getByRole('link', { name: 'Saltar al contenido' })).toBeFocused();
 
-    await nav.getByRole('link', { name: 'Mi cuenta' }).click();
+    // The account, help, sign-out and the version sit behind the user's name.
+    await nav.getByRole('button', { name: /^Ana Pérez.*menú de la cuenta$/ }).click();
+    await expect(page.getByRole('menu').getByText(/^Versión \d+\.\d+\.\d+$/)).toBeVisible();
+    await look(page, 'user-menu');
+    await page.getByRole('menuitem', { name: 'Mi cuenta' }).click();
     await expect(page.getByText('Pruebas, activa')).toBeVisible();
     await look(page, 'account');
     // FR-USR-1: the name is the person's to change, and the shell shows it at once.
@@ -2174,8 +2178,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await page
       .getByRole('navigation', { name: 'Navegación principal' })
       .last()
-      .getByRole('link', { name: 'Administración' })
+      .getByRole('button', { name: /menú de la cuenta$/ })
       .click();
+    await page.getByRole('menuitem', { name: 'Administración' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Empresas');
     await look(page, 'admin-companies');
     // ADR-026: the queue page, empty once the batch above has been worked through.
