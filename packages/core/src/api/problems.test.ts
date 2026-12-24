@@ -50,6 +50,8 @@ describe('API errors', () => {
     expect(problemStatus('LIMIT_REACHED')).toBe(409);
     expect(problemStatus('RATE_LIMITED')).toBe(429);
     expect(problemStatus('INVOICE_TOTAL_MISMATCH')).toBe(422);
+    // Named in the body, so the request is wrong, not the URL.
+    expect(problemStatus('ISSUE_POINT_NOT_FOUND')).toBe(422);
   });
 
   it('turns a refused query into each field and what is wrong with it', () => {

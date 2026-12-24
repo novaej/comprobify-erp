@@ -18,7 +18,7 @@ docs/           requirements, decisions, guides
 infra/          local Docker, the web server, database setup
 ```
 
-The rule that shapes everything: **business logic lives in `packages/core` and nowhere else.** The apps are thin: they turn a click or a job into a call to core, and core's answer into a screen or a log line. So the same rule runs the same way from a form, a background job, a test, or a future public API.
+The rule that shapes everything: **business logic lives in `packages/core` and nowhere else.** The apps are thin: they turn a click or a job into a call to core, and core's answer into a screen or a log line. So the same rule runs the same way from a form, a background job, a test, or the public API.
 
 ## Why one repository
 
@@ -104,7 +104,8 @@ ESLint enforces it (`eslint.config.mjs`): core can't import Next.js or React, no
 **Holds:** Next.js pages, server actions, route handlers and the UI strings.
 
 - `src/app/[locale]/`: the pages, under the language (`/es`, `/en`). Route groups split them by who may enter: `(marketing)` for the public landing, pricing and support pages, `(auth)` for signing in, `(app)` for a signed-in person, with `(shell)` inside it for everything that needs a company and draws the sidebar, and `(admin)` for the platform area.
-- `src/server/`: what pages and actions share on the server: the runtime (database, job queue, settings, built once per process), the session, loading the shell and the active company.
+- `src/server/`: what pages and actions share on the server: the runtime (database, job queue, settings, built once per process), the session, loading the shell and the active company. `api.ts` is the wrapper every API route goes through.
+- `src/app/v1/`: the public API's route handlers, each one `apiGet` or `apiPost` call to a function in `packages/core/src/api/`.
 - `src/components/`: the shared screen blocks.
 - `messages/es.json`, `messages/en.json`: every word on screen. Spanish is the default.
 
@@ -138,6 +139,7 @@ They are separate packages so their dependencies (Playwright, test helpers) neve
 | A table or a column | `packages/db/src/schema/`, then `pnpm db:generate` and review the SQL ([coding-guidelines.md](coding-guidelines.md#adding-a-table)) |
 | A setting from the environment | `packages/config/src/env.ts`, and `.env.example` |
 | A screen | `apps/web/src/app/[locale]/…`, built from `apps/web/src/components/`, its words in both message files |
+| An API endpoint | A function in `packages/core/src/api/` that calls the module's own, its route in `apps/web/src/app/v1/`, its entry in `api/openapi.ts` |
 | A background task or a schedule | A queue in `packages/core/src/jobs/registry.ts`, its handler in core, registered in `register-handlers.ts` |
 | A decision someone will later ask "why" about | An ADR in `docs/adr/` |
 
@@ -152,3 +154,5 @@ Issuing an invoice touches every layer, top to bottom:
 5. The worker (`apps/worker`) picks up `sri.send`, calls core's handler, which sends the XML to SRI and records its answer; another job asks for the authorization; then the buyer's email is queued.
 
 If anything in step 3 fails, nothing is saved and no job exists: the number isn't spent and SRI is never called.
+
+The same invoice sent to `POST /v1/invoices` changes only step 1. The route handler builds the actor context from the API key, and `apiCreateInvoice` (`packages/core/src/api/issuing.ts`) finds or creates the buyer and calls the same `createInvoice`. Steps 2 to 5 are identical, and the answer is JSON in place of a page ([architecture.md](../architecture.md#the-public-api)).

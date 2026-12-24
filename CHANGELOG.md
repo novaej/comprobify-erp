@@ -27,6 +27,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The release at the foot of the menu (`Versión 1.3.0`), in the app and the platform area. It comes from the root `package.json`, which the release PR now bumps beside the changelog; the production workflow refuses a tag that doesn't match it. Open pages ask `/api/version` every 5 minutes, and when the tab comes back, and after a release offer to reload: a notice with **Actualizar** that stays until closed, never a reload by itself, which could lose a half-filled form. A deploy that isn't a release changes nothing there. The check reads no session, so it never keeps one alive (FR-USR-2).
 - The test copy is marked on every screen: a yellow stripe at the top that never scrolls away (**Ambiente de pruebas**), and **[Pruebas]** at the start of the tab's title, so it can't be mistaken for the real company in another tab (FR-ONB-6). A real company on a local or staging deployment, whose documents also go to SRI's test side, gets the same marks with the environment's name.
 
+### Fixed
+
+- The activity log said "marcó como anulada la factura" for any voided document; it now says the document, with its type beside its number («Nota de crédito 001-001-000000001»), since a factura and its nota de crédito can share a number. Voids recorded before this keep their number alone.
+- Creating and revoking an API key in the activity log now name the key and its first characters («ERP Bodega (cpk_test_Q1r…)»).
+- An issue point that doesn't issue a document type said "no emite facturas" whatever the type; it now says the type isn't on for the point and where to turn it on. Through the API the error carries the type, and `GET /v1/me` lists each issue point's document types.
+- The API answers a value that isn't a Comprobify key (`Authorization: Bearer hola`) by saying so, instead of "unknown, revoked or expired", which stays for a well-formed key. An issue point named in the body that doesn't exist is now `422`, not `404`: the URL exists, the request is wrong.
+- Turning a document type off for an issue point only hid it from the forms: the API, or anything else not going through them, could still issue it. Issuing now refuses a type that is off, and turning it back on goes on with its numbering.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

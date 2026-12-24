@@ -117,7 +117,11 @@ export async function voidDocument(
       ...auditActor(ctx),
       action: 'document.voided',
       // The number says which document; whether SRI confirmed it or the person attested to it.
-      details: { label: documentNumber(voided), attested: validity === null },
+      details: {
+        label: documentNumber(voided),
+        documentType: voided.documentType,
+        attested: validity === null,
+      },
     });
   });
   return { status: 'VOIDED', attested: validity === null };

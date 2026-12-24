@@ -5,6 +5,7 @@ import {
   apiCreateGuide,
   apiCreateInvoice,
   apiDocumentFile,
+  apiMe,
   apiResendDocument,
   apiVoidDocument,
   authenticateApiKey,
@@ -316,6 +317,10 @@ describe('issuing through the API', () => {
     expect(xml).toMatchObject({ type: 'application/xml' });
     expect(String(xml.content)).toContain('<autorizacion>');
 
+    // The point says what it issues, and a void says what it voided: a factura and its nota de
+    // crédito share a number.
+    const me = await apiMe(ctx, db);
+    expect(me.issuePoints[0]?.documentTypes).toEqual(['01', '04', '06']);
     const { document: note } = await apiCreateCreditNote(
       ctx,
       db,
@@ -332,6 +337,19 @@ describe('issuing through the API', () => {
       status: 'SIGNED',
       origin: { id: document.id, type: '01' },
     });
+    await authorize(note.id);
+    const voidSri = createSriClient({
+      transport: createMockSri({ unknownKeys: 'VOIDED' }).transport,
+    });
+    expect(await apiVoidDocument(ctx, db, note.id, {}, { sri: voidSri })).toMatchObject({
+      status: 'VOIDED',
+    });
+    const { rows } = await sql<{ details: Record<string, unknown> }>(
+      `SELECT details FROM audit_events WHERE tenant_id = $1 AND action = 'document.voided'
+        AND details->>'label' = $2`,
+      [org.twinTenantId, note.number],
+    );
+    expect(rows[0]?.details).toMatchObject({ documentType: '04' });
   });
 
   it('issues a guía de remisión for an invoice found by its access key, with its move', async () => {

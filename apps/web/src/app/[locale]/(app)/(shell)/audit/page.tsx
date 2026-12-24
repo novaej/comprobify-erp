@@ -63,6 +63,9 @@ export default async function AuditPage({
   // The account side: only these detail fields are shown; anything else stays in the database.
   const accountDetail = (details: Record<string, unknown>) => {
     if (typeof details.email === 'string') return details.email;
+    // An API key: its name and the start it shows on Integraciones (ADR-068).
+    if (typeof details.prefix === 'string' && typeof details.label === 'string')
+      return `${details.label} (${details.prefix}…)`;
     if (typeof details.role === 'string') return tRoles(details.role as 'VIEWER');
     if (Array.isArray(details.points))
       return details.points.length ? details.points.join(', ') : t('allPoints');
@@ -93,7 +96,13 @@ export default async function AuditPage({
     t.has(`fieldNames.${name}`) ? t(`fieldNames.${name}` as 'fieldNames.code') : name;
   const operationDetail = (action: string, details: Record<string, unknown>) => {
     const parts: string[] = [];
-    if (typeof details.label === 'string') parts.push(details.label);
+    // A void names the type with its number: a factura and its nota de crédito share numbers.
+    if (typeof details.label === 'string')
+      parts.push(
+        typeof details.documentType === 'string'
+          ? `${tSri(`documentTypes.${details.documentType}` as 'documentTypes.01')} ${details.label}`
+          : details.label,
+      );
     if (action === 'stock.adjusted') {
       parts.push(
         `${details.direction === 'OUT' ? t('detail.out') : t('detail.in')} ${text(details.quantity)}`,
