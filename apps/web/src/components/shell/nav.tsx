@@ -19,6 +19,7 @@ import {
   Package,
   Receipt,
   Bell,
+  KeyRound,
   Mail,
   ScrollText,
   ShieldCheck,
@@ -58,6 +59,7 @@ type NavItem = {
     | 'notifications'
     | 'activity'
     | 'emails'
+    | 'integrations'
     | 'plan'
     | 'legal';
   group: 'operate' | 'manage';
@@ -190,6 +192,14 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: 'emails',
     group: 'manage',
     permission: 'emails.read',
+  },
+  {
+    href: '/integrations',
+    icon: KeyRound,
+    labelKey: 'integrations',
+    group: 'manage',
+    permission: 'api_keys.manage',
+    feature: 'API_KEYS',
   },
   {
     href: '/plan',

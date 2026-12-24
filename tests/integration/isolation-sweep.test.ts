@@ -330,6 +330,17 @@ describe('isolation sweep over every tenant table', () => {
         html: '<p>Factura</p>',
         log: { tenantId, kind: 'documentCopy', documentId: document.id },
       });
+      // A key for the public API (ADR-068); only its hash is kept.
+      await db.withSystem('test: make an API key', ({ db: tx }) =>
+        tx.insert(schema.apiKeys).values({
+          tenantId,
+          name: 'ERP',
+          prefix: 'cpk_test_Abc',
+          hash: randomBytes(32).toString('hex'),
+          scopes: ['documents.read'],
+          createdBy: owner,
+        }),
+      );
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
         const { rows } = await executeSql<{ id: string }>(
@@ -397,6 +408,7 @@ describe('isolation sweep over every tenant table', () => {
     expect(tables).toEqual(
       expect.arrayContaining([
         'agreement_acceptances',
+        'api_keys',
         'audit_events',
         'branches',
         'bulk_batch_items',

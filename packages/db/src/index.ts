@@ -122,6 +122,7 @@ export type {
 } from './schema';
 // Re-exported so callers share this package's drizzle-orm instance and types.
 export {
+  aliasedTable,
   and,
   asc,
   count,

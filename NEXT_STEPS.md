@@ -28,12 +28,12 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
 - Retención, liquidación de compra and received XML import.
 - The integrations, decided in ADR-067 to ADR-070, built in this order, one pull request each:
-  1. API keys and the **Integraciones** page, and the read API on `api.comprobify.com`: the host split, auth, rate limits in Postgres, RFC 7807 errors, paging, the OpenAPI document, and `api.request` lines (ADR-060: route pattern, status, duration, the key's id, never the key or the body).
-  2. Issuing through the API: invoices and credit notes, with idempotency keys; void, resend, RIDE and XML.
+  1. The read API on `api.comprobify.com`, authenticated by the keys (`resolveApiKey`, ADR-068): the host split, the `API_ACCESS` check, rate limits in Postgres, RFC 7807 errors, paging, the OpenAPI document, and `api.request` lines (ADR-060: route pattern, status, duration, the key's id, never the key or the body). The **Integraciones** page gains each key's requests in the last 30 days.
+  2. Issuing through the API: invoices and credit notes, with idempotency keys; void, resend, RIDE and XML. `audit_events` gains `actor_api_key_id`, and the activity log names the key that acted ("Clave «ERP Bodega» (creada por Ana)"); core that reads `ctx.userId` for a person's name or email gets a fallback (ADR-068).
   3. Outbound webhooks, with `WEBHOOKS_DISABLED` so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
   4. The MCP server's read tools, with the app as OAuth server and the consent screen.
   5. The MCP server's writes: preview, then confirmation.
-  6. The API reference on the docs site, and the Integración plans out of draft. Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
+  6. The API reference on the docs site, a user guide page for **Integraciones**, and the Integración plans out of draft, each with `API_KEYS_MAX` (new databases seed 5; production's drafts need it set in the plan editor). Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
 - **Owner, when step 1 is ready to deploy:** a DNS record for `api.comprobify.com` in Cloudflare (proxied, like the app's), and Cloudflare's rate limit on requests to it with a bad key (ADR-067).
 
 ## Waiting on something

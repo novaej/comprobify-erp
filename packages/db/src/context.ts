@@ -27,6 +27,9 @@ export type Database = {
   // it for the global identity tables only. It sets no context, so a tenant table
   // reached through it raises.
   identity: IdentityDb;
+  // ADR-068: the one read made before a company is known. An API request carries only its key; this
+  // gives the active key's id and company for its hash, or null, through app_resolve_api_key.
+  findApiKey: (hash: string) => Promise<{ keyId: string; tenantId: string } | null>;
   assertSafeConnection: () => Promise<void>;
   // Touches no tables, so it needs no context. For health checks.
   ping: () => Promise<void>;
@@ -49,6 +52,11 @@ export const SYSTEM_ROLE = 'comprobify_system';
 const CONNECT_TIMEOUT_MS = 10_000;
 
 const uuid = z.uuid();
+const sha256Hex = /^[0-9a-f]{64}$/;
+
+type KeyRow = { key_id: string; key_tenant_id: string };
+const keyFrom = (rows: KeyRow[]) =>
+  rows[0] ? { keyId: rows[0].key_id, tenantId: rows[0].key_tenant_id } : null;
 
 // One Drizzle instance per pooled connection, kept as long as the connection: building one walks
 // the whole schema, which was a tenth of the web's CPU when done for every transaction.
@@ -138,6 +146,14 @@ export function createDatabase(options: DatabaseOptions): Database {
     },
 
     identity: drizzle({ client: pool, schema }),
+    async findApiKey(hash) {
+      if (!sha256Hex.test(hash)) return null;
+      const { rows } = await pool.query<KeyRow>(
+        'SELECT key_id, key_tenant_id FROM app_resolve_api_key($1)',
+        [hash],
+      );
+      return keyFrom(rows);
+    },
     assertSafeConnection: () => assertSafeConnection(pool),
     ping: async () => {
       await pool.query('SELECT 1');
@@ -212,6 +228,14 @@ export async function inOneTransaction<T>(
       return scoped({ ...NO_CONTEXT, system: 'on' }, run);
     },
     identity: handle.db,
+    findApiKey: async (hash) => {
+      if (!sha256Hex.test(hash)) return null;
+      const { rows } = await client.query<KeyRow>(
+        'SELECT key_id, key_tenant_id FROM app_resolve_api_key($1)',
+        [hash],
+      );
+      return keyFrom(rows);
+    },
     assertSafeConnection: () => assertSafeConnection(client),
     ping: async () => {
       await client.query('SELECT 1');
