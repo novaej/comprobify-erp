@@ -247,7 +247,7 @@
     "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente.",
     "testSide": {
       "test": {
-        "stripe": "Copia de pruebas",
+        "stripe": "Ambiente de pruebas",
         "tab": "Pruebas"
       },
       "local": {

@@ -446,7 +446,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(nav.getByText('SRI Pruebas')).toBeVisible();
     await expect(page.getByText('Estás en el ambiente de pruebas')).toBeVisible();
     // Marked on every screen, and in the tab beside the real company's (FR-ONB-6).
-    await expect(page.getByText('Copia de pruebas', { exact: true })).toBeVisible();
+    await expect(page.getByText('Ambiente de pruebas', { exact: true })).toBeVisible();
     await expect(page).toHaveTitle('[Pruebas] Panel · Comprobify');
     // Production stays off until go-live (FR-ONB-5).
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toBeDisabled();

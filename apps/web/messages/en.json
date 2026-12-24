@@ -247,7 +247,7 @@
     "environmentBody": "The company is in production, but this system is not: documents go to SRI's test environment, have no tax validity, and emails carry a mark of the environment.",
     "testSide": {
       "test": {
-        "stripe": "Test copy",
+        "stripe": "Test environment",
         "tab": "Test"
       },
       "local": {
