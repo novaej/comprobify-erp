@@ -10,6 +10,7 @@ import {
   createNoEmailProvider,
   createPayphoneGateway,
   createSriClient,
+  createWebhookClient,
   receivedSignedXml,
   registerHandlers,
   systemClock,
@@ -123,6 +124,7 @@ await registerHandlers(jobs, {
         logger,
       })
     : null,
+  webhooks: { client: createWebhookClient({ logger }), disabled: env.WEBHOOKS_DISABLED },
 });
 logger.info('Worker started', { event: 'worker.started' });
 

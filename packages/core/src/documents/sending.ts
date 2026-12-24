@@ -8,6 +8,7 @@ import { announce } from '../notifications';
 import { recordExchange } from './exchanges';
 import { documentNumber } from './number';
 import { stockOnAuthorized } from './stock';
+import { documentWebhook } from './webhooks';
 import { assertTransition, type DocumentStatus } from './status';
 
 // FR-DOC-4 and FR-DOC-5. Each handler re-reads the document under a row lock, acts only
@@ -182,7 +183,7 @@ export async function sendDocument(deps: SendingDeps, ref: DocumentRef): Promise
     }
     const taken = outcome.messages.some((message) => message.identifier === SRI_SEQUENTIAL_TAKEN);
     await tell(deps.jobs, tx, row, 'DOCUMENT_REJECTED');
-    await transition(
+    const returned = await transition(
       tx,
       row,
       'RETURNED',
@@ -191,6 +192,7 @@ export async function sendDocument(deps: SendingDeps, ref: DocumentRef): Promise
         details: { ...details, sequentialTaken: taken },
       },
     );
+    await documentWebhook(deps.jobs, tx, returned, 'document.returned', now);
     // FR-DOC-6: another key holds this number; a person must look before anything else.
     if (taken)
       logger.error('SRI says the sequential is already registered', {
@@ -214,9 +216,11 @@ export async function applyFinalAnswer(
 ): Promise<Row> {
   const details = { operation, source: answer.source, messages: summary(answer.messages) };
   const received = await toReceived(tx, row, now, details);
-  if (answer.status === 'AUTHORIZED') return authorize(jobs, tx, received, answer, details);
+  if (answer.status === 'AUTHORIZED') return authorize(jobs, tx, received, answer, details, now);
   await tell(jobs, tx, received, 'DOCUMENT_REJECTED');
-  return transition(tx, received, 'NOT_AUTHORIZED', {}, { details });
+  const refused = await transition(tx, received, 'NOT_AUTHORIZED', {}, { details });
+  await documentWebhook(jobs, tx, refused, 'document.not_authorized', now);
+  return refused;
 }
 
 // FR-DOC-11: the buyer's copy goes out in the same transaction as the authorization, and the
@@ -227,6 +231,7 @@ async function authorize(
   row: Row,
   answer: Extract<AuthorizationAnswer, { status: 'AUTHORIZED' }>,
   details: Record<string, unknown>,
+  now: Date,
 ): Promise<Row> {
   const authorized = await transition(
     tx,
@@ -241,6 +246,7 @@ async function authorize(
   );
   await stockOnAuthorized(tx, authorized);
   await tell(jobs, tx, authorized, 'DOCUMENTS_AUTHORIZED');
+  await documentWebhook(jobs, tx, authorized, 'document.authorized', now);
   await jobs.enqueue(tx, 'documents.email', {
     tenantId: row.tenantId,
     documentId: row.id,
@@ -317,16 +323,23 @@ export async function checkAuthorization(deps: SendingDeps, ref: DocumentRef): P
     const current = await locked(tx, ref);
     if (current?.status !== 'RECEIVED') return;
     if (answer?.status === 'AUTHORIZED') {
-      await authorize(deps.jobs, tx, current, answer, {
-        operation: 'authorization',
-        source: answer.source,
-        messages: summary(answer.messages),
-      });
+      await authorize(
+        deps.jobs,
+        tx,
+        current,
+        answer,
+        {
+          operation: 'authorization',
+          source: answer.source,
+          messages: summary(answer.messages),
+        },
+        deps.clock.now(),
+      );
       return;
     }
     if (answer?.status === 'NOT_AUTHORIZED') {
       await tell(deps.jobs, tx, current, 'DOCUMENT_REJECTED');
-      await transition(
+      const refused = await transition(
         tx,
         current,
         'NOT_AUTHORIZED',
@@ -339,6 +352,7 @@ export async function checkAuthorization(deps: SendingDeps, ref: DocumentRef): P
           },
         },
       );
+      await documentWebhook(deps.jobs, tx, refused, 'document.not_authorized', deps.clock.now());
       return;
     }
     // Still processing, or SRI unreachable: ask again later, without an event each time.

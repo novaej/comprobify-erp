@@ -6,6 +6,7 @@ import type { Jobs } from '../jobs';
 import { announce } from '../notifications';
 import { resolveActor } from '../tenancy';
 import { FINAL_DOCUMENT_STATUSES } from './status';
+import { emitWebhookEvent } from '../webhooks';
 
 // FR-BULK-2 (ADR-026): the worker's side of a batch.
 
@@ -149,14 +150,22 @@ export async function completeBatches(
          RETURNING b.id, b.tenant_id AS "tenantId", b.total_items AS total`,
         [deps.clock.now(), FINAL_DOCUMENT_STATUSES],
       );
-      // FR-BULK-3: told in the same transaction that closes the batch.
-      for (const batch of rows)
+      // FR-BULK-3: told in the same transaction that closes the batch, as is an integrator
+      // listening for it (ADR-069).
+      for (const batch of rows) {
         await announce(deps.jobs, tx, {
           tenantId: batch.tenantId,
           type: 'BATCH_COMPLETED',
           params: { count: String(batch.total) },
           link: `/bulk-invoicing/${batch.id}`,
         });
+        await emitWebhookEvent(deps.jobs, tx, {
+          tenantId: batch.tenantId,
+          type: 'batch.completed',
+          data: { id: batch.id, totalItems: batch.total },
+          now: deps.clock.now(),
+        });
+      }
       return rows;
     },
   );

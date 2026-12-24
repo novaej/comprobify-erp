@@ -33,7 +33,7 @@ export type WebhookDeps = { keyCipher: KeyCipher };
 // Standard Webhooks' form: `whsec_` and the base64 of the 32 bytes HMAC is keyed with.
 export const newWebhookSecret = () => `whsec_${randomBytes(32).toString('base64')}`;
 
-function canManage(ctx: ActorContext) {
+export function canManageWebhooks(ctx: ActorContext) {
   requireFeature(ctx, 'WEBHOOKS');
   requirePermission(ctx, 'webhooks.manage');
 }
@@ -60,7 +60,7 @@ export async function listWebhookEndpoints(
   ctx: ActorContext,
   db: Database,
 ): Promise<WebhookEndpointView[]> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
     const { webhookEndpoints, users } = schema;
     const rows = await tx
@@ -126,7 +126,7 @@ export async function createWebhookEndpoint(
   raw: WebhookEndpointInput,
   deps: WebhookDeps,
 ): Promise<{ id: string; secret: string }> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   const createdBy = actorOf(ctx);
   const input = webhookEndpointInput.parse(raw);
   return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
@@ -176,7 +176,7 @@ export async function updateWebhookEndpoint(
   db: Database,
   raw: z.input<typeof updateWebhookEndpointInput>,
 ): Promise<void> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   actorOf(ctx);
   const input = updateWebhookEndpointInput.parse(raw);
   await db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
@@ -209,7 +209,7 @@ export async function rotateWebhookSecret(
   raw: z.input<typeof idInput>,
   deps: WebhookDeps,
 ): Promise<{ secret: string; previousSecretUntil: Date }> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   actorOf(ctx);
   const { id } = idInput.parse(raw);
   return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
@@ -245,7 +245,7 @@ export async function setWebhookEndpointActive(
   db: Database,
   raw: z.input<typeof setWebhookEndpointActiveInput>,
 ): Promise<void> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   actorOf(ctx);
   const input = setWebhookEndpointActiveInput.parse(raw);
   await db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
@@ -275,7 +275,7 @@ export async function removeWebhookEndpoint(
   db: Database,
   raw: z.input<typeof idInput>,
 ): Promise<void> {
-  canManage(ctx);
+  canManageWebhooks(ctx);
   actorOf(ctx);
   const { id } = idInput.parse(raw);
   await db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {

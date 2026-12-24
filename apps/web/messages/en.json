@@ -3579,6 +3579,11 @@
         "title": "A limit of your plan is going down",
         "body": "From {date}, your plan allows {count} {name}."
       },
+      "WEBHOOK_DISABLED": {
+        "label": "Webhook switched off",
+        "title": "We switched off a webhook",
+        "body": "The webhook {name} did not answer for three days. Check it and switch it on again in Integraciones."
+      },
       "PAYMENT_REPORTED": {
         "label": "Payment reported",
         "title": "A payment is waiting for review",
@@ -3709,6 +3714,10 @@
       "planLimitLowering": {
         "name": "Limit going down",
         "use": "When a plan limit goes down, with a date."
+      },
+      "webhookDisabled": {
+        "name": "Webhook switched off",
+        "use": "When a webhook is switched off after three days without an answer."
       },
       "paymentReported": {
         "name": "Payment reported (operator)",

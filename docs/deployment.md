@@ -178,6 +178,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `MAILGUN_WEBHOOK_SIGNING_KEY` | web | Mailgun's HTTP webhook signing key (Sending → Webhooks), which signs the delivery events posted to `/api/webhooks/mailgun` (ADR-066). Unset, that route answers 404 and the email log shows no delivery. Leave it unset in a restored copy of real data |
 | `EMAIL_PROVIDER` | worker | `mailgun` sends, `log` writes each email to the log (local only), `none` sends nothing. Unset: `mailgun` with the keys, `log` locally without them (ADR-015) |
 | `EMAIL_FROM_DOCUMENTS` | worker | The address buyers' copies come from, as "`<company>` via Comprobify". Unset: `EMAIL_FROM` |
+| `WEBHOOKS_DISABLED` | worker | `true` stops every webhook delivery: they wait in the queue, and go when it is `false` again. Set on a restored copy of real data, whose endpoints are real companies' (ADR-069) |
 | `EMAIL_REDIRECT_TO` | worker | Every email to this address instead, marked with who it was for: for a copy of real data or a demo. Refused in production. Staging also marks every email as a test |
 | `EMAIL_FROM` | worker | Sender address |
 | `SRI_MOCK_MODE` | web, worker | Answers like SRI without calling it (ADR-014). Refused when `APP_ENV=production`; forced on in the local stack and CI |

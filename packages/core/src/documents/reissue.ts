@@ -22,6 +22,7 @@ import { activeCertificate } from '../tenancy';
 import { recordExchange, recordVersion } from './exchanges';
 import { applyFinalAnswer, locked, tell, transition, type SendingDeps } from './sending';
 import type { Jobs } from '../jobs';
+import { documentWebhook } from './webhooks';
 
 // FR-DOC-6: on the day after, each document SRI never got is re-checked and, if SRI still
 // lacks it, re-issued: today's date, a new key, the same sequential. The old key, date and
@@ -182,7 +183,7 @@ export async function reissueDocument(
       issueDate: today,
       actorUserId: job.actorUserId ?? null,
     });
-    await transition(
+    const reissued = await transition(
       tx,
       current,
       'SIGNED',
@@ -215,6 +216,10 @@ export async function reissueDocument(
       actorUserId: job.actorUserId ?? null,
     });
     await tell(deps.jobs, tx, current, 'DOCUMENT_REISSUED', { date: today });
+    // ADR-069: the new access key, and the one it replaces, which the integrator may hold.
+    await documentWebhook(deps.jobs, tx, reissued, 'document.reissued', now, {
+      previousAccessKey: current.accessKey,
+    });
     await deps.jobs.enqueue(tx, 'sri.send', ref);
   });
   logger.info('Re-issued with today’s date', {

@@ -30,14 +30,14 @@ export async function reissueAction(_: ActionState, form: FormData): Promise<Act
 
 export async function voidAction(_: ActionState, form: FormData): Promise<ActionState> {
   const { actor } = await loadShell(localeOf(form));
-  const { db, sri } = await getRuntime();
+  const { db, sri, jobs } = await getRuntime();
   return run(form, async (id) => {
     await voidDocument(
       actor,
       db,
       id,
       { attestedVoidedAtSri: text(form, 'attested') === 'true' },
-      { sri },
+      { sri, jobs },
     );
   });
 }

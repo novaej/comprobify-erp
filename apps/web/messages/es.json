@@ -3579,6 +3579,11 @@
         "title": "Baja un límite de tu plan",
         "body": "Desde el {date}, tu plan permite {count} {name}."
       },
+      "WEBHOOK_DISABLED": {
+        "label": "Webhook desactivado",
+        "title": "Desactivamos un webhook",
+        "body": "El webhook {name} no respondió durante tres días. Revísalo y actívalo de nuevo en Integraciones."
+      },
       "PAYMENT_REPORTED": {
         "label": "Pago reportado",
         "title": "Hay un pago por revisar",
@@ -3709,6 +3714,10 @@
       "planLimitLowering": {
         "name": "Baja un límite",
         "use": "Cuando baja un límite del plan, con fecha."
+      },
+      "webhookDisabled": {
+        "name": "Webhook desactivado",
+        "use": "Cuando un webhook se desactiva tras tres días sin respuesta."
       },
       "paymentReported": {
         "name": "Pago reportado (operador)",

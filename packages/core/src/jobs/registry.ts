@@ -59,6 +59,13 @@ export const queues = {
     options: { retryLimit: 5, retryDelay: 300, retryBackoff: true, expireInSeconds: 120 },
     concurrency: 2,
   },
+  // ADR-069: one try to send an event to an endpoint. Its retries are the handler's, on the
+  // webhook calendar; pg-boss retries only a crash, which the handler survives by re-reading.
+  'webhooks.deliver': {
+    payload: z.object({ tenantId: z.uuid(), deliveryId: z.uuid() }),
+    options: { retryLimit: 2, retryDelay: 60, expireInSeconds: 60 },
+    concurrency: 5,
+  },
   // FR-DOC-11: the RIDE and XML to the buyer, on authorization or a manual resend.
   'documents.email': {
     payload: documentRef.extend({ resend: z.boolean() }),

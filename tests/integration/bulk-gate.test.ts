@@ -223,6 +223,11 @@ gate('Milestone 7 gate: a big batch beside another company’s single invoices',
       },
       billing: { appUrl: 'http://localhost:3000' },
       payphone: null,
+      // No company in the gate has an endpoint; nothing would be sent.
+      webhooks: {
+        client: { send: () => Promise.reject(new Error('no webhooks in the gate')) },
+        disabled: true,
+      },
     });
   });
 

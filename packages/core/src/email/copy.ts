@@ -189,6 +189,13 @@ export const DEFAULT_COPY: Record<EmailLocale, Record<EmailTemplate, Copy>> = {
       button: 'Ver pagos',
       footer: '',
     },
+    webhookDisabled: {
+      subject: 'Desactivamos un webhook de {organization}',
+      heading: 'Un webhook dejó de recibir eventos',
+      body: 'El webhook {name} no respondió a ningún envío durante tres días, así que lo desactivamos. Revisa que la dirección funcione y actívalo de nuevo en Integraciones: los eventos de estos días puedes enviarlos otra vez desde su registro.',
+      button: 'Ver Integraciones',
+      footer: '',
+    },
   },
   en: {
     verifyEmail: {
@@ -366,6 +373,13 @@ export const DEFAULT_COPY: Record<EmailLocale, Record<EmailTemplate, Copy>> = {
       button: 'View payments',
       footer: '',
     },
+    webhookDisabled: {
+      subject: 'We switched off a webhook of {organization}',
+      heading: 'A webhook stopped receiving events',
+      body: 'The webhook {name} did not answer any delivery for three days, so we switched it off. Check that the address works and switch it on again in Integraciones: you can send these days’ events again from its log.',
+      button: 'View Integraciones',
+      footer: '',
+    },
   },
 };
 
@@ -414,6 +428,7 @@ export const TEMPLATE_PLACEHOLDERS: Record<
   },
   paymentReported: { allowed: ['organization', 'amount'], required: ['amount'] },
   cardPaymentApplied: { allowed: ['organization', 'amount'], required: ['amount'] },
+  webhookDisabled: { allowed: ['organization', 'name'], required: ['name'] },
 };
 
 export const copyInput = z.object({

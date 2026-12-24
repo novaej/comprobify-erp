@@ -526,7 +526,7 @@ describe('invoicing a sale order', () => {
 
     // Void the 6: goods come back and the order holds them again (FR-SAL-4).
     mock.void(second.accessKey);
-    await voidDocument(await owner(), db, second.id, {}, { sri: deps.sri });
+    await voidDocument(await owner(), db, second.id, {}, { sri: deps.sri, jobs: deps.jobs });
     expect(await view(created.id)).toMatchObject({
       status: 'PARTIALLY_INVOICED',
       lines: [expect.objectContaining({ invoiced: '4.000000', left: '6.000000' })],
@@ -542,8 +542,8 @@ describe('invoicing a sale order', () => {
     // Voiding both leaves the order as it was confirmed, holding all 10.
     mock.void(first.accessKey);
     mock.void(third.accessKey);
-    await voidDocument(await owner(), db, first.id, {}, { sri: deps.sri });
-    await voidDocument(await owner(), db, third.id, {}, { sri: deps.sri });
+    await voidDocument(await owner(), db, first.id, {}, { sri: deps.sri, jobs: deps.jobs });
+    await voidDocument(await owner(), db, third.id, {}, { sri: deps.sri, jobs: deps.jobs });
     expect(await view(created.id)).toMatchObject({ status: 'CONFIRMED' });
     expect(await level(coffee)).toEqual({ onHand: '10.000000', reserved: '10.000000' });
     // Nothing covers it now: it can be cancelled, which lets the goods go.

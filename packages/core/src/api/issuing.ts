@@ -16,6 +16,7 @@ import {
 import { DomainError, type ActorContext } from '../kernel';
 import { clientInput, createClient, pageClients } from '../parties';
 import type { SriClient } from '../sri';
+import type { WebhookJobs } from '../webhooks';
 import { apiKeySummary } from '../tenancy';
 import { apiDocument, documentIdOf, type ApiDocument } from './v1';
 
@@ -222,7 +223,7 @@ export async function apiVoidDocument(
   db: Database,
   ref: string,
   raw: unknown,
-  deps: { sri: Pick<SriClient, 'validity'> },
+  deps: { sri: Pick<SriClient, 'validity'>; jobs: WebhookJobs },
 ): Promise<ApiDocument> {
   const input = apiVoidInput.parse(raw ?? {});
   const id = await documentIdOf(ctx, db, ref);

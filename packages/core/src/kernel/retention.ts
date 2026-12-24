@@ -17,4 +17,6 @@ export const RETENTION = {
   apiUsageYears: 2,
   // What a POST with an Idempotency-Key answered (ADR-067).
   apiIdempotencyHours: 24,
+  // The webhook delivery log: events, their deliveries and each try (ADR-069).
+  webhookDays: 30,
 } as const;

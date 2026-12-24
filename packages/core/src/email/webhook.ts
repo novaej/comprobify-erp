@@ -65,8 +65,22 @@ export type MailgunOutcome = 'APPLIED' | 'IGNORED' | 'INVALID' | 'REFUSED';
 // FR-DOC-11: a delivery event onto the email log row its `email-id` names, in the company its
 // `tenant-id` names. Both were set by withEmailLog and are covered by the signature. Safe to
 // receive twice or out of order (NFR-JOB-1).
+export type EmailDeliveryApplied = {
+  tenantId: string;
+  documentId: string;
+  status: EmailDeliveryStatus;
+  at: Date;
+};
+
 export async function recordMailgunEvent(
-  deps: { db: Pick<Database, 'withTenant'>; clock: Clock; logger: Pick<Logger, 'info' | 'warn'> },
+  deps: {
+    db: Pick<Database, 'withTenant'>;
+    clock: Clock;
+    logger: Pick<Logger, 'info' | 'warn'>;
+    // In the same transaction, when the event changed the buyer's copy of a document: how the
+    // webhooks module hears of it without this module knowing webhooks exist (ADR-069).
+    onDocumentCopy?: (tx: Tx, applied: EmailDeliveryApplied) => Promise<void>;
+  },
   signingKey: string,
   body: unknown,
 ): Promise<MailgunOutcome> {
@@ -92,10 +106,11 @@ export async function recordMailgunEvent(
   const allowedFrom = EMAIL_DELIVERY_FROM[status];
   const known = allowedFrom.filter((from): from is EmailDeliveryStatus => from !== null);
   const { emailLog } = schema;
-  const updated = await deps.db.withTenant({ tenantId: tenantId.data }, ({ db: tx }) =>
-    tx
+  const at = new Date(event.timestamp * 1000);
+  const updated = await deps.db.withTenant({ tenantId: tenantId.data }, async (tx) => {
+    const rows = await tx.db
       .update(emailLog)
-      .set({ deliveryStatus: status, deliveryAt: new Date(event.timestamp * 1000) })
+      .set({ deliveryStatus: status, deliveryAt: at })
       .where(
         and(
           eq(emailLog.id, emailId.data),
@@ -105,8 +120,17 @@ export async function recordMailgunEvent(
           ),
         ),
       )
-      .returning({ id: emailLog.id }),
-  );
+      .returning({ id: emailLog.id, kind: emailLog.kind, documentId: emailLog.documentId });
+    const copy = rows[0];
+    if (copy?.kind === 'documentCopy' && copy.documentId && deps.onDocumentCopy)
+      await deps.onDocumentCopy(tx, {
+        tenantId: tenantId.data,
+        documentId: copy.documentId,
+        status,
+        at,
+      });
+    return rows;
+  });
   return log(updated.length > 0 ? 'APPLIED' : 'IGNORED', tenantId.data);
 }
 
