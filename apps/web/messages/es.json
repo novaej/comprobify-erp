@@ -543,7 +543,7 @@
         "repriced": "recalculó un pago pendiente con el nuevo IVA"
       },
       "document": {
-        "voided": "marcó como anulada la factura"
+        "voided": "marcó como anulado el comprobante"
       },
       "stock": {
         "adjusted": "ajustó las existencias de",

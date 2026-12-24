@@ -543,7 +543,7 @@
         "repriced": "recalculated an open payment at the new VAT"
       },
       "document": {
-        "voided": "marked the invoice as voided"
+        "voided": "marked the document as voided"
       },
       "stock": {
         "adjusted": "adjusted the stock of",
