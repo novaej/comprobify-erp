@@ -25,3 +25,4 @@ export { registerHandlers } from './register-handlers';
 export type { HandlerDeps } from './register-handlers';
 export * from './legacy';
 export * from './api';
+export * from './webhooks';

@@ -48,6 +48,14 @@ export const ACCOUNT_AUDIT_ACTIONS = [
   // ADR-068: keys for the public API.
   'api_key.created',
   'api_key.revoked',
+  // ADR-069: where the company's webhooks go. `disabled` is also the worker's, after three days
+  // of failures.
+  'webhook_endpoint.created',
+  'webhook_endpoint.updated',
+  'webhook_endpoint.secret_rotated',
+  'webhook_endpoint.enabled',
+  'webhook_endpoint.disabled',
+  'webhook_endpoint.removed',
   // The super admin's changes to what a company has (ADR-011).
   'subscription.plan_changed',
   'subscription.billing_changed',

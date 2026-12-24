@@ -7,6 +7,12 @@ export function oneOf(column: string, values: readonly string[]): SQL {
   return sql.raw(`${column} IN (${list})`);
 }
 
+// The same for an array column: every element is one of the list.
+export function subsetOf(column: string, values: readonly string[]): SQL {
+  const list = values.map((value) => `'${value.replaceAll("'", "''")}'`).join(', ');
+  return sql.raw(`${column} <@ ARRAY[${list}]::text[]`);
+}
+
 // The body of a trigger that enforces a status machine, generated from its TypeScript
 // definition so the two can't drift (FR-DOC-3, rule 17). A migration holds its output, and
 // a test compares the live function with it.

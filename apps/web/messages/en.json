@@ -588,6 +588,14 @@
       "api_key": {
         "created": "created the API key",
         "revoked": "revoked the API key"
+      },
+      "webhook_endpoint": {
+        "created": "created the webhook",
+        "updated": "changed the webhook",
+        "secret_rotated": "rotated the secret of the webhook",
+        "enabled": "switched on the webhook",
+        "disabled": "switched off the webhook",
+        "removed": "removed the webhook"
       }
     },
     "complimentary": "complimentary",
