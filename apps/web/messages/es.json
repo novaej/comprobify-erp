@@ -223,7 +223,9 @@
     "newOrganization": "Nueva empresa",
     "help": "Ayuda",
     "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva",
-    "emails": "Correos"
+    "emails": "Correos",
+    "version": "Versión {version}",
+    "userMenu": "menú de la cuenta"
   },
   "shell": {
     "sandboxTitle": "Estás en el ambiente de pruebas",
@@ -242,7 +244,21 @@
     "suspendedBody": "Solo puedes consultar sus datos. Escríbenos a soporte para saber más.",
     "environmentLocalTitle": "Sistema local: no es producción",
     "environmentStagingTitle": "Sistema de staging: no es producción",
-    "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente."
+    "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente.",
+    "testSide": {
+      "test": {
+        "stripe": "Ambiente de pruebas",
+        "tab": "Pruebas"
+      },
+      "local": {
+        "stripe": "Entorno local · SRI de pruebas",
+        "tab": "Local"
+      },
+      "staging": {
+        "stripe": "Entorno de staging · SRI de pruebas",
+        "tab": "Staging"
+      }
+    }
   },
   "roles": {
     "OWNER": "Propietario",
@@ -4301,5 +4317,10 @@
   "listPager": {
     "previous": "Anterior",
     "next": "Siguiente"
+  },
+  "update": {
+    "title": "Hay una nueva versión de Comprobify",
+    "body": "Actualiza la página para usarla. Guarda antes lo que estés escribiendo.",
+    "reload": "Actualizar"
   }
 }

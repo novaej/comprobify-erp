@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 jobs:
-  # Production is switched on, and the tag is a version.
+  # Production is switched on, and the tag is a version, the one in package.json.
   ready:
     runs-on: ubuntu-latest
     outputs:
@@ -40,6 +40,9 @@ jobs:
         run: |
           [ "$PRODUCTION" = true ] || { echo '::error::PRODUCTION_INFRA_ENABLED is not true.'; exit 1; }
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a vX.Y.Z tag."; exit 1; }
+          # The app shows package.json's version and offers a reload when it changes.
+          version=$(jq -r .version package.json)
+          [ "$TAG" = "v$version" ] || { echo "::error::$TAG doesn't match package.json's $version: bump it in the release PR."; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           # The release before this one; none means the first, which applies to be sure.
           previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' "$TAG^" 2>/dev/null || true)

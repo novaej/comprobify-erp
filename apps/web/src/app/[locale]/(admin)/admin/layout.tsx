@@ -7,6 +7,8 @@ import { NotificationBell } from '@/components/notifications/notification-bell';
 import { loadPlatform } from '@/server/platform';
 import { getRuntime } from '@/server/runtime';
 import { ActivityTracker } from '../../(app)/activity-tracker';
+import { UpdateNotice } from '@/components/update-notice';
+import { APP_VERSION } from '@/lib/version';
 
 // ADR-010: platform work, outside any company. Its own sidebar, no switcher, no tenant.
 export default async function AdminLayout({
@@ -39,8 +41,13 @@ export default async function AdminLayout({
     <>
       <SkipToContent />
       <ActivityTracker />
+      <UpdateNotice version={APP_VERSION} />
       <div className="flex h-screen flex-col overflow-hidden md:flex-row">
-        <AdminNav user={{ name: session.user.name, email: session.user.email }} bell={bell()} />
+        <AdminNav
+          user={{ name: session.user.name, email: session.user.email }}
+          version={APP_VERSION}
+          bell={bell()}
+        />
         <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
           <TopBar bell={bell()} />
           <main
