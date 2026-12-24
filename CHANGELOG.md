@@ -6,7 +6,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
-- API keys and the **Integraciones** page (ADR-068), for owners and admins (a new `api_keys.manage` permission). A key is shown once and stored as a SHA-256 hash; a test key (`cpk_test_`) acts on the test copy, a live one (`cpk_live_`) on the real company once it has gone live. Its permissions come from presets (read only, issue documents, everything the API allows) or a chosen list, never more than its creator has; it can be limited to issue points and given a last day. Revoking takes effect on the next request; revoked keys stay listed with who revoked them. Creating and revoking are in the activity log. Behind the `API_KEYS` feature and `API_KEYS_MAX`: the API module is still coming soon, so only an exception from the operator turns it on. Nothing uses a key yet; the read API is next.
+- API keys and the **Integraciones** page (ADR-068), for owners and admins (a new `api_keys.manage` permission). A key is shown once and stored as a SHA-256 hash; a test key (`cpk_test_`) acts on the test copy, a live one (`cpk_live_`) on the real company once it has gone live. Its permissions come from presets (read only, issue documents, everything the API allows) or a chosen list, never more than its creator has; it can be limited to issue points and given a last day. Revoking takes effect on the next request; revoked keys stay listed with who revoked them. Creating and revoking are in the activity log. Behind the `API_KEYS` feature and `API_KEYS_MAX`: the API module is still coming soon, so only an exception from the operator turns it on. Keys are used by the read API below.
+
+- The read API (ADR-067, ADR-071), with those keys:
+  - **Endpoints:** `GET /v1/me` (the company, the key and its issue points), `/v1/documents` (by type, status, issue point and dates; one by id or by an access key it has or had), `/v1/clients` and `/v1/products` (one by id, or by identification or code). It is served as JSON, with money as decimal strings.
+  - **Behaviour:**
+    - errors are RFC 7807 problems with the core error's code;
+    - lists page by cursor, up to 100 rows at a time;
+    - requests are limited per company and per key each minute (the plan's `API_RATE_LIMIT`, 60 when unset), with `RateLimit-*` headers and a 429 past the limit;
+    - the API never reads a cookie, and checks the `API_ACCESS` feature;
+    - `GET /v1/openapi.json` describes it, built from the same schemas the endpoints parse and answer with.
+  - **Its own host:** with `API_URL` set (`api.comprobify.com`), that host answers only `/v1`, and no other host does.
+  - **Logging and counts:** each request is one `api.request` log line, with no key, body or query. **Integraciones** shows each key's requests over the last 30 days, kept 2 years.
 - The release at the foot of the menu (`Versión 1.3.0`), in the app and the platform area. It comes from the root `package.json`, which the release PR now bumps beside the changelog; the production workflow refuses a tag that doesn't match it. Open pages ask `/api/version` every 5 minutes, and when the tab comes back, and after a release offer to reload: a notice with **Actualizar** that stays until closed, never a reload by itself, which could lose a half-filled form. A deploy that isn't a release changes nothing there. The check reads no session, so it never keeps one alive (FR-USR-2).
 - The test copy is marked on every screen: a yellow stripe at the top that never scrolls away (**Ambiente de pruebas**), and **[Pruebas]** at the start of the tab's title, so it can't be mistaken for the real company in another tab (FR-ONB-6). A real company on a local or staging deployment, whose documents also go to SRI's test side, gets the same marks with the environment's name.
 

@@ -4374,6 +4374,7 @@
     },
     "createdBy": "Creada por {name} el {date}",
     "never": "Nunca",
+    "requests": "Solicitudes en 30 días: {count}",
     "allPoints": "Todos",
     "status": {
       "ACTIVE": "Activa",

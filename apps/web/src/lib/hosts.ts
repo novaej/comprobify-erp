@@ -26,3 +26,21 @@ export function hostRedirect(
         : null;
   return target ? `${target.origin}${url.pathname}${url.search}` : null;
 }
+
+// ADR-067: with API_URL set apart, its host answers only the API (and /health, for the proxy in
+// front), and no other host answers the API. A wrong host gets a 404, not a redirect: an API
+// client following one would send its key to a page.
+const API_PATH = /^\/(?:v1|mcp)(?:\/|$)/;
+
+export const isApiPath = (pathname: string) => API_PATH.test(pathname);
+
+export function apiHostRefuses(
+  url: { host: string; pathname: string },
+  apiUrl: string | null,
+): boolean {
+  if (!apiUrl) return false;
+  const onApiHost = url.host === new URL(apiUrl).host;
+  return onApiHost
+    ? !isApiPath(url.pathname) && url.pathname !== '/health'
+    : isApiPath(url.pathname);
+}

@@ -10,6 +10,7 @@ import {
   isNull,
   or,
   schema,
+  sql,
   type Database,
 } from '@comprobify/db';
 import { z } from 'zod';
@@ -25,6 +26,7 @@ import {
   type ActorContext,
   type Clock,
 } from '../kernel';
+import { apiRequestsLast30Days } from './api-key-usage';
 import type { Permission } from './roles';
 
 // ADR-068: what a key may be given. The app's own permissions, limited to what the API serves, so
@@ -82,6 +84,8 @@ export type ApiKeyView = {
   expiresAt: Date | null;
   revokedAt: Date | null;
   revokedByName: string | null;
+  // Requests over the last 30 days, today included (ADR-067).
+  requests30d: number;
 };
 
 // The company's keys, newest first, revoked ones included: who made and revoked each stays visible.
@@ -118,9 +122,15 @@ export async function listApiKeys(ctx: ActorContext, db: Database): Promise<ApiK
             .innerJoin(branches, eq(branches.id, issuePoints.branchId))
             .where(inArray(issuePoints.id, pointIds));
     const codeOf = new Map(points.map((p) => [p.id, `${p.branch}-${p.point}`]));
+    const requests = await apiRequestsLast30Days(
+      tx,
+      rows.map((row) => row.id),
+      ecuadorDate(ctx.clock.now()),
+    );
     return rows.map(({ issuePointIds, ...row }) => ({
       ...row,
       issuePoints: (issuePointIds ?? []).map((id) => codeOf.get(id) ?? '?').sort(),
+      requests30d: requests.get(row.id) ?? 0,
     }));
   });
 }
@@ -299,6 +309,74 @@ export async function resolveApiKey(
             ? 'PAST_DUE'
             : 'GOOD',
       clock,
+    };
+  });
+}
+
+export type ApiKeySummary = {
+  company: { id: string; ruc: string; legalName: string; tradeName: string | null; live: boolean };
+  key: {
+    id: string;
+    name: string;
+    prefix: string;
+    scopes: string[];
+    expiresAt: Date | null;
+  };
+  // The active issue points the key may use, with the ids the document list filters by.
+  issuePoints: { id: string; code: string; branchName: string }[];
+};
+
+// Who a request is, for the API's /v1/me: the company, the key and where it may issue.
+export async function apiKeySummary(ctx: ActorContext, db: Database): Promise<ApiKeySummary> {
+  if (!ctx.apiKeyId) throw new DomainError('FORBIDDEN', 'Only an API key has a key to describe');
+  const keyId = ctx.apiKeyId;
+  const { apiKeys, tenants, branches, issuePoints } = schema;
+  return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
+    const [row] = await tx
+      .select({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        prefix: apiKeys.prefix,
+        expiresAt: apiKeys.expiresAt,
+        ruc: tenants.ruc,
+        legalName: tenants.legalName,
+        tradeName: tenants.tradeName,
+      })
+      .from(apiKeys)
+      .innerJoin(tenants, eq(tenants.id, apiKeys.tenantId))
+      .where(eq(apiKeys.id, keyId));
+    if (!row) throw new DomainError('NOT_FOUND', 'API key not found');
+    const points = await tx
+      .select({
+        id: issuePoints.id,
+        code: sql<string>`${branches.code} || '-' || ${issuePoints.code}`,
+        branchName: branches.name,
+      })
+      .from(issuePoints)
+      .innerJoin(branches, eq(branches.id, issuePoints.branchId))
+      .where(
+        and(
+          eq(issuePoints.active, true),
+          ctx.issuePointIds ? inArray(issuePoints.id, [...ctx.issuePointIds]) : undefined,
+        ),
+      )
+      .orderBy(branches.code, issuePoints.code);
+    return {
+      company: {
+        id: ctx.tenantId,
+        ruc: row.ruc,
+        legalName: row.legalName,
+        tradeName: row.tradeName,
+        live: ctx.tenantMode === 'PRODUCTION',
+      },
+      key: {
+        id: row.id,
+        name: row.name,
+        prefix: row.prefix,
+        scopes: [...ctx.permissions],
+        expiresAt: row.expiresAt,
+      },
+      issuePoints: points,
     };
   });
 }

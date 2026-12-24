@@ -12,12 +12,16 @@ import {
 } from '@comprobify/db';
 import { z } from 'zod';
 import {
+  cursorInput,
   DomainError,
+  keysetPage,
+  LIST_STATUSES,
   listOrder,
   requireFeature,
   requirePermission,
   stateCondition,
   type ActorContext,
+  type KeysetPage,
   type ListDirection,
   type StateOptions,
 } from '../kernel';
@@ -103,6 +107,48 @@ export async function listClients(
         ),
       )
       .limit(200),
+  );
+}
+
+// The API's list (ADR-067): oldest first by id, so a client syncing its copy pages through every
+// row once, whatever is added meanwhile. Keyset, never OFFSET (ADR-047).
+export const clientPageInput = z.object({
+  query: z.string().trim().max(100).optional(),
+  identification: z.string().trim().max(20).optional(),
+  status: z.enum(LIST_STATUSES).default('all'),
+  after: cursorInput,
+  limit: z.number().int().min(1).max(100).default(25),
+});
+export type ClientPageInput = z.input<typeof clientPageInput>;
+
+export async function pageClients(
+  ctx: ActorContext,
+  db: Database,
+  raw: ClientPageInput = {},
+): Promise<KeysetPage<Client>> {
+  canRead(ctx);
+  const input = clientPageInput.parse(raw);
+  const { clients } = schema;
+  const pattern = input.query ? `%${input.query.replaceAll(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+  const where = and(
+    stateCondition(clients.active, { status: input.status }),
+    input.identification ? eq(clients.identification, input.identification) : undefined,
+    pattern ? or(ilike(clients.name, pattern), ilike(clients.identification, pattern)) : undefined,
+  );
+  return db.withTenant({ tenantId: ctx.tenantId }, ({ db: tx }) =>
+    keysetPage(
+      [{ expr: sql`${clients.id}`, direction: 'asc' }],
+      { after: input.after },
+      input.limit,
+      (seek, order, limit) =>
+        tx
+          .select()
+          .from(clients)
+          .where(and(where, seek))
+          .orderBy(...order)
+          .limit(limit),
+      (row) => [row.id],
+    ),
   );
 }
 

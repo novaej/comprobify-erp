@@ -4374,6 +4374,7 @@
     },
     "createdBy": "Made by {name} on {date}",
     "never": "Never",
+    "requests": "Requests in 30 days: {count}",
     "allPoints": "All",
     "status": {
       "ACTIVE": "Active",

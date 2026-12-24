@@ -14,13 +14,17 @@ import {
 import { z } from 'zod';
 import { auditChanges, recordAudit } from '../audit';
 import {
+  cursorInput,
   DomainError,
+  keysetPage,
+  LIST_STATUSES,
   listOrder,
   preciseInput,
   requireFeature,
   requirePermission,
   stateCondition,
   type ActorContext,
+  type KeysetPage,
   type ListDirection,
   type StateOptions,
 } from '../kernel';
@@ -132,6 +136,56 @@ export async function listProducts(
         ),
       )
       .limit(200),
+  );
+}
+
+// The API's list (ADR-067): oldest first by id, so a client syncing its copy pages through every
+// row once. Keyset, never OFFSET (ADR-047).
+export const productPageInput = z.object({
+  query: z.string().trim().max(100).optional(),
+  code: z.string().trim().max(25).optional(),
+  kind: z.enum(PRODUCT_KINDS).optional(),
+  status: z.enum(LIST_STATUSES).default('all'),
+  after: cursorInput,
+  limit: z.number().int().min(1).max(100).default(25),
+});
+export type ProductPageInput = z.input<typeof productPageInput>;
+
+export async function pageProducts(
+  ctx: ActorContext,
+  db: Database,
+  raw: ProductPageInput = {},
+): Promise<KeysetPage<Product>> {
+  canRead(ctx);
+  const input = productPageInput.parse(raw);
+  const { products } = schema;
+  const pattern = input.query ? `%${input.query.replaceAll(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+  const where = and(
+    stateCondition(products.active, { status: input.status }),
+    input.code ? eq(products.code, input.code) : undefined,
+    input.kind ? eq(products.kind, input.kind) : undefined,
+    pattern
+      ? or(
+          ilike(products.name, pattern),
+          ilike(products.code, pattern),
+          ilike(products.auxiliaryCode, pattern),
+        )
+      : undefined,
+  );
+  return db.withTenant({ tenantId: ctx.tenantId }, ({ db: tx }) =>
+    keysetPage(
+      [{ expr: sql`${products.id}`, direction: 'asc' }],
+      { after: input.after },
+      input.limit,
+      (seek, order, limit) =>
+        tx
+          .select()
+          .from(products)
+          .where(and(where, seek))
+          .orderBy(...order)
+          .limit(limit),
+      (row) => [row.id],
+    ),
   );
 }
 

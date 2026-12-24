@@ -91,3 +91,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [068](068-api-keys.md) | API keys | Accepted |
 | [069](069-outbound-webhooks.md) | Outbound webhooks | Accepted |
 | [070](070-mcp-server-and-oauth.md) | The MCP server and OAuth | Accepted |
+| [071](071-the-read-api-as-built.md) | The read API, as built | Accepted |
