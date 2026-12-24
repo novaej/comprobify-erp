@@ -225,7 +225,8 @@
     "helpLabel": "Help: the user guide, in a new tab",
     "emails": "Emails",
     "version": "Version {version}",
-    "userMenu": "account menu"
+    "userMenu": "account menu",
+    "integrations": "Integrations"
   },
   "shell": {
     "sandboxTitle": "You're in the test environment",
@@ -582,6 +583,10 @@
       },
       "data": {
         "exported": "downloaded data"
+      },
+      "api_key": {
+        "created": "created the API key",
+        "revoked": "revoked the API key"
       }
     },
     "complimentary": "complimentary",
@@ -1225,7 +1230,8 @@
     "adminActivity": "Admin log",
     "adminExchanges": "SRI answers",
     "emails": "Emails sent",
-    "email": "Email"
+    "email": "Email",
+    "integrations": "Integrations"
   },
   "adminNav": {
     "title": "Administration",
@@ -4322,5 +4328,88 @@
     "title": "A new version of Comprobify is available",
     "body": "Reload the page to use it. Save what you are typing first.",
     "reload": "Reload"
+  },
+  "integrations": {
+    "title": "Integrations",
+    "description": "Keys that let your other systems use Comprobify's API. What is done with a key counts as done by the company.",
+    "modeTest": "You are in Test: these keys (cpk_test_…) only act on the test copy. Production keys are made in Production.",
+    "modeLive": "You are in Production: these keys (cpk_live_…) issue documents with tax validity. To try things out, make a key in Test.",
+    "usage": "{used} of {limit} active keys",
+    "usageUnlimited": "{used} active keys",
+    "create": "New key",
+    "createDescription": "The key is shown only once. Give it only the permissions it needs.",
+    "createSubmit": "Create key",
+    "cancel": "Cancel",
+    "empty": "No keys yet",
+    "emptyHint": "Make one to connect your ERP, online store or another system.",
+    "name": "Name",
+    "nameHint": "To recognise it, for example \"Warehouse ERP\".",
+    "scopesLabel": "Permissions",
+    "presets": {
+      "READ": "Read only",
+      "ISSUE": "Issue documents",
+      "ALL": "Everything the API allows",
+      "CUSTOM": "Choose permissions"
+    },
+    "scopes": {
+      "documents_read": "See documents",
+      "documents_issue": "Issue documents",
+      "documents_void": "Void documents",
+      "clients_read": "See clients",
+      "clients_manage": "Create and edit clients",
+      "catalog_read": "See products",
+      "catalog_manage": "Create and edit products"
+    },
+    "issuePoints": "Issue points",
+    "issuePointsHint": "Leave all unticked for every point you may use.",
+    "expiresOn": "Expires",
+    "expiresOnHint": "Optional. Stops working at the end of that day.",
+    "table": {
+      "name": "Key",
+      "scopes": "Permissions",
+      "issuePoints": "Issue points",
+      "lastUsed": "Last used",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "createdBy": "Made by {name} on {date}",
+    "never": "Never",
+    "allPoints": "All",
+    "status": {
+      "ACTIVE": "Active",
+      "EXPIRED": "Expired",
+      "REVOKED": "Revoked"
+    },
+    "revokedBy": "Revoked by {name} on {date}",
+    "expires": "Expires on {date}",
+    "revoke": "Revoke",
+    "revokeName": "Revoke the key {name}",
+    "revoked": "Key revoked.",
+    "revokeDialog": {
+      "title": "Revoke this key?",
+      "description": "It stops working on the next request. This cannot be undone: the system using it will need a new key."
+    },
+    "newKeyTitle": "Key \"{name}\" created",
+    "newKeyDescription": "Copy it now and store it in the system that will use it.",
+    "newKeyWarning": "You will not see it again: we keep only a fingerprint of it. If you lose it, revoke it and make another.",
+    "newKeyLabel": "Your key",
+    "copy": "Copy",
+    "copied": "Key copied.",
+    "newKeyDone": "I saved it"
+  },
+  "integrationsError": {
+    "API_KEY_SCOPE_NOT_ALLOWED": "You cannot give a key permissions you do not have.",
+    "API_KEY_EXPIRY_PAST": "That expiry date has passed.",
+    "API_KEY_NOT_LIVE": "Production keys come after going live.",
+    "API_KEY_NOT_FOUND": "That key is no longer active.",
+    "ISSUE_POINT_NOT_FOUND": "One of the issue points no longer exists.",
+    "ISSUE_POINT_FORBIDDEN": "You can only choose your own issue points.",
+    "LIMIT_REACHED": "You've reached your plan's limit of active keys. Revoke one to make another.",
+    "FEATURE_NOT_ENABLED": "Your plan does not include the API.",
+    "FORBIDDEN": "You do not have permission to do this.",
+    "ACCOUNT_SUSPENDED": "The company is suspended.",
+    "ACCOUNT_PAST_DUE": "Pay the renewal to keep working.",
+    "INVALID_INPUT": "Check what you entered.",
+    "UNKNOWN": "Something went wrong. Try again."
   }
 }

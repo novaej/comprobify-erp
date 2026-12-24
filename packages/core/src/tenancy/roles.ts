@@ -35,6 +35,8 @@ export const PERMISSIONS = [
   'audit.operations.read',
   // The emails sent for the company, with what they said (ADR-065).
   'emails.read',
+  // Keys for the public API (ADR-068).
+  'api_keys.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

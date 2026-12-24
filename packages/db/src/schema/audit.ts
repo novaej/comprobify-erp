@@ -44,6 +44,9 @@ export const ACCOUNT_AUDIT_ACTIONS = [
   'member.issue_points_changed',
   'agreements.accepted',
   'session.started',
+  // ADR-068: keys for the public API.
+  'api_key.created',
+  'api_key.revoked',
   // The super admin's changes to what a company has (ADR-011).
   'subscription.plan_changed',
   'subscription.billing_changed',

@@ -2452,6 +2452,54 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Invitar', exact: true })).toBeEnabled();
 
+    // ADR-068: keys for the API, still coming soon, turned on for this company by exception.
+    for (const [feature, limit] of [
+      ['API_KEYS', null],
+      ['API_KEYS_MAX', '1'],
+    ] as const) {
+      await company();
+      await page.getByRole('button', { name: 'Agregar excepción' }).click();
+      const grant = page.getByRole('dialog', { name: 'Agregar excepción' });
+      await grant.getByRole('combobox', { name: 'Función' }).click();
+      await page.getByRole('option', { name: feature, exact: true }).click();
+      if (limit) await grant.getByLabel('Valor del límite').fill(limit);
+      await grant.getByLabel('Motivo').fill('Prueba de la API');
+      await grant.getByRole('button', { name: 'Guardar excepción' }).click();
+      await expect(page.getByText('Excepción guardada.')).toBeVisible();
+    }
+    await page.goto('/es/integrations');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Integraciones');
+    await expect(page.getByText('Todavía no hay claves')).toBeVisible();
+    await look(page, 'integrations-empty');
+    await page.getByRole('button', { name: 'Nueva clave' }).click();
+    const create = page.getByRole('dialog', { name: 'Nueva clave' });
+    await create.getByLabel('Nombre').fill('ERP Bodega');
+    await look(page, 'integrations-new');
+    await create.getByRole('button', { name: 'Crear clave' }).click();
+    // Shown once: the company is live, so it is a live key.
+    const shown = page.getByRole('dialog', { name: 'Clave «ERP Bodega» creada' });
+    await expect(shown.getByRole('textbox', { name: 'Tu clave' })).toHaveValue(
+      /^cpk_live_[0-9A-Za-z]{32}$/,
+    );
+    await look(page, 'integrations-key');
+    await shown.getByRole('button', { name: 'Ya la guardé' }).click();
+    await expect(page.getByText('1 de 1 claves activas')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeDisabled();
+    await expect(
+      page.getByRole('row', { name: /ERP Bodega/ }).getByText('Activa', { exact: true }),
+    ).toBeVisible();
+    await look(page, 'integrations');
+    await page.getByRole('button', { name: 'Revocar la clave ERP Bodega' }).click();
+    await page
+      .getByRole('dialog', { name: '¿Revocar esta clave?' })
+      .getByRole('button', { name: 'Revocar' })
+      .click();
+    await expect(page.getByText('Clave revocada.')).toBeVisible();
+    await expect(
+      page.getByRole('row', { name: /ERP Bodega/ }).getByText('Revocada', { exact: true }),
+    ).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeEnabled();
+
     // Without Cortesía and with no paid period, the company goes to Gratis to choose its plan.
     await company();
     await page.getByRole('button', { name: 'Cambiar el cobro' }).click();

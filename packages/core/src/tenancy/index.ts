@@ -1,3 +1,16 @@
+export {
+  API_KEY_FORMAT,
+  API_KEY_PRESETS,
+  API_KEY_SCOPES,
+  createApiKey,
+  createApiKeyInput,
+  hashApiKey,
+  listApiKeys,
+  resolveApiKey,
+  revokeApiKey,
+  revokeApiKeyInput,
+} from './api-keys';
+export type { ApiKeyScope, ApiKeyView, CreateApiKeyInput } from './api-keys';
 export { companyRow, listCompanyRows } from './admin-reads';
 export type { CompanyRow } from './admin-reads';
 export { chooseActiveOrganization } from './active';

@@ -225,7 +225,8 @@
     "helpLabel": "Ayuda: la guía de uso, en una pestaña nueva",
     "emails": "Correos",
     "version": "Versión {version}",
-    "userMenu": "menú de la cuenta"
+    "userMenu": "menú de la cuenta",
+    "integrations": "Integraciones"
   },
   "shell": {
     "sandboxTitle": "Estás en el ambiente de pruebas",
@@ -582,6 +583,10 @@
       },
       "data": {
         "exported": "descargó datos"
+      },
+      "api_key": {
+        "created": "creó la clave de API",
+        "revoked": "revocó la clave de API"
       }
     },
     "complimentary": "cortesía",
@@ -1225,7 +1230,8 @@
     "adminActivity": "Registro de administración",
     "adminExchanges": "Respuestas del SRI",
     "emails": "Correos enviados",
-    "email": "Correo"
+    "email": "Correo",
+    "integrations": "Integraciones"
   },
   "adminNav": {
     "title": "Administración",
@@ -4322,5 +4328,88 @@
     "title": "Hay una nueva versión de Comprobify",
     "body": "Actualiza la página para usarla. Guarda antes lo que estés escribiendo.",
     "reload": "Actualizar"
+  },
+  "integrations": {
+    "title": "Integraciones",
+    "description": "Claves para que tus otros sistemas usen la API de Comprobify. Lo que se haga con una clave se tiene por hecho por la empresa.",
+    "modeTest": "Estás en Pruebas: estas claves (cpk_test_…) solo actúan sobre la copia de pruebas. Las claves de producción se crean en Producción.",
+    "modeLive": "Estás en Producción: estas claves (cpk_live_…) emiten comprobantes con validez tributaria. Para probar, crea una clave en Pruebas.",
+    "usage": "{used} de {limit} claves activas",
+    "usageUnlimited": "{used} claves activas",
+    "create": "Nueva clave",
+    "createDescription": "La clave se muestra una sola vez. Dale solo los permisos que necesita.",
+    "createSubmit": "Crear clave",
+    "cancel": "Cancelar",
+    "empty": "Todavía no hay claves",
+    "emptyHint": "Crea una para conectar tu ERP, tu tienda en línea u otro sistema.",
+    "name": "Nombre",
+    "nameHint": "Para reconocerla, por ejemplo «ERP Bodega».",
+    "scopesLabel": "Permisos",
+    "presets": {
+      "READ": "Solo consultar",
+      "ISSUE": "Emitir comprobantes",
+      "ALL": "Todo lo que permite la API",
+      "CUSTOM": "Elegir permisos"
+    },
+    "scopes": {
+      "documents_read": "Ver comprobantes",
+      "documents_issue": "Emitir comprobantes",
+      "documents_void": "Anular comprobantes",
+      "clients_read": "Ver clientes",
+      "clients_manage": "Crear y editar clientes",
+      "catalog_read": "Ver productos",
+      "catalog_manage": "Crear y editar productos"
+    },
+    "issuePoints": "Puntos de emisión",
+    "issuePointsHint": "Sin marcar, la clave usa todos los que puedes usar tú.",
+    "expiresOn": "Vence",
+    "expiresOnHint": "Opcional. Deja de funcionar al terminar ese día.",
+    "table": {
+      "name": "Clave",
+      "scopes": "Permisos",
+      "issuePoints": "Puntos de emisión",
+      "lastUsed": "Último uso",
+      "status": "Estado",
+      "actions": "Acciones"
+    },
+    "createdBy": "Creada por {name} el {date}",
+    "never": "Nunca",
+    "allPoints": "Todos",
+    "status": {
+      "ACTIVE": "Activa",
+      "EXPIRED": "Vencida",
+      "REVOKED": "Revocada"
+    },
+    "revokedBy": "Revocada por {name} el {date}",
+    "expires": "Vence el {date}",
+    "revoke": "Revocar",
+    "revokeName": "Revocar la clave {name}",
+    "revoked": "Clave revocada.",
+    "revokeDialog": {
+      "title": "¿Revocar esta clave?",
+      "description": "Deja de funcionar en la próxima petición. No se puede deshacer: el sistema que la use necesitará una clave nueva."
+    },
+    "newKeyTitle": "Clave «{name}» creada",
+    "newKeyDescription": "Cópiala ahora y guárdala en el sistema que la usará.",
+    "newKeyWarning": "No la volverás a ver: solo guardamos una huella de ella. Si la pierdes, revócala y crea otra.",
+    "newKeyLabel": "Tu clave",
+    "copy": "Copiar",
+    "copied": "Clave copiada.",
+    "newKeyDone": "Ya la guardé"
+  },
+  "integrationsError": {
+    "API_KEY_SCOPE_NOT_ALLOWED": "No puedes dar a una clave permisos que no tienes.",
+    "API_KEY_EXPIRY_PAST": "La fecha de vencimiento ya pasó.",
+    "API_KEY_NOT_LIVE": "Las claves de producción se crean después de pasar a producción.",
+    "API_KEY_NOT_FOUND": "Esa clave ya no está activa.",
+    "ISSUE_POINT_NOT_FOUND": "Uno de los puntos de emisión ya no existe.",
+    "ISSUE_POINT_FORBIDDEN": "Solo puedes elegir tus puntos de emisión.",
+    "LIMIT_REACHED": "Llegaste al máximo de claves activas de tu plan. Revoca una para crear otra.",
+    "FEATURE_NOT_ENABLED": "Tu plan no incluye la API.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "ACCOUNT_SUSPENDED": "La empresa está suspendida.",
+    "ACCOUNT_PAST_DUE": "Paga la renovación para seguir trabajando.",
+    "INVALID_INPUT": "Revisa los datos ingresados.",
+    "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo."
   }
 }

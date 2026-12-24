@@ -156,7 +156,13 @@ const apiPlan = (documents: number, es: string, en: string): PlanSeed => ({
   status: 'DRAFT',
   selfService: true,
   modules: API,
-  limits: { DOCUMENT_QUOTA: documents, USERS: 3, MAX_BRANCHES: 3, MAX_ISSUE_POINTS_PER_BRANCH: 5 },
+  limits: {
+    DOCUMENT_QUOTA: documents,
+    USERS: 3,
+    MAX_BRANCHES: 3,
+    MAX_ISSUE_POINTS_PER_BRANCH: 5,
+    API_KEYS_MAX: 5,
+  },
 });
 
 // Limits are placeholders until prices are set (Milestone 8).
