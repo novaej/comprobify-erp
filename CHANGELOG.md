@@ -4,6 +4,11 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- The release at the foot of the menu (`Versión 1.3.0`), in the app and the platform area. It comes from the root `package.json`, which the release PR now bumps beside the changelog; the production workflow refuses a tag that doesn't match it. Open pages ask `/api/version` every 5 minutes, and when the tab comes back, and after a release offer to reload: a notice with **Actualizar** that stays until closed, never a reload by itself, which could lose a half-filled form. A deploy that isn't a release changes nothing there. The check reads no session, so it never keeps one alive (FR-USR-2).
+- The test copy is marked on every screen: a yellow stripe at the top that never scrolls away (**Copia de pruebas**), and **[Pruebas]** at the start of the tab's title, so it can't be mistaken for the real company in another tab (FR-ONB-6). A real company on a local or staging deployment, whose documents also go to SRI's test side, gets the same marks with the environment's name.
+
 ## [1.3.0] - 2026-12-23
 
 ### Added

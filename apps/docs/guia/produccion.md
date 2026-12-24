@@ -16,7 +16,7 @@ Mientras practicas, tu empresa está en **Pruebas**: sus comprobantes van al amb
 3. Deja marcado **Llevar tus datos de pruebas** para copiar tus productos, clientes, proveedores y plantillas.
 4. Marca **Entiendo que este paso no se puede deshacer** y pulsa **Pasar a producción**.
 
-Tu empresa queda en **Producción**: el menú dice **SRI Producción** y la franja amarilla de pruebas desaparece. Tus comprobantes desde ahora tienen validez tributaria y cuentan en el cupo de tu plan.
+Tu empresa queda en **Producción**: el menú dice **SRI Producción**, y la franja amarilla y el **[Pruebas]** de la pestaña desaparecen. Tus comprobantes desde ahora tienen validez tributaria y cuentan en el cupo de tu plan.
 
 Los comprobantes y el inventario de pruebas no se copian: la empresa real empieza su inventario con sus propios [saldos iniciales](inventario#empezar-saldos-iniciales).
 

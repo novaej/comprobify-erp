@@ -26,6 +26,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, type ReactNode } from 'react';
 import { signOutAction } from '@/app/[locale]/(app)/actions';
+import { VersionLabel } from '@/components/shell/version-label';
 import { Link, usePathname } from '@/i18n/navigation';
 import { LocaleSwitcher } from '../locale-switcher';
 import { Logomark, LogoLockup } from '../logo';
@@ -101,9 +102,12 @@ const GROUPS: { group: 'operate' | 'catalog'; items: AdminItem[] }[] = [
 // The platform's sidebar: the same look as the app's, without a company or switcher.
 export function AdminNav({
   user,
+  version,
   bell,
 }: {
   user: { name: string; email: string };
+  // The release (root package.json).
+  version: string;
   // The platform bell, shown in the mobile bar; desktop has it in the top bar.
   bell?: ReactNode;
 }) {
@@ -199,6 +203,7 @@ export function AdminNav({
           <LocaleSwitcher />
           <ThemeToggle labels={{ toLight: tTheme('toLight'), toDark: tTheme('toDark') }} />
         </div>
+        <VersionLabel version={version} />
       </div>
     </>
   );

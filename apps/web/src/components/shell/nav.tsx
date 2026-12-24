@@ -33,6 +33,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useState, useSyncExternalStore, type ComponentType, type ReactNode } from 'react';
 import { signOutAction } from '@/app/[locale]/(app)/actions';
+import { VersionLabel } from '@/components/shell/version-label';
 import { Link, usePathname } from '@/i18n/navigation';
 import { guideUrl } from '@/lib/docs';
 import { LocaleSwitcher } from '../locale-switcher';
@@ -240,6 +241,8 @@ export type NavProps = {
   // The platform area, outside any company (ADR-010).
   isSuperAdmin: boolean;
   user: { name: string; email: string; roleLabel: string };
+  // The release (root package.json).
+  version: string;
   // The notification bell, shown in the mobile bar; desktop has it in the top bar.
   bell?: ReactNode;
 };
@@ -260,6 +263,7 @@ export function Nav({
   features,
   isSuperAdmin,
   user,
+  version,
   bell,
 }: NavProps) {
   const t = useTranslations('nav');
@@ -445,6 +449,7 @@ export function Nav({
             <LocaleSwitcher />
             <ThemeToggle labels={themeLabels} />
           </div>
+          <VersionLabel version={version} />
         </div>
       </nav>
 
@@ -501,7 +506,10 @@ export function Nav({
             </div>
           )}
           <div className="flex-1 overflow-y-auto px-2 py-3">{links(expanded)}</div>
-          <div className="border-t border-sidebar-border px-3 py-3">{footer(expanded)}</div>
+          <div className="space-y-2 border-t border-sidebar-border px-3 py-3">
+            {footer(expanded)}
+            {expanded && <VersionLabel version={version} />}
+          </div>
         </nav>
       </div>
     </>

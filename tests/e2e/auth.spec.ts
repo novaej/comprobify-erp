@@ -445,6 +445,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Pruebas')).toBeVisible();
     await expect(page.getByText('Estás en el ambiente de pruebas')).toBeVisible();
+    // Marked on every screen, and in the tab beside the real company's (FR-ONB-6).
+    await expect(page.getByText('Copia de pruebas', { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle('[Pruebas] Panel · Comprobify');
     // Production stays off until go-live (FR-ONB-5).
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toBeDisabled();
     await expect(nav.getByRole('button', { name: 'Pruebas', exact: true })).toHaveAttribute(
@@ -2583,6 +2586,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     // Verified: the company is on the plan it paid for.
     await expect(page.getByRole('main').getByText('Empresa', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cambiar de plan' })).toHaveCount(0);
+    // The real company now, but on a local deployment: still SRI's test side.
+    await expect(page.getByText('Entorno local · SRI de pruebas', { exact: true })).toBeVisible();
+    await expect(page).toHaveTitle(/^\[Local\] /);
     await look(page, 'plan-suspended');
 
     await page.goto(`/es/admin?q=${companyRuc}`);
