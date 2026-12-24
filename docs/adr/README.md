@@ -87,3 +87,7 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [064](064-notifications-and-activity-pruned.md) | Notifications and activity pruned after their periods | Accepted |
 | [065](065-the-email-log.md) | The email log | Accepted |
 | [066](066-mailgun-delivery-webhook.md) | Mailgun's delivery webhook | Accepted |
+| [067](067-the-public-api.md) | The public API | Accepted |
+| [068](068-api-keys.md) | API keys | Accepted |
+| [069](069-outbound-webhooks.md) | Outbound webhooks | Accepted |
+| [070](070-mcp-server-and-oauth.md) | The MCP server and OAuth | Accepted |

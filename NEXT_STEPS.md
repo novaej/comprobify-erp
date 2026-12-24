@@ -27,7 +27,14 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
 - Retención, liquidación de compra and received XML import.
-- Public API, API keys, webhooks, MCP, OAuth, developer docs, Integración plans. Each API request is logged as ADR-060 says (`api.request`: route pattern, status, duration, the key's id, never the key or the body). With webhooks, a `WEBHOOKS_DISABLED` switch so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13). Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
+- The integrations, decided in ADR-067 to ADR-070, built in this order, one pull request each:
+  1. API keys and the **Integraciones** page, and the read API on `api.comprobify.com`: the host split, auth, rate limits in Postgres, RFC 7807 errors, paging, the OpenAPI document, and `api.request` lines (ADR-060: route pattern, status, duration, the key's id, never the key or the body).
+  2. Issuing through the API: invoices and credit notes, with idempotency keys; void, resend, RIDE and XML.
+  3. Outbound webhooks, with `WEBHOOKS_DISABLED` so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
+  4. The MCP server's read tools, with the app as OAuth server and the consent screen.
+  5. The MCP server's writes: preview, then confirmation.
+  6. The API reference on the docs site, and the Integración plans out of draft. Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
+- **Owner, when step 1 is ready to deploy:** a DNS record for `api.comprobify.com` in Cloudflare (proxied, like the app's), and Cloudflare's rate limit on requests to it with a bad key (ADR-067).
 
 ## Waiting on something
 
