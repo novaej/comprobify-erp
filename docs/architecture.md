@@ -5,17 +5,18 @@ How the system fits together. Requirements are in [PRD.md](PRD.md); the reasons 
 ## Processes
 
 ```
-            ┌────────── one Docker image ──────────┐
- browser ─▶ Caddy ─▶ web (Next.js)      worker      migrate (runs once)
-                       │                  │            │
-                       └──── packages/core ┘            │
-                                  │                     │
-                           packages/db ─────────────────┘
-                                  │
-                          PostgreSQL 18: data, sessions, job queue
+                 ┌────────── one Docker image ──────────┐
+ browser ────┐
+             ├─▶ Caddy ─▶ web (Next.js)      worker      migrate (runs once)
+ API client ─┘              │                  │            │
+                            └──── packages/core ┘            │
+                                       │                     │
+                                packages/db ─────────────────┘
+                                       │
+                               PostgreSQL 18: data, sessions, job queue
 ```
 
-- **web** serves pages, server actions and route handlers. It only sends jobs.
+- **web** serves pages, server actions and route handlers, the public API among them. It only sends jobs.
 - **worker** runs job handlers, cron schedules and queue maintenance.
 - **migrate** runs before each release as the owner role: SQL migrations, then the pg-boss schema and queues, the plan catalog, the default plan for any company without one, and the legal texts.
 
@@ -46,6 +47,21 @@ Under `apps/web/src/app/[locale]/`: `(marketing)` holds the public landing, pric
 4. Core opens `withTenant(ctx, …)`. Every query in it runs in one transaction with `app.tenant_id` set, so RLS limits it to that tenant.
 5. If the work has follow-up, core enqueues a job on the same transaction. No commit, no job.
 6. The job carries the request's id as its trace. The worker runs it in a log context with that trace, its id, its queue and its company, so every line it writes, and every job it queues in turn, carries them: one search follows the whole action (ADR-062).
+
+## The public API
+
+Outside systems call `/v1` with an API key (ADR-067). The API is a second way into the same core, not a layer over the app: its routes never call server actions, and the app never calls `/v1`.
+
+```
+screen      → server action        → core: createInvoice, voidDocument, listDocuments, …
+API client  → /v1 route handler    → core/api (adapter) → the same core functions
+```
+
+1. Each route handler in `apps/web/src/app/v1/` is one `apiGet` or `apiPost` call (`apps/web/src/server/api.ts`). It turns the key into an actor context through `resolveApiKey`, checks the plan's `API_ACCESS` and the key's rate limit (`api/limits.ts`), reads a JSON body of at most 1 MB, and writes one `api.request` log line.
+2. The handler calls a function in `packages/core/src/api/`. That function maps the API's shape onto core's: the reads in `v1.ts` reshape the lists the screens use (ADR-071), and issuing in `issuing.ts` finds or creates the buyer sent as data and picks the issue point, then calls the same `createInvoice`, `createCreditNote`, `createGuide` and `voidDocument` (ADR-072). A request with an `Idempotency-Key` runs inside `withIdempotency`, which answers a repeat with the stored answer for 24 hours.
+3. A `DomainError` becomes an RFC 7807 problem with its code (`api/problems.ts`). The status for each code is listed there; a code it doesn't list answers 422.
+
+The key's scopes (a subset of its creator's permissions) and issue points limit what it can do, as a member's role does, so every rule core applies to a person also applies to a key. The audit log records the key as the actor (`actor_api_key_id`). With `API_URL` set, only that host answers `/v1` and `/mcp`, and it answers nothing else except `/health` (`lib/hosts.ts`). Unset, one host serves everything. The OpenAPI document at `/v1/openapi.json` is built from the same Zod schemas (`api/openapi.ts`).
 
 ## Identity
 
