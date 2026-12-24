@@ -2,6 +2,7 @@ import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { withLogContext } from '@comprobify/config/logger';
 import {
+  API_KEY_FORMAT,
   authenticateApiKey,
   postgresRateLimiter,
   problem,
@@ -117,6 +118,17 @@ export function apiRoute<P = Record<string, never>>(
         if (!key) {
           headers.set('WWW-Authenticate', 'Bearer');
           return refuse(problem('UNAUTHENTICATED', 'Send the key as Authorization: Bearer <key>'));
+        }
+        // Something that is no key of ours says so; a real-looking one never says which way it
+        // failed, so a leaked key reveals nothing.
+        if (!API_KEY_FORMAT.test(key)) {
+          headers.set('WWW-Authenticate', 'Bearer error="invalid_token"');
+          return refuse(
+            problem(
+              'UNAUTHENTICATED',
+              'This is not a Comprobify API key: they start cpk_live_ or cpk_test_',
+            ),
+          );
         }
         ctx = await authenticateApiKey(db, key, systemClock);
         if (!ctx) {
