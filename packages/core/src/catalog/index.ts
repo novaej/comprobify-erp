@@ -12,7 +12,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { auditChanges, recordAudit } from '../audit';
+import { auditActor, auditChanges, recordAudit } from '../audit';
 import {
   cursorInput,
   DomainError,
@@ -227,7 +227,7 @@ export async function createProduct(
         .returning();
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'product.created',
         details: { label: `${input.code} · ${input.name}` },
       });
@@ -269,7 +269,7 @@ export async function updateProduct(
       if (changes)
         await recordAudit(tx, {
           tenantId: ctx.tenantId,
-          actorUserId: ctx.userId ?? null,
+          ...auditActor(ctx),
           action: 'product.updated',
           details: { label: `${updated.code} · ${updated.name}`, changes },
         });
@@ -307,7 +307,7 @@ export async function setProductActive(
     if (rows[0])
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'product.active_changed',
         details: { label: `${rows[0].code} · ${rows[0].name}`, active: input.active },
       });

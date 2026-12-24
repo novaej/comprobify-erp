@@ -26,14 +26,21 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 ## Milestone 11+ (post-MVP)
 
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
-- Retención, liquidación de compra and received XML import.
+- Retención, liquidación de compra and received XML import. Each new document type also joins the API (`POST /v1/…` in `packages/core/src/api/issuing.ts`, ADR-072) and the Integración plans, in their seed (`API` in `entitlements/catalog.ts`, which a test holds to every available document type) and in production's plan editor.
 - The integrations, decided in ADR-067 to ADR-070, built in this order, one pull request each:
-  1. Issuing through the API: invoices and credit notes, with idempotency keys; void, resend, RIDE and XML; and the catalogues (`/v1/catalogs/…`: IVA rates, payment methods, identification types), with their names moved into core (ADR-071). `audit_events` gains `actor_api_key_id`, and the activity log names the key that acted ("Clave «ERP Bodega» (creada por Ana)"); core that reads `ctx.userId` for a person's name or email gets a fallback (ADR-068).
-  2. Outbound webhooks, with `WEBHOOKS_DISABLED` so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
-  3. The MCP server's read tools, with the app as OAuth server and the consent screen.
-  4. The MCP server's writes: preview, then confirmation.
-  5. The API reference on the docs site (drawn from `/v1/openapi.json`), a user guide page for **Integraciones**, and the Integración plans out of draft, each with `API_KEYS_MAX` and `API_RATE_LIMIT` (new databases seed 5 and 120; production's drafts need both set in the plan editor, or the rate limit defaults to 60). `docs/legal/review-notes.md` compares the legal texts' API passages with what was built (ADR-067). Before the old repositories are deleted, copy the public API documentation site's content from them into this repo.
-- **Owner, to put the read API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
+  1. Outbound webhooks, with `WEBHOOKS_DISABLED` so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
+  2. The MCP server's read tools, with the app as OAuth server and the consent screen.
+  3. The MCP server's writes: preview, then confirmation.
+  4. Putting the integrations on sale, once the steps above are tested locally (there is no staging):
+     - the API reference on the docs site (drawn from `/v1/openapi.json`), and a user guide page for **Integraciones**;
+     - `docs/legal/review-notes.md` compares the legal texts' API passages with what was built (ADR-067);
+     - before the old repositories are deleted, copy the public API documentation site's content from them into this repo;
+     - in the plan editor, `API_KEYS_MAX` and `API_RATE_LIMIT` on every plan that can have the module: the Integración plans, and the others too, since any paying plan can buy **Integración API** as an add-on once it is available (`buyAddOn`). Limits come from the plan, so without them an add-on gets no keys and the rate limit defaults to 60. New databases seed the Integración plans with 5 and 120;
+     - in production's plan editor, **Guías de remisión** added to the three Integración plans, which the seed now gives new databases (ADR-072);
+     - the add-on's price, and the Integración plans out of draft;
+     - decide what a plan change from Integración to a plan without the module does with it. Today the API stops until the company buys the add-on, which it can't do in advance; the change could offer to keep it as an add-on (ADR-072);
+     - last, **Integración API** (and **Asistentes IA**, for the MCP server) from coming soon to available.
+- **Owner, to put the API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
   - add `api.comprobify.com` to production's `hostnames` in `infra/terraform/environments/production/terraform.tfvars` and apply; this makes the proxied DNS record (production manages its DNS) and, at the next deploy, gives Caddy the name;
   - set `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`, and deploy;
   - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067).

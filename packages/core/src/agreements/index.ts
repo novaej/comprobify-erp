@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { AGREEMENT_TYPES, desc, eq, schema, type Database, type Tx } from '@comprobify/db';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { DomainError, requirePermission, type ActorContext } from '../kernel';
 
 export type AgreementType = (typeof AGREEMENT_TYPES)[number];
@@ -178,7 +178,7 @@ export async function acceptAgreements(
     if (versions.length > 0) {
       await recordAudit(tx, {
         tenantId: company.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'agreements.accepted',
         details: { versions },
       });

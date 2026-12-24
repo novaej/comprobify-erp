@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { agreementsAccepted } from '../agreements';
 import { copyMasterData, countMasterData, type MasterData } from '../masterdata';
 import { loadEntitlements } from '../entitlements';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import type { RateLimiter } from '../identity';
 import type { Jobs } from '../jobs';
 import {
@@ -293,7 +293,7 @@ export async function inviteMember(
     });
     await recordAudit(tx.db, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'member.invited',
       details: { email: input.email, role: input.role, points: wanted },
     });
@@ -317,7 +317,7 @@ export async function revokeInvitation(
     if (revoked[0]) {
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'member.invitation_revoked',
         details: { email: revoked[0].email },
       });
@@ -340,7 +340,7 @@ export async function changeRole(
       await writeMembership(tx, pair, raw.userId, { role, active: true });
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'member.role_changed',
         subjectUserId: raw.userId,
         details: { role },
@@ -376,7 +376,7 @@ export async function transferOwnership(
       await applyIssuePoints(tx, pair, userId, []);
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'member.ownership_transferred',
         subjectUserId: userId,
       });
@@ -393,7 +393,7 @@ export async function removeMember(ctx: ActorContext, db: Database, userId: stri
     await writeMembership(tx, pair, userId, { active: false });
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'member.removed',
       subjectUserId: userId,
     });
@@ -490,7 +490,7 @@ export async function setIssuePointAccess(
       );
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'member.issue_points_changed',
         subjectUserId: raw.userId,
         details: { points: wanted },
@@ -605,7 +605,7 @@ export async function setTwoFactorRequirement(
       }
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'organization.two_factor_requirement_changed',
         details: { required },
       });
@@ -652,7 +652,7 @@ export async function goLive(
         : null;
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.went_live',
       // How many of each kind the copy added, when it was asked for.
       details: copied ? { ...copied } : {},
@@ -665,7 +665,7 @@ export async function goLive(
     if (started.length > 0)
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'sequence.starting_set',
         details: { sequences: started },
       });

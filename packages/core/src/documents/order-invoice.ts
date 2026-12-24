@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { and, asc, eq, inArray, schema, type Database, type Tx } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { returnHoldToOrder, transferOrderHold } from '../inventory';
 import {
   amountInput,
@@ -222,7 +222,7 @@ async function invoiceOrderIn(
   if (issued.created)
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'sale_order.invoiced',
       details: { label: saleOrderNumber(order.number), invoice: issued.number },
     });

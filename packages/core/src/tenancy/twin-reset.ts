@@ -1,6 +1,6 @@
 import { schema, sql, type Database } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { DomainError, requirePermission, type ActorContext } from '../kernel';
 import { copyMasterData, type MasterData } from '../masterdata';
 import { pairOf } from './pair';
@@ -38,7 +38,7 @@ export async function resetTwin(
     });
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.twin_reset',
       details: { ...copied },
     });

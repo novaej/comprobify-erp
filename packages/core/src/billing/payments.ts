@@ -16,7 +16,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import {
   applyAddModule,
   applyDropAddOn,
@@ -601,7 +601,7 @@ export async function submitProof(
       .where(eq(schema.payments.id, payment.id));
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'payment.reported',
       details: { code: payment.code, files: files.length, reference: input.reference },
     });
@@ -657,7 +657,7 @@ export async function cancelPayment(ctx: ActorContext, db: Database, id: string)
       .where(eq(schema.payments.id, payment.id));
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'payment.cancelled',
       details: { code: payment.code },
     });

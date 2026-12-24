@@ -13,7 +13,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { productsForOrder } from '../catalog';
 import { releaseDocumentStock, reserveDocumentStock } from '../inventory';
 import {
@@ -300,7 +300,7 @@ export async function cancelSaleOrder(
     await release(ctx, tx, order);
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'sale_order.cancelled',
       details: { label: saleOrderNumber(updated!.number), reason: input.reason },
     });

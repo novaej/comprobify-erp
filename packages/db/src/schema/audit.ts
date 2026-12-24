@@ -9,6 +9,7 @@ import {
   uniqueIndex,
   uuid,
 } from 'drizzle-orm/pg-core';
+import { apiKeys } from './api-keys';
 import { oneOf } from './checks';
 import { users } from './identity';
 import { tenants } from './tenancy';
@@ -135,8 +136,10 @@ export const auditEvents = pgTable(
     tenantId: uuid('tenant_id')
       .notNull()
       .references(() => tenants.id),
-    // Null for the system, such as a scheduled job.
+    // Null for the system, such as a scheduled job, and for an API key.
     actorUserId: uuid('actor_user_id').references(() => users.id),
+    // The key that acted through the API (ADR-068); never with a person.
+    actorApiKeyId: uuid('actor_api_key_id').references(() => apiKeys.id),
     action: text('action', { enum: AUDIT_ACTIONS }).notNull(),
     // What it was done to, when that is a user (a member) or another row.
     subjectUserId: uuid('subject_user_id').references(() => users.id),
@@ -146,6 +149,7 @@ export const auditEvents = pgTable(
   },
   (table) => [
     check('audit_events_action_check', oneOf('action', AUDIT_ACTIONS)),
+    check('audit_events_one_actor_check', sql`actor_user_id IS NULL OR actor_api_key_id IS NULL`),
     index('audit_events_tenant_time_idx').on(table.tenantId, table.occurredAt),
     // The nightly prune walks every company's oldest rows (ADR-064).
     index('audit_events_occurred_idx').on(table.occurredAt),

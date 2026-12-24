@@ -9,7 +9,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import {
   applyRemoveModule,
   applySubscriptionTerm,
@@ -214,7 +214,7 @@ async function chargeOrApply(
     await applyChange(tx, subscription.tenantId, change, ctx.clock.now());
     await recordAudit(tx, {
       tenantId: subscription.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'subscription.change_scheduled',
       details: { purpose: change.purpose, when: 'NOW', amount: '0.00' },
     });
@@ -234,7 +234,7 @@ async function chargeOrApply(
     .returning();
   await recordAudit(tx, {
     tenantId: subscription.tenantId,
-    actorUserId: ctx.userId ?? null,
+    ...auditActor(ctx),
     action: 'payment.created',
     details: { code: row!.code, purpose: change.purpose },
   });
@@ -352,7 +352,7 @@ async function schedule(
   await repriceRenewal(tx, subscription.tenantId, ctx.clock.now());
   await recordAudit(tx, {
     tenantId: subscription.tenantId,
-    actorUserId: ctx.userId ?? null,
+    ...auditActor(ctx),
     action: 'subscription.change_scheduled',
     details: {
       when: 'PERIOD_END',
@@ -536,7 +536,7 @@ export async function dropAddOn(
     await repriceRenewal(tx.db, tenantId, ctx.clock.now());
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'subscription.change_scheduled',
       details: {
         when: 'PERIOD_END',
@@ -569,7 +569,7 @@ export async function cancelSubscription(
     await repriceRenewal(tx.db, tenantId, ctx.clock.now());
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'subscription.cancelled',
       details: { effectiveOn: subscription.periodEnd },
     });
@@ -591,7 +591,7 @@ export async function resumeSubscription(ctx: ActorContext, db: Database): Promi
     );
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'subscription.resumed',
       details: { periodEnd: subscription.periodEnd },
     });
@@ -640,7 +640,7 @@ export async function buyPack(
       .returning();
     await recordAudit(tx.db, {
       tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'payment.created',
       details: { code: row!.code, purpose: 'DOCUMENT_PACK' },
     });

@@ -21,4 +21,26 @@ export {
   authenticateApiKey,
 } from './v1';
 export type { ApiClient, ApiDocument, ApiMe, ApiProduct } from './v1';
+export {
+  apiCreateCreditNote,
+  apiCreateGuide,
+  apiCreateInvoice,
+  apiCreditNoteInput,
+  apiDocumentFile,
+  apiGuideInput,
+  apiInvoiceInput,
+  apiResendDocument,
+  apiVoidDocument,
+  apiVoidInput,
+} from './issuing';
+export type { ApiCreditNoteInput, ApiGuideInput, ApiInvoiceInput, ApiIssued } from './issuing';
+export {
+  API_IDEMPOTENCY_PRUNE_BATCH,
+  idempotencyKeyOf,
+  pruneApiIdempotency,
+  withIdempotency,
+} from './idempotency';
+export type { ApiAnswer } from './idempotency';
+export { apiCatalog, CATALOGS } from './catalogs';
+export type { ApiCatalog, CatalogName } from './catalogs';
 export { API_V1_ENDPOINTS, openApiDocument } from './openapi';

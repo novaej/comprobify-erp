@@ -13,6 +13,7 @@ What the system keeps and for how long. The code reads each period it prunes by 
 | Clients, providers, products and other operation data | While the account is active | Not pruned | Deactivated, never deleted. A person's data in a client or provider not on an authorized document is anonymized on request, through support |
 | The company's API keys: name, first 12 characters, a SHA-256 of the key, permissions, issue points, who made and revoked each, when last used | While the account is active, revoked ones too | Not pruned | The key itself is never stored (ADR-068) |
 | Each API key's requests a day: how many were answered, refused and failed | 2 years (`RETENTION.apiUsageYears`) | `retention.prune`, nightly, through `app_prune_api_key_usage` | No path, query or body is kept; the log line of each request follows the logs' own retention (ADR-071) |
+| What a POST to the API with an Idempotency-Key answered: the answer and a hash of the request | 24 hours (`RETENTION.apiIdempotencyHours`) | `retention.prune`, nightly, through `app_prune_api_idempotency` | So a retry gets the same answer (ADR-072). A document's own idempotency key lasts as long as the document |
 | The test copy's data | Until the company resets it | `resetTwin`, on the company's request | The one hard delete (ADR-043) |
 | User accounts | While the account is active, until a suppression request is met | Not pruned | |
 | Sessions, with IP address and user agent | Their lifetime (7 days) and one day more | `identity.prune`, nightly | |

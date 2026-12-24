@@ -12,7 +12,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import {
   DEFAULT_IDLE_TIMEOUT_MINUTES,
   MAX_IDLE_TIMEOUT_MINUTES,
@@ -176,7 +176,7 @@ export const updateCompanyProfile = (
       .where(inArray(schema.tenants.id, tenantsOf(pair)));
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.settings_changed',
       details: { taxRegime: input.taxRegime, requiredAccounting: input.requiredAccounting },
     });
@@ -196,7 +196,7 @@ export const setNegativeStockRule = (
       .where(inArray(schema.tenants.id, tenantsOf(pair)));
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.settings_changed',
       details: { negativeStock: rule },
     });
@@ -213,7 +213,7 @@ export const setIdleTimeout = (ctx: ActorContext, db: Database, raw: number) =>
       .where(inArray(schema.tenants.id, tenantsOf(pair)));
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.settings_changed',
       details: { idleTimeoutMinutes: minutes },
     });
@@ -305,7 +305,7 @@ export async function createBranch(
       }
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'branch.created',
         details: { branch: input.code, name: input.name },
       });
@@ -337,7 +337,7 @@ export async function updateBranch(
       );
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'branch.updated',
       details: { branch: branchCode, name: fields.name },
     });
@@ -376,7 +376,7 @@ export async function createIssuePoint(
       }
       await recordAudit(tx, {
         tenantId: pair.realTenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'issue_point.created',
         details: { point: `${branchCode}-${pointCode}` },
       });
@@ -436,7 +436,7 @@ export async function setIssuePointDocumentType(
     }
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'issue_point.document_types_changed',
       details: {
         point: `${codes.branchCode}-${codes.pointCode}`,
@@ -465,7 +465,7 @@ export async function setIssuePointPaused(
     }
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'issue_point.paused_changed',
       details: { point: `${codes.branchCode}-${codes.pointCode}`, canIssue: input.canIssue },
     });
@@ -586,7 +586,7 @@ export const setCompanySequentials = (
     if (set.length > 0)
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'organization.settings_changed',
         details: { sequentials: set },
       });
