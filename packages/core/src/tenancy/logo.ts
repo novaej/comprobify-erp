@@ -1,5 +1,5 @@
 import { eq, schema, type Database, type Tx } from '@comprobify/db';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { DomainError, hasFeature, requirePermission, type ActorContext } from '../kernel';
 import { pairOf } from './pair';
 
@@ -73,7 +73,7 @@ export async function setCompanyLogo(
     }
     await recordAudit(tx, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'organization.settings_changed',
       details: { logo: true },
     });

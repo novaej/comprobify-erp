@@ -15,4 +15,6 @@ export const RETENTION = {
   emailLogYears: 2,
   // Each API key's requests a day (ADR-067).
   apiUsageYears: 2,
+  // What a POST with an Idempotency-Key answered (ADR-067).
+  apiIdempotencyHours: 24,
 } as const;

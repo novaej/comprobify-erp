@@ -57,11 +57,19 @@ export function auditFieldsChanged<T extends Record<string, unknown>>(
 export type AuditEvent = {
   tenantId: string;
   actorUserId: string | null;
+  // The key that acted through the API instead of a person (ADR-068).
+  actorApiKeyId?: string | null;
   action: AuditAction;
   subjectUserId?: string | null;
   // Allow-listed by each caller: never secrets, tokens or certificate keys.
   details?: Record<string, string | number | boolean | null | string[] | AuditChanges>;
 };
+
+// Who an event is by: the person, or the API key that acted (ADR-068).
+export const auditActor = (ctx: ActorContext) => ({
+  actorUserId: ctx.userId ?? null,
+  actorApiKeyId: ctx.apiKeyId ?? null,
+});
 
 // FR-NOT-4. Written in the same transaction as the change, so a rolled-back
 // change leaves no event and a committed one always has its event.
@@ -69,6 +77,7 @@ export async function recordAudit(tx: Tx['db'], event: AuditEvent): Promise<void
   await tx.insert(schema.auditEvents).values({
     tenantId: event.tenantId,
     actorUserId: event.actorUserId,
+    actorApiKeyId: event.actorApiKeyId ?? null,
     action: event.action,
     subjectUserId: event.subjectUserId ?? null,
     details: event.details ?? {},
@@ -124,7 +133,7 @@ export async function recordDataExport(
   await db.withTenant({ tenantId: ctx.tenantId }, ({ db: tx }) =>
     recordAudit(tx, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'data.exported',
       details: { export: what },
     }),
@@ -155,6 +164,8 @@ export type AuditEntry = {
   category: AuditCategory;
   occurredAt: Date;
   actorName: string | null;
+  // An API key that acted instead of a person, and who made it (ADR-068).
+  apiKey: { name: string; createdByName: string | null } | null;
   subjectName: string | null;
   details: Record<string, unknown>;
 };
@@ -219,6 +230,10 @@ export async function listAuditEvents(
           actorName: users.name,
           actorId: auditEvents.actorUserId,
           isOperator: users.isSuperAdmin,
+          apiKeyName: schema.apiKeys.name,
+          apiKeyCreator: sql<
+            string | null
+          >`(SELECT u.name FROM ${users} u WHERE u.id = ${schema.apiKeys.createdBy})`,
           subjectName: sql<
             string | null
           >`(SELECT u.name FROM ${users} u WHERE u.id = ${auditEvents.subjectUserId})`,
@@ -226,6 +241,7 @@ export async function listAuditEvents(
         })
         .from(auditEvents)
         .leftJoin(users, eq(users.id, auditEvents.actorUserId))
+        .leftJoin(schema.apiKeys, eq(schema.apiKeys.id, auditEvents.actorApiKeyId))
         .where(mine ? and(or(...scope), eq(auditEvents.actorUserId, ctx.userId!)) : or(...scope))
         .orderBy(desc(auditEvents.occurredAt))
         // Twice as many, as the pairs below collapse.
@@ -262,6 +278,7 @@ export async function listAuditEvents(
       const key = [
         row.action,
         row.actorName,
+        row.apiKeyName,
         row.subjectName,
         // To the second: both rows come from one action.
         Math.floor(row.occurredAt.getTime() / 1000),
@@ -279,6 +296,7 @@ export async function listAuditEvents(
       category: auditCategoryOf(row.action),
       occurredAt: row.occurredAt,
       actorName: row.actorName,
+      apiKey: row.apiKeyName ? { name: row.apiKeyName, createdByName: row.apiKeyCreator } : null,
       subjectName: row.subjectName,
       details: row.details,
     }))

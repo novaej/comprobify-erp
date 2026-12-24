@@ -1,5 +1,5 @@
 import { and, asc, eq, inArray, schema, sql, type Database } from '@comprobify/db';
-import { recordAudit, recordDataExport } from '../audit';
+import { auditActor, recordAudit, recordDataExport } from '../audit';
 import {
   csvBoolean,
   normalHeader,
@@ -166,7 +166,7 @@ export async function importClients(
     }
     await recordAudit(tx, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'client.imported',
       details: { created, updated },
     });

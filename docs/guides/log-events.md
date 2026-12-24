@@ -63,6 +63,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `retention.audit_pruned` | `info` | At 03:30, when it deleted activity past its category’s retention. |
 | `retention.email_log_pruned` | `info` | At 03:30, when it cleared email bodies or deleted email log rows past their retention. |
 | `retention.api_usage_pruned` | `info` | At 03:30, when it deleted API keys’ daily request counts past their retention. |
+| `retention.api_idempotency_pruned` | `info` | At 03:30, when it deleted the API’s stored answers past their 24 hours. |
 | `bulk.item_failed` | `info` | One invoice of a batch was refused, with the reason’s code. |
 | `bulk.batch_completed` | `info` | A batch finished every item. |
 | `bulk.items_requeued` | `warn` | Batch items that lost their job were queued again. |

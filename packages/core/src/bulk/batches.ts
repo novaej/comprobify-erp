@@ -11,7 +11,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { documentNumber } from '../documents';
 import { DomainError, requireFeature, requirePermission, type ActorContext } from '../kernel';
 import type { Jobs } from '../jobs';
@@ -105,7 +105,7 @@ export async function startOrderBatch(
     await deps.jobs.enqueue(tx, 'bulk.feed', {});
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'bulk.batch_started',
       details: { source: 'SALE_ORDERS', count: orderIds.length },
     });

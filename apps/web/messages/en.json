@@ -461,6 +461,7 @@
     "description": "Who did what, and when, in this company. Entries can't be edited or deleted.",
     "empty": "No activity yet.",
     "system": "The system",
+    "apiKey": "The key “{name}” (made by {creator})",
     "allPoints": "all points",
     "on": "on",
     "off": "off",

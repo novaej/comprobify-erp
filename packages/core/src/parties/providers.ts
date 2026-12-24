@@ -10,7 +10,7 @@ import {
   type ListDirection,
   type StateOptions,
 } from '../kernel';
-import { auditFieldsChanged, recordAudit } from '../audit';
+import { auditActor, auditFieldsChanged, recordAudit } from '../audit';
 import { clientInput } from './input';
 
 // FR-MD-3: who the company buys from, with the client's identity rules: the same types,
@@ -130,7 +130,7 @@ export async function createProvider(
         .returning();
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'provider.created',
         details: { label: `${input.identification} · ${input.name}` },
       });
@@ -169,7 +169,7 @@ export async function updateProvider(
       if (fields.length > 0)
         await recordAudit(tx, {
           tenantId: ctx.tenantId,
-          actorUserId: ctx.userId ?? null,
+          ...auditActor(ctx),
           action: 'provider.updated',
           details: { label: `${updated.identification} · ${updated.name}`, fields },
         });
@@ -205,7 +205,7 @@ export async function setProviderActive(
     if (rows[0])
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'provider.active_changed',
         details: { label: `${rows[0].identification} · ${rows[0].name}`, active: input.active },
       });

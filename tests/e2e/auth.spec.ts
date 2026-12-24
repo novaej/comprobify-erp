@@ -2518,10 +2518,29 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     expect(await (await page.request.get('/v1')).json()).toMatchObject({ status: 404 });
     const openapi = await page.request.get('/v1/openapi.json');
     expect(await openapi.json()).toMatchObject({ openapi: '3.1.0' });
-    // The page counts what the key asked: two answered, one refused.
+    const rates = await page.request.get('/v1/catalogs/tax-rates', { headers: bearer });
+    expect(await rates.json()).toMatchObject({
+      data: expect.arrayContaining([expect.objectContaining({ code: '4', name: 'IVA 15%' })]),
+    });
+    // A read-only key can't issue, and a body that isn't JSON is refused before anything runs.
+    const invoice = {
+      lines: [{ code: 'P-1', name: 'Café', quantity: '1', unitPrice: '10', ivaRateCode: '4' }],
+      payments: [{ method: '01', amount: '11.50' }],
+    };
+    const issuing = await page.request.post('/v1/invoices', { headers: bearer, data: invoice });
+    expect(issuing.status()).toBe(403);
+    expect(await issuing.json()).toMatchObject({ code: 'FORBIDDEN' });
+    const broken = await page.request.post('/v1/invoices', {
+      headers: { ...bearer, 'Content-Type': 'application/json' },
+      // Bytes, so Playwright sends them as they are instead of as a JSON string.
+      data: Buffer.from('{"lines": ['),
+    });
+    expect(broken.status()).toBe(422);
+    expect(await broken.json()).toMatchObject({ code: 'BODY_INVALID' });
+    // The page counts what the key asked: three answered, three refused.
     await page.reload();
     await expect(
-      page.getByRole('row', { name: /ERP Bodega/ }).getByText('Solicitudes en 30 días: 3'),
+      page.getByRole('row', { name: /ERP Bodega/ }).getByText('Solicitudes en 30 días: 6'),
     ).toBeVisible();
     await look(page, 'integrations');
     await page.getByRole('button', { name: 'Revocar la clave ERP Bodega' }).click();

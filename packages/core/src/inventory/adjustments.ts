@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq, inArray, schema, type Database, type Tx } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { productsByCode, productSummary } from '../catalog';
 import {
   csvDecimal,
@@ -70,7 +70,7 @@ export async function adjustStock(
     // The reason is the person's own text; the rest are ids, amounts and names of things.
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'stock.adjusted',
       details: {
         label: await stockLabel(tx, input.productId, input.warehouseId),
@@ -108,7 +108,7 @@ export async function setOpeningBalance(
     );
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'stock.opening_set',
       details: {
         label: await stockLabel(tx, input.productId, input.warehouseId),
@@ -249,7 +249,7 @@ export async function importOpeningBalances(
       );
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'stock.opening_imported',
       details: { count: planned.length },
     });
@@ -387,7 +387,7 @@ export async function importStockCount(
     }
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'stock.counted',
       details: {
         lines: planned.length,

@@ -157,6 +157,10 @@ export const LOG_EVENTS = {
     levels: ['info'],
     when: 'At 03:30, when it deleted API keys’ daily request counts past their retention.',
   },
+  'retention.api_idempotency_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it deleted the API’s stored answers past their 24 hours.',
+  },
   'bulk.item_failed': {
     levels: ['info'],
     when: 'One invoice of a batch was refused, with the reason’s code.',

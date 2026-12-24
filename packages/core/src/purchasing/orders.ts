@@ -12,7 +12,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { productsForOrder } from '../catalog';
 import {
   Dec,
@@ -230,7 +230,7 @@ async function moveOrder(
     if (to === 'CANCELLED')
       await recordAudit(tx.db, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'purchase_order.cancelled',
         details: { label: purchaseOrderNumber(updated!.number), reason: set.cancelReason ?? null },
       });

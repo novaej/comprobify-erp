@@ -191,6 +191,44 @@ export const documentSchema = z.object({
   // The invoice a credit note or guía is for, and what was made from this one.
   origin: link.nullable(),
   derived: z.array(link),
+  // A guía's move, read from its signed XML; null for every other type.
+  transport: z
+    .object({
+      departureAddress: z.string(),
+      carrier: z.object({
+        idType: z.string(),
+        identification: z.string(),
+        name: z.string(),
+        rise: z.string().nullable(),
+      }),
+      start: day,
+      end: day,
+      plate: z.string(),
+      recipients: z.array(
+        z.object({
+          identification: z.string(),
+          name: z.string(),
+          address: z.string(),
+          reason: z.string(),
+          customsDocument: z.string().nullable(),
+          destinationEstablishment: z.string().nullable(),
+          route: z.string().nullable(),
+          support: z
+            .object({ number: z.string(), authorization: z.string().nullable(), issueDate: day })
+            .nullable(),
+          lines: z.array(
+            z.object({
+              code: z.string().nullable(),
+              auxiliaryCode: z.string().nullable(),
+              name: z.string(),
+              quantity: decimal,
+              additionalDetails: z.array(z.object({ name: z.string(), value: z.string() })),
+            }),
+          ),
+        }),
+      ),
+    })
+    .nullable(),
 });
 export type ApiDocument = z.infer<typeof documentSchema>;
 
@@ -202,7 +240,19 @@ const linkOf = (other: DocumentDetail['derived'][number]) => ({
   status: other.status,
 });
 
-// By id, or by access key: a key the document had before a re-issue still finds it (FR-DOC-6).
+// A document's id from its id or an access key it has or had (FR-DOC-6). Anything else, or a
+// document the key may not see (another company, an issue point it lacks), is NOT_FOUND.
+export async function documentIdOf(ctx: ActorContext, db: Database, ref: string): Promise<string> {
+  if (/^\d{49}$/.test(ref)) {
+    const found = await findByAccessKey(ctx, db, ref);
+    if (!found) throw new DomainError('NOT_FOUND', 'Document not found');
+    return (await getDocument(ctx, db, found.documentId)).id;
+  }
+  if (!z.uuid().safeParse(ref).success) throw new DomainError('NOT_FOUND', 'Document not found');
+  return (await getDocument(ctx, db, ref)).id;
+}
+
+// By id, or by access key.
 export async function apiDocument(
   ctx: ActorContext,
   db: Database,
@@ -244,6 +294,7 @@ export async function apiDocument(
     })),
     origin: doc.origin ? linkOf(doc.origin) : null,
     derived: doc.derived.map(linkOf),
+    transport: doc.transport,
   };
 }
 

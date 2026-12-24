@@ -11,7 +11,7 @@ import {
   type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { documentNumber, receivableInvoice, type ReceivableInvoice } from '../documents';
 import {
   amountInput,
@@ -118,7 +118,7 @@ export async function recordPayment(
       .returning();
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'receivable.payment_recorded',
       details: { label: invoice.number, amount: input.amount, method: input.method },
     });
@@ -165,7 +165,7 @@ export async function voidPayment(
       .where(eq(schema.documents.id, found.documentId));
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'receivable.payment_voided',
       details: {
         label: voided ? documentNumber(voided.series, voided.sequential) : '',

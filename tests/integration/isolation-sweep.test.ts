@@ -350,6 +350,9 @@ describe('isolation sweep over every tenant table', () => {
         await tx
           .insert(schema.apiRateWindows)
           .values({ tenantId, subject: tenantId, windowStart: new Date(), count: 1 });
+        await tx
+          .insert(schema.apiIdempotency)
+          .values({ tenantId, key: 'k-1', requestHash: 'c'.repeat(64), status: 200, body: {} });
       });
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
@@ -418,6 +421,7 @@ describe('isolation sweep over every tenant table', () => {
     expect(tables).toEqual(
       expect.arrayContaining([
         'agreement_acceptances',
+        'api_idempotency',
         'api_key_usage',
         'api_keys',
         'api_rate_windows',

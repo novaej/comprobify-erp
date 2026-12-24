@@ -25,7 +25,7 @@ import {
   type ListDirection,
   type StateOptions,
 } from '../kernel';
-import { recordAudit, auditFieldsChanged } from '../audit';
+import { auditActor, auditFieldsChanged, recordAudit } from '../audit';
 import { clientInput, line } from './input';
 
 export { isValidCedula, isValidIdentification } from './identification';
@@ -231,7 +231,7 @@ export async function createClient(
         .returning();
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'client.created',
         details: { label: `${input.identification} · ${input.name}` },
       });
@@ -271,7 +271,7 @@ export async function updateClient(
       if (fields.length > 0)
         await recordAudit(tx, {
           tenantId: ctx.tenantId,
-          actorUserId: ctx.userId ?? null,
+          ...auditActor(ctx),
           action: 'client.updated',
           details: { label: `${updated.identification} · ${updated.name}`, fields },
         });
@@ -307,7 +307,7 @@ export async function setClientActive(
     if (rows[0])
       await recordAudit(tx, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'client.active_changed',
         details: { label: `${rows[0].identification} · ${rows[0].name}`, active: input.active },
       });

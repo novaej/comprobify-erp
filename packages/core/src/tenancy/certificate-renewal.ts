@@ -1,6 +1,6 @@
 import { and, eq, schema, type Database } from '@comprobify/db';
 import { z } from 'zod';
-import { recordAudit } from '../audit';
+import { auditActor, recordAudit } from '../audit';
 import { certificateMatchesRuc, parseP12, type KeyCipher } from '../certificates';
 import { DomainError, requirePermission, type ActorContext } from '../kernel';
 import { pairOf } from './pair';
@@ -56,7 +56,7 @@ export async function replaceCertificate(
     }
     await recordAudit(tx.db, {
       tenantId: pair.realTenantId,
-      actorUserId: ctx.userId ?? null,
+      ...auditActor(ctx),
       action: 'certificate.uploaded',
       details: {
         fingerprint: parsed.fingerprint,

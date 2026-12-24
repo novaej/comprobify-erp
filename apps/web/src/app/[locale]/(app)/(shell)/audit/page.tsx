@@ -248,7 +248,14 @@ export default async function AuditPage({
                 return (
                   <StackRow key={event.id}>
                     <StackCell heading className="pl-4 whitespace-normal">
-                      <span className="font-medium">{event.actorName ?? t('system')}</span>{' '}
+                      <span className="font-medium">
+                        {event.apiKey
+                          ? t('apiKey', {
+                              name: event.apiKey.name,
+                              creator: event.apiKey.createdByName ?? '—',
+                            })
+                          : (event.actorName ?? t('system'))}
+                      </span>{' '}
                       {t(`actions.${event.action}`)}
                       {event.subjectName && (
                         <span className="font-medium"> {event.subjectName}</span>

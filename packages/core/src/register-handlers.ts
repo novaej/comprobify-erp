@@ -15,6 +15,7 @@ import {
 } from './documents';
 import { completeBatches, feedBatches, processItem } from './bulk';
 import { loadCopy, pruneEmailLog, sendEmailHandler, type EmailProvider } from './email';
+import { pruneApiIdempotency } from './api';
 import { pruneApiUsage } from './tenancy';
 import { createRateLimiter, pruneIdentityTables } from './identity';
 import { verifyStockLevels } from './inventory';
@@ -87,6 +88,7 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     await pruneAuditEvents({ db: deps.db, clock, logger });
     await pruneEmailLog({ db: deps.db, clock, logger });
     await pruneApiUsage({ db: deps.db, clock, logger });
+    await pruneApiIdempotency({ db: deps.db, clock, logger });
   });
   await jobs.work('identity.prune', async (job) => {
     const now = () => clock.now();

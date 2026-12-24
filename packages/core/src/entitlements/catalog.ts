@@ -147,7 +147,9 @@ export type ModuleKey = (typeof STARTING_MODULES)[number]['key'];
 
 const STARTER: ModuleKey[] = ['INVOICING', 'CREDIT_NOTES', 'BRANDING'];
 const BUSINESS: ModuleKey[] = [...STARTER, 'INVENTORY', 'PURCHASING', 'SALES'];
-const API: ModuleKey[] = ['INVOICING', 'CREDIT_NOTES', 'API_INTEGRATION'];
+// Every document type the app issues, which the API issues too (ADR-072): a new type's module
+// joins this list when it is available.
+const API: ModuleKey[] = ['INVOICING', 'CREDIT_NOTES', 'DELIVERY_GUIDES', 'API_INTEGRATION'];
 const apiPlan = (documents: number, es: string, en: string): PlanSeed => ({
   key: `API_${documents}`,
   nameEs: `Integración ${es}`,

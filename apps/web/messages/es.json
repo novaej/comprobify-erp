@@ -461,6 +461,7 @@
     "description": "Quién hizo qué y cuándo en esta empresa. Los registros no se pueden editar ni borrar.",
     "empty": "Todavía no hay actividad.",
     "system": "El sistema",
+    "apiKey": "La clave «{name}» (creada por {creator})",
     "allPoints": "todos los puntos",
     "on": "activada",
     "off": "desactivada",

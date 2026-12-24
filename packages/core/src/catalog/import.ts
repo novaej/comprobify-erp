@@ -10,7 +10,7 @@ import {
   type CsvColumns,
   type CsvProblem,
 } from '../kernel';
-import { recordAudit, recordDataExport } from '../audit';
+import { auditActor, recordAudit, recordDataExport } from '../audit';
 import { isStockHeld, productInput, productsByCode } from './index';
 
 // FR-MD-1: products and services as a spreadsheet, in and out. An import is checked whole before
@@ -217,7 +217,7 @@ export async function importProducts(
       if (failed.length > 0) throw new Abort(failed);
       await recordAudit(tx.db, {
         tenantId: ctx.tenantId,
-        actorUserId: ctx.userId ?? null,
+        ...auditActor(ctx),
         action: 'product.imported',
         details: { created, updated },
       });

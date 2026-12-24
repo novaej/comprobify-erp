@@ -57,4 +57,15 @@ describe('starting catalog', () => {
       ),
     ).toBe(true);
   });
+
+  // ADR-072: an Integración plan issues every document type the app issues.
+  it('gives the Integración plans every available document type', () => {
+    const documentModules = STARTING_MODULES.filter(
+      (module) =>
+        module.status === 'AVAILABLE' &&
+        (module.features as readonly string[]).some((feature) => feature.startsWith('DOC_TYPE_')),
+    ).map((module) => module.key);
+    for (const plan of STARTING_PLANS.filter((p) => p.modules.includes('API_INTEGRATION')))
+      expect(plan.modules).toEqual(expect.arrayContaining(documentModules));
+  });
 });
