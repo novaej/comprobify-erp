@@ -15,6 +15,7 @@ En **Producción** ves los avisos de la empresa real. En **Pruebas** ves tambié
 | Comprobantes | Un comprobante no fue autorizado; no se pudo enviar uno; el SRI no responde después de 24 horas; un comprobante se re-emitió o espera que lo re-emitas; terminó un lote de facturación masiva. |
 | Firma electrónica | Vence pronto; venció. |
 | Cupo | Te acercas al límite de comprobantes; llegaste a él. |
+| Integraciones | Desactivamos un webhook porque no respondió durante tres días. |
 | Plan y pagos | Pago confirmado o rechazado; se acerca la renovación; la renovación no está pagada; la suscripción está vencida; la empresa pasó al plan Gratis; cambia un precio o lo que incluye tu plan. |
 
 Cada persona recibe los avisos de lo que su rol maneja: por ejemplo, Ventas no recibe los de pagos.

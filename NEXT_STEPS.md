@@ -16,7 +16,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 ## After go-live
 
-- **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter.
+- **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter. The copy's settings now include `WEBHOOKS_DISABLED=true`.
 - **Owner, after the webhook's release is deployed:** in Mailgun (Sending → Webhooks, the sending domain), copy the HTTP webhook signing key into production's `RUNTIME_ENV` as `MAILGUN_WEBHOOK_SIGNING_KEY` and deploy; then add `https://app.comprobify.com/api/webhooks/mailgun` for **Delivered**, **Permanent failure** and **Spam complaints**, and press **Test webhook** on one: Better Stack shows an `email.webhook` line with outcome `IGNORED` (ADR-066). Staging, if it shares the domain, can take the same key and its own URL.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
 - **Owner, before deleting the previous system's repositories:** keep the final dumps and the previous `ENCRYPTION_KEY` as `docs/legal/retention.md` says, then drop the local `legacy_*_check` databases. Copy the public API documentation site and the MCP server's design into this repo first (Milestone 11+ below), and stop the old MCP server's deployment, which has no API left to call.
@@ -28,14 +28,13 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
 - Retención, liquidación de compra and received XML import. Each new document type also joins the API (`POST /v1/…` in `packages/core/src/api/issuing.ts`, ADR-072) and the Integración plans, in their seed (`API` in `entitlements/catalog.ts`, which a test holds to every available document type) and in production's plan editor.
 - The integrations, decided in ADR-067 to ADR-070, built in this order, one pull request each:
-  1. Outbound webhooks, with `WEBHOOKS_DISABLED` so a restored copy of real data never calls the real endpoints it holds (CLAUDE.md mistake 13).
-  2. The MCP server's read tools, with the app as OAuth server and the consent screen.
-  3. The MCP server's writes: preview, then confirmation.
-  4. Putting the integrations on sale, once the steps above are tested locally (there is no staging):
-     - the API reference on the docs site (drawn from `/v1/openapi.json`), and a user guide page for **Integraciones**;
+  1. The MCP server's read tools, with the app as OAuth server and the consent screen.
+  2. The MCP server's writes: preview, then confirmation.
+  3. Putting the integrations on sale, once the steps above are tested locally (there is no staging):
+     - the API reference on the docs site (drawn from `/v1/openapi.json`) with a page on webhooks (the events, their `data`, verifying the signature, retries), and a user guide page for **Integraciones**, its keys and webhooks;
      - `docs/legal/review-notes.md` compares the legal texts' API passages with what was built (ADR-067);
      - before the old repositories are deleted, copy the public API documentation site's content from them into this repo;
-     - in the plan editor, `API_KEYS_MAX` and `API_RATE_LIMIT` on every plan that can have the module: the Integración plans, and the others too, since any paying plan can buy **Integración API** as an add-on once it is available (`buyAddOn`). Limits come from the plan, so without them an add-on gets no keys and the rate limit defaults to 60. New databases seed the Integración plans with 5 and 120;
+     - in the plan editor, `API_KEYS_MAX`, `API_RATE_LIMIT` and `WEBHOOK_ENDPOINTS_MAX` on every plan that can have the module: the Integración plans, and the others too, since any paying plan can buy **Integración API** as an add-on once it is available (`buyAddOn`). Limits come from the plan, so without them an add-on gets no keys or webhooks and the rate limit defaults to 60. New databases seed the Integración plans with 5 keys, 120 requests a minute and 5 webhooks;
      - in production's plan editor, **Guías de remisión** added to the three Integración plans, which the seed now gives new databases (ADR-072);
      - the add-on's price, and the Integración plans out of draft;
      - decide what a plan change from Integración to a plan without the module does with it. Today the API stops until the company buys the add-on, which it can't do in advance; the change could offer to keep it as an add-on (ADR-072);

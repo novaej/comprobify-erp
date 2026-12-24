@@ -82,6 +82,7 @@ export async function deliverWebhook(deps: DeliverDeps, ref: DeliveryRef): Promi
     url: endpoint.url,
     headers: webhookHeaders(secrets, event.id, Math.floor(now.getTime() / 1000), body),
     body,
+    tenantId: ref.tenantId,
   });
 
   await db.withTenant({ tenantId: ref.tenantId }, async (tx) => {

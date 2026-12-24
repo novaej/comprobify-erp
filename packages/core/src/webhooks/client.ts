@@ -9,7 +9,13 @@ import { isBlockedAddress } from './address';
 // aren't followed, and the response's body is never read or kept.
 export const WEBHOOK_TIMEOUT_MS = 10_000;
 
-export type WebhookRequest = { url: string; headers: Record<string, string>; body: string };
+export type WebhookRequest = {
+  url: string;
+  headers: Record<string, string>;
+  body: string;
+  // For the log line only.
+  tenantId?: string;
+};
 export type WebhookResult = {
   outcome: WebhookAttemptOutcome;
   httpStatus: number | null;
@@ -50,7 +56,7 @@ export function createWebhookClient(deps: {
 }): WebhookClient {
   const resolve = deps.resolve ?? systemResolve;
   return {
-    send: async ({ url, headers, body }) => {
+    send: async ({ url, headers, body, tenantId }) => {
       const target = new URL(url);
       const host = target.hostname.replace(/^\[|\]$/g, '');
       const started = performance.now();
@@ -61,6 +67,7 @@ export function createWebhookClient(deps: {
           event: 'webhook.delivery' as const,
           operation: 'deliver',
           host,
+          ...(tenantId ? { tenantId } : {}),
           outcome,
           durationMs: result.durationMs,
           ...(httpStatus === null ? {} : { httpStatus }),

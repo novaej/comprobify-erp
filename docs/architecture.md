@@ -63,6 +63,21 @@ API client  → /v1 route handler    → core/api (adapter) → the same core fu
 
 The key's scopes (a subset of its creator's permissions) and issue points limit what it can do, as a member's role does, so every rule core applies to a person also applies to a key. The audit log records the key as the actor (`actor_api_key_id`). With `API_URL` set, only that host answers `/v1` and `/mcp`, and it answers nothing else except `/health` (`lib/hosts.ts`). Unset, one host serves everything. The OpenAPI document at `/v1/openapi.json` is built from the same Zod schemas (`api/openapi.ts`).
 
+## Outbound webhooks
+
+The other direction: Comprobify tells a company's own system what happened (ADR-069, ADR-073).
+
+```
+change's transaction → webhook_events + webhook_deliveries + webhooks.deliver job
+worker               → deliverWebhook: lock, sign, send outside the transaction, record the try
+```
+
+1. The transaction that makes the change calls `emitWebhookEvent`: the SRI handlers (`documents/sending.ts`), the void, the re-issue, the batch completion sweep, and Mailgun's report on a buyer's copy (`documents/webhooks.ts` wraps `recordMailgunEvent`, so `email` imports only the kernel). It writes the event and one delivery per active endpoint subscribed to it, and enqueues each delivery, only when the plan has `WEBHOOKS`.
+2. `webhooks.deliver` tries once, signed the Standard Webhooks way (`webhooks/signing.ts`), through a client that resolves the host, refuses any private address, and connects to the address it checked (`webhooks/client.ts`). A failure schedules the next try itself, from 1 minute to 12 hours, seven in all. Three days of failing switch the endpoint off and tell the company.
+3. Each endpoint's page on **Integraciones** shows its deliveries, with a test event and a resend. `retention.prune` deletes them after 30 days.
+
+`WEBHOOKS_DISABLED` leaves the queue unworked, for a restored copy of real data. The secrets are encrypted with the certificate key and re-encrypted with it on rotation.
+
 ## Identity
 
 Better Auth handles credentials, database sessions and tokens (ADR-009); its tables are global, with no `tenant_id`. Pages call server actions, which call `packages/core/src/identity`; no Better Auth HTTP route is mounted. Our code adds the rate limits, the verification page that consumes its token only on `POST`, and the idle timeout: `last_activity_at` moves only when the browser reports real input, and reading a session never extends it. Emails go through the `email.send` job. The text of each email is a versioned row in `email_templates` the super admin edits (ADR-037); the worker reads the latest published version in the recipient's language, falling back to Spanish and then the copy in code. Only the worker builds an email provider (lint-enforced), so redirects and test banners apply to every send.
