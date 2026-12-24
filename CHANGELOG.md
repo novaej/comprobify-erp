@@ -30,6 +30,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Fixed
 
 - The activity log said "marcó como anulada la factura" for any voided document; it now says the document, with its type beside its number («Nota de crédito 001-001-000000001»), since a factura and its nota de crédito can share a number. Voids recorded before this keep their number alone.
+- Creating and revoking an API key in the activity log now name the key and its first characters («ERP Bodega (cpk_test_Q1r…)»).
 
 ## [1.3.0] - 2026-12-23
 

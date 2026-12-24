@@ -63,6 +63,9 @@ export default async function AuditPage({
   // The account side: only these detail fields are shown; anything else stays in the database.
   const accountDetail = (details: Record<string, unknown>) => {
     if (typeof details.email === 'string') return details.email;
+    // An API key: its name and the start it shows on Integraciones (ADR-068).
+    if (typeof details.prefix === 'string' && typeof details.label === 'string')
+      return `${details.label} (${details.prefix}…)`;
     if (typeof details.role === 'string') return tRoles(details.role as 'VIEWER');
     if (Array.isArray(details.points))
       return details.points.length ? details.points.join(', ') : t('allPoints');
