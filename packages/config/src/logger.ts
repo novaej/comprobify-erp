@@ -18,6 +18,9 @@ export type LogFields = {
   event?: LogEvent;
   reason?: string;
   durationMs?: number;
+  // A request to the public API (ADR-067): `GET /v1/documents/{id}`, never the path's values.
+  route?: string;
+  apiKeyId?: string;
   // A call to an outside service (ADR-060): which call, how it ended, and where it went.
   operation?: string;
   outcome?: string;
@@ -53,6 +56,8 @@ const ALLOWED: readonly (keyof LogFields)[] = [
   'event',
   'reason',
   'durationMs',
+  'route',
+  'apiKeyId',
   'operation',
   'outcome',
   'httpStatus',

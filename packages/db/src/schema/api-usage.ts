@@ -1,0 +1,42 @@
+import { sql } from 'drizzle-orm';
+import { check, date, integer, pgTable, primaryKey, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { apiKeys } from './api-keys';
+import { tenants } from './tenancy';
+
+// ADR-067: the API's requests a key made each day, by how they ended, for the Integraciones page.
+// Kept 2 years, pruned only through app_prune_api_key_usage.
+export const apiKeyUsage = pgTable(
+  'api_key_usage',
+  {
+    tenantId: uuid('tenant_id')
+      .notNull()
+      .references(() => tenants.id),
+    apiKeyId: uuid('api_key_id')
+      .notNull()
+      .references(() => apiKeys.id),
+    // Ecuador's calendar day.
+    day: date('day').notNull(),
+    // 2xx and 3xx, 4xx, 5xx.
+    succeeded: integer('succeeded').default(0).notNull(),
+    refused: integer('refused').default(0).notNull(),
+    failed: integer('failed').default(0).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.tenantId, table.apiKeyId, table.day] }),
+    check('api_key_usage_counts_check', sql`succeeded >= 0 AND refused >= 0 AND failed >= 0`),
+  ],
+);
+
+// ADR-067: the rate limiter's fixed windows, one row a company and one a key, rewritten in place
+// each minute. Unlogged (the migration makes it so): a crash forgetting a minute's counts is fine.
+export const apiRateWindows = pgTable(
+  'api_rate_windows',
+  {
+    tenantId: uuid('tenant_id').notNull(),
+    // The company's own id for its shared window, or a key's id.
+    subject: uuid('subject').notNull(),
+    windowStart: timestamp('window_start', { withTimezone: true }).notNull(),
+    count: integer('count').notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.tenantId, table.subject] })],
+);

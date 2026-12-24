@@ -25,7 +25,13 @@ import {
   type KeysetColumn,
   type KeysetPage,
 } from '../kernel';
-import { authorizedXmlFile, CONSUMER_FINAL_ID, SELECTABLE_IVA_RATES, SRI_IVA_RATES } from '../sri';
+import {
+  authorizedXmlFile,
+  CONSUMER_FINAL_ID,
+  SELECTABLE_IVA_RATES,
+  SRI_DOCUMENT_TYPES,
+  SRI_IVA_RATES,
+} from '../sri';
 import { rideData, type Transport } from '../sri';
 import { documentEmailDelivery } from '../email';
 import { orderRefOfDocument } from '../sales';
@@ -109,6 +115,7 @@ export const DOCUMENT_SORTS = ['number', 'date', 'buyer', 'total', 'status'] as 
 
 export const documentFilters = z.object({
   status: z.enum(DOCUMENT_STATUSES).optional(),
+  documentType: z.enum(SRI_DOCUMENT_TYPES).optional(),
   issuePointId: z.uuid().optional(),
   from: z.iso.date().optional(),
   to: z.iso.date().optional(),
@@ -119,6 +126,8 @@ export const documentFilters = z.object({
   before: cursorInput,
   sort: z.enum(DOCUMENT_SORTS).optional(),
   direction: z.enum(['asc', 'desc']).optional(),
+  // The API's page size (ADR-067); the screens use the default.
+  limit: z.number().int().min(1).max(100).optional(),
 });
 export type DocumentFilters = z.input<typeof documentFilters>;
 
@@ -152,6 +161,7 @@ export async function listDocuments(
   const where = and(
     restricted(ctx),
     filters.status ? eq(documents.status, filters.status) : undefined,
+    filters.documentType ? eq(documents.documentType, filters.documentType) : undefined,
     filters.issuePointId ? eq(documents.issuePointId, filters.issuePointId) : undefined,
     filters.from ? gte(documents.issueDate, filters.from) : undefined,
     filters.to ? lte(documents.issueDate, filters.to) : undefined,
@@ -188,7 +198,7 @@ export async function listDocuments(
     const page = await keysetPage(
       order,
       filters,
-      DOCUMENTS_PAGE_SIZE,
+      filters.limit ?? DOCUMENTS_PAGE_SIZE,
       (seek, orderBy, limit) =>
         tx
           .select({

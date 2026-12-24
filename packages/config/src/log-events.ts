@@ -55,6 +55,11 @@ export const LOG_EVENTS = {
     when: 'A pg-boss index could not be rebuilt; the next deploy tries again.',
   },
 
+  // The public API (ADR-067)
+  'api.request': {
+    levels: ['info', 'error'],
+    when: 'A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side.',
+  },
   // Jobs
   'jobs.heartbeat': {
     levels: ['info'],
@@ -147,6 +152,10 @@ export const LOG_EVENTS = {
   'retention.email_log_pruned': {
     levels: ['info'],
     when: 'At 03:30, when it cleared email bodies or deleted email log rows past their retention.',
+  },
+  'retention.api_usage_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it deleted API keys’ daily request counts past their retention.',
   },
   'bulk.item_failed': {
     levels: ['info'],

@@ -1,3 +1,4 @@
+import { numberFormat } from '@comprobify/core/format';
 import {
   API_KEY_PRESETS,
   API_KEY_SCOPES,
@@ -41,6 +42,7 @@ export default async function IntegrationsPage({
     timeZone: 'America/Guayaquil',
   });
   const when = (at: Date | null) => (at ? dateFormat.format(at) : null);
+  const number = numberFormat(locale === 'en' ? 'en' : 'es');
 
   return (
     <div className="max-w-5xl">
@@ -55,6 +57,7 @@ export default async function IntegrationsPage({
           createdBy: key.createdByName,
           createdAt: when(key.createdAt)!,
           lastUsed: when(key.lastUsedAt),
+          requests: number.format(key.requests30d),
           expires: when(key.expiresAt),
           revoked: when(key.revokedAt),
           revokedBy: key.revokedByName,

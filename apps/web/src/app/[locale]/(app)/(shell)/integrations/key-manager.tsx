@@ -42,6 +42,8 @@ export type KeyView = {
   createdBy: string | null;
   createdAt: string;
   lastUsed: string | null;
+  // Formatted already: requests over the last 30 days.
+  requests: string;
   expires: string | null;
   revoked: string | null;
   revokedBy: string | null;
@@ -163,6 +165,9 @@ export function KeyManager({
                   </StackCell>
                   <StackCell label={t('table.lastUsed')} className="whitespace-nowrap text-sm">
                     {key.lastUsed ?? t('never')}
+                    <p className="text-xs text-muted-foreground">
+                      {t('requests', { count: key.requests })}
+                    </p>
                   </StackCell>
                   <StackCell label={t('table.status')}>
                     <ToneBadge tone={STATUS_TONE[key.status]}>

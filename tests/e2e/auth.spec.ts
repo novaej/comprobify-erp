@@ -2452,8 +2452,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Invitar', exact: true })).toBeEnabled();
 
-    // ADR-068: keys for the API, still coming soon, turned on for this company by exception.
+    // ADR-067, ADR-068: the API and its keys, still coming soon, turned on by exception.
     for (const [feature, limit] of [
+      ['API_ACCESS', null],
       ['API_KEYS', null],
       ['API_KEYS_MAX', '1'],
     ] as const) {
@@ -2478,15 +2479,49 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await create.getByRole('button', { name: 'Crear clave' }).click();
     // Shown once: the company is live, so it is a live key.
     const shown = page.getByRole('dialog', { name: 'Clave «ERP Bodega» creada' });
-    await expect(shown.getByRole('textbox', { name: 'Tu clave' })).toHaveValue(
-      /^cpk_live_[0-9A-Za-z]{32}$/,
-    );
+    const keyBox = shown.getByRole('textbox', { name: 'Tu clave' });
+    await expect(keyBox).toHaveValue(/^cpk_live_[0-9A-Za-z]{32}$/);
+    const apiKey = await keyBox.inputValue();
     await look(page, 'integrations-key');
     await shown.getByRole('button', { name: 'Ya la guardé' }).click();
     await expect(page.getByText('1 de 1 claves activas')).toBeVisible();
     await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeDisabled();
     await expect(
       page.getByRole('row', { name: /ERP Bodega/ }).getByText('Activa', { exact: true }),
+    ).toBeVisible();
+
+    // The read API with that key (ADR-067): never a cookie, always JSON, errors as problems.
+    const bearer = { Authorization: `Bearer ${apiKey}` };
+    const me = await page.request.get('/v1/me', { headers: bearer });
+    expect(me.status()).toBe(200);
+    expect(await me.json()).toMatchObject({
+      company: { live: true },
+      key: { name: 'ERP Bodega', prefix: apiKey.slice(0, 12) },
+    });
+    expect(me.headers()['ratelimit-limit']).toBeDefined();
+    const documents = await page.request.get('/v1/documents?limit=5', { headers: bearer });
+    expect(documents.status()).toBe(200);
+    expect(await documents.json()).toMatchObject({ data: expect.any(Array) });
+    const refused = await page.request.get('/v1/documents?limit=500', { headers: bearer });
+    expect(refused.status()).toBe(422);
+    expect(refused.headers()['content-type']).toContain('application/problem+json');
+    expect(await refused.json()).toMatchObject({
+      code: 'VALIDATION_FAILED',
+      errors: [{ path: 'limit' }],
+    });
+    const anonymous = await page.request.get('/v1/me');
+    expect(anonymous.status()).toBe(401);
+    expect(anonymous.headers()['www-authenticate']).toBe('Bearer');
+    const nowhere = await page.request.get('/v1/nowhere', { headers: bearer });
+    expect(nowhere.status()).toBe(404);
+    expect(await nowhere.json()).toMatchObject({ code: 'ROUTE_NOT_FOUND' });
+    expect(await (await page.request.get('/v1')).json()).toMatchObject({ status: 404 });
+    const openapi = await page.request.get('/v1/openapi.json');
+    expect(await openapi.json()).toMatchObject({ openapi: '3.1.0' });
+    // The page counts what the key asked: two answered, one refused.
+    await page.reload();
+    await expect(
+      page.getByRole('row', { name: /ERP Bodega/ }).getByText('Solicitudes en 30 días: 3'),
     ).toBeVisible();
     await look(page, 'integrations');
     await page.getByRole('button', { name: 'Revocar la clave ERP Bodega' }).click();
@@ -2499,6 +2534,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
       page.getByRole('row', { name: /ERP Bodega/ }).getByText('Revocada', { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeEnabled();
+    expect((await page.request.get('/v1/me', { headers: bearer })).status()).toBe(401);
 
     // Without Cortesía and with no paid period, the company goes to Gratis to choose its plan.
     await company();

@@ -330,17 +330,27 @@ describe('isolation sweep over every tenant table', () => {
         html: '<p>Factura</p>',
         log: { tenantId, kind: 'documentCopy', documentId: document.id },
       });
-      // A key for the public API (ADR-068); only its hash is kept.
-      await db.withSystem('test: make an API key', ({ db: tx }) =>
-        tx.insert(schema.apiKeys).values({
-          tenantId,
-          name: 'ERP',
-          prefix: 'cpk_test_Abc',
-          hash: randomBytes(32).toString('hex'),
-          scopes: ['documents.read'],
-          createdBy: owner,
-        }),
-      );
+      // A key for the public API (ADR-068); only its hash is kept. Its requests' count and the
+      // rate limiter's window (ADR-067).
+      await db.withSystem('test: make an API key', async ({ db: tx }) => {
+        const [key] = await tx
+          .insert(schema.apiKeys)
+          .values({
+            tenantId,
+            name: 'ERP',
+            prefix: 'cpk_test_Abc',
+            hash: randomBytes(32).toString('hex'),
+            scopes: ['documents.read'],
+            createdBy: owner,
+          })
+          .returning({ id: schema.apiKeys.id });
+        await tx
+          .insert(schema.apiKeyUsage)
+          .values({ tenantId, apiKeyId: key!.id, day: '2026-12-24', succeeded: 1 });
+        await tx
+          .insert(schema.apiRateWindows)
+          .values({ tenantId, subject: tenantId, windowStart: new Date(), count: 1 });
+      });
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
         const { rows } = await executeSql<{ id: string }>(
@@ -408,7 +418,9 @@ describe('isolation sweep over every tenant table', () => {
     expect(tables).toEqual(
       expect.arrayContaining([
         'agreement_acceptances',
+        'api_key_usage',
         'api_keys',
+        'api_rate_windows',
         'audit_events',
         'branches',
         'bulk_batch_items',

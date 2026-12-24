@@ -13,4 +13,6 @@ export const RETENTION = {
   // The email log (ADR-065): what an email said is cleared sooner than the row that says it went.
   emailBodyDays: 90,
   emailLogYears: 2,
+  // Each API key's requests a day (ADR-067).
+  apiUsageYears: 2,
 } as const;

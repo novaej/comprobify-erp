@@ -2,7 +2,7 @@
 
 Every log line has an `event`: one of the names below, and no other. The list lives in code (`LOG_EVENTS` in `packages/config/src/log-events.ts`), where the logger's type accepts only these names, so a misspelt event fails the typecheck instead of quietly becoming one that no search or alert matches. A test holds this table to the same names and levels (ADR-061).
 
-Search them in Better Stack by the `event` field. Each line also carries the allow-listed fields that apply: `tenantId`, `jobId`, `accessKey`, `reason`, `durationMs`, and for a call to an outside service `operation`, `outcome`, `httpStatus` and `host` (ADR-060). Times are Ecuador time.
+Search them in Better Stack by the `event` field. Each line also carries the allow-listed fields that apply: `tenantId`, `jobId`, `accessKey`, `reason`, `durationMs`, for a request to the public API `route` and `apiKeyId`, and for a call to an outside service `operation`, `outcome`, `httpStatus` and `host` (ADR-060). Times are Ecuador time.
 
 ## Following one action
 
@@ -36,6 +36,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `agreements.published` | `info` | The migrate step published a changed legal text. |
 | `jobs.reindexed` | `info` | The migrate step rebuilt a bloated pg-boss index. |
 | `jobs.reindex_failed` | `warn` | A pg-boss index could not be rebuilt; the next deploy tries again. |
+| `api.request` | `info`, `error` | A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side. |
 | `jobs.heartbeat` | `info` | Every 5 minutes while the worker runs: no line for a while means the worker is down. |
 | `jobs.failed` | `error` | A job threw; pg-boss retries it if it has tries left. |
 | `jobs.error` | `error` | The job queue itself reported an error. |
@@ -61,6 +62,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `retention.notifications_pruned` | `info` | At 03:30, when it deleted in-app notifications past their retention. |
 | `retention.audit_pruned` | `info` | At 03:30, when it deleted activity past its category’s retention. |
 | `retention.email_log_pruned` | `info` | At 03:30, when it cleared email bodies or deleted email log rows past their retention. |
+| `retention.api_usage_pruned` | `info` | At 03:30, when it deleted API keys’ daily request counts past their retention. |
 | `bulk.item_failed` | `info` | One invoice of a batch was refused, with the reason’s code. |
 | `bulk.batch_completed` | `info` | A batch finished every item. |
 | `bulk.items_requeued` | `warn` | Batch items that lost their job were queued again. |

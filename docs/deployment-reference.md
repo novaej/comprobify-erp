@@ -72,6 +72,7 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `APP_ENV` | `local`, `staging`, `production` | `staging` | `production` |
 | `APP_URL` | URL | `https://app-staging.comprobify.com` | `https://app.comprobify.com` |
 | `LANDING_URL` | URL | `https://staging.comprobify.com` | `https://comprobify.com` |
+| `API_URL` | URL | — (unset: `/v1` on the app host) | `https://api.comprobify.com`, once the name is in `hostnames` (ADR-071) |
 | `DATABASE_URL` | `postgresql://` URL | `comprobify_app` on `comprobify_staging_db`, private host, `?sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt` | the same on `comprobify_production_db` |
 | `MIGRATION_DATABASE_URL` | `postgresql://` URL | `comprobify_owner`, same host and suffix | the same |
 | `AUTH_SECRET` | 32 characters or more (`openssl rand -base64 48`) | its own | its own, never shared with staging |

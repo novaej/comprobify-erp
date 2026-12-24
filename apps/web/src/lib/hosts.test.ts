@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostRedirect, isLandingPath } from './hosts';
+import { apiHostRefuses, hostRedirect, isApiPath, isLandingPath } from './hosts';
 
 // ADR-048.
 describe('the landing and app hosts', () => {
@@ -41,5 +41,32 @@ describe('the landing and app hosts', () => {
     ).toBeNull();
     // A host that is neither (an IP, a preview) is left alone.
     expect(hostRedirect(at('10.0.0.5', '/es/login'), hosts)).toBeNull();
+  });
+});
+
+// ADR-067.
+describe('the API host', () => {
+  const apiUrl = 'https://api.comprobify.com';
+
+  it('answers only the API, and no other host does', () => {
+    expect(apiHostRefuses({ host: 'api.comprobify.com', pathname: '/v1/documents' }, apiUrl)).toBe(
+      false,
+    );
+    expect(apiHostRefuses({ host: 'api.comprobify.com', pathname: '/health' }, apiUrl)).toBe(false);
+    expect(apiHostRefuses({ host: 'api.comprobify.com', pathname: '/es/login' }, apiUrl)).toBe(
+      true,
+    );
+    expect(apiHostRefuses({ host: 'api.comprobify.com', pathname: '/v10' }, apiUrl)).toBe(true);
+    expect(apiHostRefuses({ host: 'app.comprobify.com', pathname: '/v1/me' }, apiUrl)).toBe(true);
+    expect(apiHostRefuses({ host: 'app.comprobify.com', pathname: '/es/login' }, apiUrl)).toBe(
+      false,
+    );
+  });
+
+  it('lets one host serve everything when the API has none of its own', () => {
+    expect(apiHostRefuses({ host: 'localhost:3000', pathname: '/v1/me' }, null)).toBe(false);
+    expect(isApiPath('/v1')).toBe(true);
+    expect(isApiPath('/v1/openapi.json')).toBe(true);
+    expect(isApiPath('/es/v1')).toBe(false);
   });
 });
