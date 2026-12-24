@@ -26,7 +26,10 @@ const nextConfig: NextConfig = {
     'thread-stream',
   ],
   // Onboarding uploads a P12 and a logo; a transfer's proof is up to five files of 2 MB.
-  experimental: { serverActions: { bodySizeLimit: '11mb' } },
+  // agentUpgrade off, with agentRules below: next dev would write its own AGENTS.md beside the
+  // repo's one guide, CLAUDE.md.
+  experimental: { serverActions: { bodySizeLimit: '11mb' }, agentUpgrade: false },
+  agentRules: false,
   headers: () => Promise.resolve([{ source: '/:path*', headers: [...SECURITY_HEADERS] }]),
   poweredByHeader: false,
 };
