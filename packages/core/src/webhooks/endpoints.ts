@@ -55,12 +55,8 @@ export type WebhookEndpointView = {
   createdAt: Date;
 };
 
-// The company's endpoints, newest first; removed ones are gone from it.
-export async function listWebhookEndpoints(
-  ctx: ActorContext,
-  db: Database,
-): Promise<WebhookEndpointView[]> {
-  canManageWebhooks(ctx);
+// What the screens read of an endpoint; the secrets never leave core.
+async function readEndpoints(ctx: ActorContext, db: Database, id?: string) {
   return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
     const { webhookEndpoints, users } = schema;
     const rows = await tx
@@ -78,16 +74,38 @@ export async function listWebhookEndpoints(
       })
       .from(webhookEndpoints)
       .leftJoin(users, eq(users.id, webhookEndpoints.createdBy))
-      .where(isNull(webhookEndpoints.removedAt))
+      .where(and(isNull(webhookEndpoints.removedAt), id ? eq(webhookEndpoints.id, id) : undefined))
       .orderBy(desc(webhookEndpoints.id));
     const now = ctx.clock.now();
-    return rows.map((row) => ({
+    return rows.map((row): WebhookEndpointView => ({
       ...row,
       events: row.events as WebhookEventType[],
       previousSecretUntil:
         row.previousSecretUntil && row.previousSecretUntil > now ? row.previousSecretUntil : null,
     }));
   });
+}
+
+// The company's endpoints, newest first; removed ones are gone from it.
+export async function listWebhookEndpoints(
+  ctx: ActorContext,
+  db: Database,
+): Promise<WebhookEndpointView[]> {
+  canManageWebhooks(ctx);
+  return readEndpoints(ctx, db);
+}
+
+export async function getWebhookEndpoint(
+  ctx: ActorContext,
+  db: Database,
+  raw: { id: string },
+): Promise<WebhookEndpointView> {
+  canManageWebhooks(ctx);
+  // A hand-edited address with no uuid in it is just not found.
+  const id = z.uuid().safeParse(raw.id);
+  const [row] = id.success ? await readEndpoints(ctx, db, id.data) : [];
+  if (!row) throw new DomainError('WEBHOOK_ENDPOINT_NOT_FOUND', 'No such webhook endpoint');
+  return row;
 }
 
 const urlField = z

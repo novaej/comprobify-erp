@@ -89,6 +89,7 @@ export function KeyManager({
   const [revoking, setRevoking] = useState<KeyView | null>(null);
   const active = keys.filter((key) => key.status === 'ACTIVE').length;
   const atLimit = limit !== null && active >= limit;
+  const headingId = useId();
 
   const revoke = useServerAction(revokeApiKeyAction, {
     errors: 'integrationsError',
@@ -97,7 +98,13 @@ export function KeyManager({
   });
 
   return (
-    <div className="space-y-4">
+    <section aria-labelledby={headingId} className="space-y-4">
+      <div>
+        <h2 id={headingId} className="text-base font-semibold">
+          {t('keysTitle')}
+        </h2>
+        <p className="mt-1 text-sm text-muted-foreground">{t('keysDescription')}</p>
+      </div>
       <Banner
         tone={mode === 'TEST' ? 'warning' : 'info'}
         icon={mode === 'TEST' ? FlaskConical : KeyRound}
@@ -119,10 +126,12 @@ export function KeyManager({
       </div>
 
       {keys.length === 0 ? (
-        <EmptyState icon={KeyRound} title={t('empty')} description={t('emptyHint')} />
+        <TableCard>
+          <EmptyState icon={KeyRound} title={t('empty')} description={t('emptyHint')} />
+        </TableCard>
       ) : (
         <TableCard>
-          <StackTable aria-label={t('title')}>
+          <StackTable aria-labelledby={headingId}>
             <StackHeader>
               <StackRow className="bg-muted/40">
                 <StackHead className="pl-4">{t('table.name')}</StackHead>
@@ -237,7 +246,7 @@ export function KeyManager({
         error={revoke.error}
         onConfirm={() => revoking && revoke.run({ id: revoking.id })}
       />
-    </div>
+    </section>
   );
 }
 

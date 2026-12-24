@@ -11,6 +11,8 @@ import {
   createWebhookEndpoint,
   deliverWebhook,
   emitWebhookEvent,
+  getWebhookEndpoint,
+  listWebhookDeliveries,
   onboardOrganization,
   pruneWebhooks,
   recordMailgunEventWithWebhooks,
@@ -23,6 +25,7 @@ import {
   systemClock,
   verifyWebhook,
   voidDocument,
+  WEBHOOK_DELIVERIES_PAGE_SIZE,
   WEBHOOK_MAX_ATTEMPTS,
   type ActorContext,
   type Clock,
@@ -406,6 +409,39 @@ describe('webhook delivery', () => {
       'document.voided',
       'document.email_delivered',
     ]);
+  });
+
+  it("lists an endpoint's deliveries newest first, a page at a time, and nothing of another company", async () => {
+    const { id } = await endpoint(['batch.completed']);
+    for (let i = 0; i <= WEBHOOK_DELIVERIES_PAGE_SIZE; i++) await emit();
+    const first = await listWebhookDeliveries(owner, db, { endpointId: id });
+    expect(first.rows).toHaveLength(WEBHOOK_DELIVERIES_PAGE_SIZE);
+    expect(first.rows[0]).toMatchObject({
+      eventType: 'batch.completed',
+      status: 'PENDING',
+      attempts: 0,
+    });
+    const ids = (await deliveries(id)).map((row) => row.id);
+    expect(first.rows[0]!.id).toBe(ids.at(-1));
+    const second = await listWebhookDeliveries(owner, db, { endpointId: id, after: first.next! });
+    expect(second.rows.map((row) => row.id)).toEqual([ids[0]]);
+    expect(second.next).toBeNull();
+
+    expect(await getWebhookEndpoint(owner, db, { id })).toMatchObject({ id, active: true });
+    // Another company's endpoint, or no uuid at all, is just not found.
+    const [theirs] = (
+      await sql<{ id: string }>(
+        `INSERT INTO webhook_endpoints (tenant_id, url, events, secret, created_by)
+         VALUES ($1, 'https://erp.example.com/y', ARRAY['batch.completed'], 'v2:x:x:x:x', $2)
+         RETURNING id`,
+        [plain.twinTenantId, ownerUserId],
+      )
+    ).rows;
+    for (const other of [theirs!.id, 'not-a-uuid'])
+      await expect(getWebhookEndpoint(owner, db, { id: other })).rejects.toMatchObject({
+        code: 'WEBHOOK_ENDPOINT_NOT_FOUND',
+      });
+    expect((await listWebhookDeliveries(owner, db, { endpointId: theirs!.id })).rows).toEqual([]);
   });
 
   it('prunes events past 30 days with their deliveries and tries, and nothing newer', async () => {

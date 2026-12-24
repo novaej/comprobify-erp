@@ -1240,7 +1240,8 @@
     "adminExchanges": "Respuestas del SRI",
     "emails": "Correos enviados",
     "email": "Correo",
-    "integrations": "Integraciones"
+    "integrations": "Integraciones",
+    "webhook": "Webhook"
   },
   "adminNav": {
     "title": "Administración",
@@ -4349,7 +4350,9 @@
   },
   "integrations": {
     "title": "Integraciones",
-    "description": "Claves para que tus otros sistemas usen la API de Comprobify. Lo que se haga con una clave se tiene por hecho por la empresa.",
+    "description": "Conecta tus otros sistemas con Comprobify: claves para usar su API y webhooks que les avisan de lo que pasa.",
+    "keysTitle": "Claves de API",
+    "keysDescription": "Lo que se haga con una clave se tiene por hecho por la empresa.",
     "modeTest": "Estás en Pruebas: estas claves (cpk_test_…) solo actúan sobre la copia de pruebas. Las claves de producción se crean en Producción.",
     "modeLive": "Estás en Producción: estas claves (cpk_live_…) emiten comprobantes con validez tributaria. Para probar, crea una clave en Pruebas.",
     "usage": "{used} de {limit} claves activas",
@@ -4414,7 +4417,133 @@
     "newKeyLabel": "Tu clave",
     "copy": "Copiar",
     "copied": "Clave copiada.",
-    "newKeyDone": "Ya la guardé"
+    "newKeyDone": "Ya la guardé",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Comprobify avisa a tu sistema, en una dirección suya, cuando un comprobante cambia. Cada aviso va firmado para que compruebe que es nuestro.",
+      "modeTest": "En Pruebas, los webhooks reciben solo los eventos de la copia de pruebas.",
+      "modeLive": "En Producción, los webhooks reciben los eventos de tus comprobantes reales.",
+      "usage": "{used} de {limit} webhooks",
+      "usageUnlimited": "{used} webhooks",
+      "create": "Nuevo webhook",
+      "createSubmit": "Crear webhook",
+      "edit": "Editar",
+      "save": "Guardar",
+      "saved": "Webhook guardado.",
+      "cancel": "Cancelar",
+      "formDescription": "La dirección debe ser HTTPS y pública. Elige qué eventos quieres recibir.",
+      "url": "Dirección (URL)",
+      "urlHint": "Donde tu sistema recibe los avisos, por ejemplo https://mi-erp.com/webhooks/comprobify.",
+      "descriptionLabel": "Descripción",
+      "descriptionHint": "Opcional. Para reconocerlo, por ejemplo «ERP Bodega».",
+      "eventsLabel": "Eventos",
+      "allEvents": "Todos los eventos",
+      "events": {
+        "document_authorized": "Comprobante autorizado",
+        "document_not_authorized": "Comprobante no autorizado",
+        "document_returned": "Comprobante devuelto por el SRI",
+        "document_voided": "Comprobante anulado",
+        "document_reissued": "Comprobante reemitido",
+        "document_email_delivered": "Correo del comprobante entregado",
+        "document_email_bounced": "Correo del comprobante rebotado",
+        "batch_completed": "Lote de facturación terminado"
+      },
+      "testEvent": "Evento de prueba",
+      "empty": "Todavía no hay webhooks",
+      "emptyHint": "Crea uno para que tu sistema sepa al momento cuándo se autoriza un comprobante.",
+      "table": {
+        "endpoint": "Webhook",
+        "events": "Eventos",
+        "status": "Estado",
+        "open": "Abrir el webhook {name}"
+      },
+      "createdBy": "Creado por {name} el {date}",
+      "status": {
+        "ACTIVE": "Activo",
+        "MANUAL": "Desactivado",
+        "FAILING": "Desactivado por fallas"
+      },
+      "statusHelp": {
+        "ACTIVE": "Recibe los eventos que elegiste.",
+        "MANUAL": "Desactivado: no recibe eventos hasta que lo actives.",
+        "FAILING": "Lo desactivamos porque no respondió durante tres días. Revisa tu sistema y actívalo de nuevo."
+      },
+      "failingSince": "Falla desde el {date}",
+      "createdTitle": "Webhook creado",
+      "createdDescription": "Guarda este secreto en tu sistema: con él comprueba la firma de cada aviso.",
+      "rotatedTitle": "Secreto nuevo",
+      "rotatedDescription": "Cámbialo en tu sistema. Durante 24 horas firmamos con el nuevo y con el anterior, para que no pierdas avisos.",
+      "secretWarning": "No lo volverás a ver. Si lo pierdes, cambia el secreto.",
+      "secretLabel": "Secreto de firma",
+      "secretHint": "Firmamos según Standard Webhooks: cabeceras webhook-id, webhook-timestamp y webhook-signature.",
+      "secretDone": "Ya lo guardé",
+      "copy": "Copiar",
+      "copied": "Secreto copiado.",
+      "back": "Integraciones",
+      "summary": "Resumen",
+      "createdLabel": "Creado",
+      "failingLabel": "Falla desde",
+      "previousSecretLabel": "El secreto anterior firma hasta",
+      "sendTest": "Enviar prueba",
+      "testSent": "Enviamos un evento de prueba. Aparecerá en los envíos.",
+      "testNeedsActive": "Activa el webhook para enviarle una prueba.",
+      "rotate": "Cambiar secreto",
+      "rotateDialog": {
+        "title": "¿Cambiar el secreto?",
+        "description": "Te mostraremos uno nuevo. El actual sigue firmando 24 horas más, para que tengas tiempo de cambiarlo en tu sistema."
+      },
+      "switchOff": "Desactivar",
+      "switchOn": "Activar",
+      "switchedOff": "Webhook desactivado.",
+      "switchedOn": "Webhook activado.",
+      "switchOffDialog": {
+        "title": "¿Desactivar este webhook?",
+        "description": "Deja de recibir eventos, y los envíos pendientes se cancelan. Puedes activarlo de nuevo cuando quieras."
+      },
+      "switchOnDialog": {
+        "title": "¿Activar este webhook?",
+        "description": "Vuelve a recibir los eventos que elegiste desde ahora. Los de mientras estuvo desactivado no se envían."
+      },
+      "remove": "Eliminar",
+      "removed": "Webhook eliminado.",
+      "removeDialog": {
+        "title": "¿Eliminar este webhook?",
+        "description": "Deja de recibir eventos y desaparece de la lista. No se puede deshacer."
+      },
+      "deliveries": {
+        "title": "Envíos",
+        "description": "Cada evento enviado a este webhook. Si tu sistema no responde con un 2xx, lo intentamos hasta {attempts} veces en un día. Se guardan {days} días.",
+        "empty": "Todavía no hay envíos",
+        "emptyHint": "Envía una prueba para ver cómo llega a tu sistema.",
+        "event": "Evento",
+        "status": "Estado",
+        "attempts": "Intentos",
+        "date": "Fecha",
+        "actions": "Acciones",
+        "pagination": "Páginas de envíos",
+        "statuses": {
+          "PENDING": "Enviando",
+          "DELIVERED": "Entregado",
+          "FAILED": "Falló",
+          "CANCELLED": "Cancelado"
+        },
+        "outcomes": {
+          "DELIVERED": "Respondió bien",
+          "HTTP_ERROR": "Respondió con error",
+          "TIMEOUT": "No respondió a tiempo",
+          "NETWORK_ERROR": "No se pudo conectar",
+          "ADDRESS_REFUSED": "Dirección no permitida"
+        },
+        "next": "Próximo intento: {date}",
+        "resend": "Reenviar",
+        "resendEvent": "Reenviar {event}",
+        "resent": "Lo enviaremos de nuevo.",
+        "resendDialog": {
+          "title": "¿Reenviar este evento?",
+          "description": "Va con el mismo id, así tu sistema puede descartarlo si ya lo tenía."
+        }
+      }
+    }
   },
   "integrationsError": {
     "API_KEY_SCOPE_NOT_ALLOWED": "No puedes dar a una clave permisos que no tienes.",
@@ -4423,12 +4552,22 @@
     "API_KEY_NOT_FOUND": "Esa clave ya no está activa.",
     "ISSUE_POINT_NOT_FOUND": "Uno de los puntos de emisión ya no existe.",
     "ISSUE_POINT_FORBIDDEN": "Solo puedes elegir tus puntos de emisión.",
-    "LIMIT_REACHED": "Llegaste al máximo de claves activas de tu plan. Revoca una para crear otra.",
-    "FEATURE_NOT_ENABLED": "Tu plan no incluye la API.",
+    "LIMIT_REACHED": "Llegaste al máximo que permite tu plan.",
+    "FEATURE_NOT_ENABLED": "Tu plan no incluye esta función.",
     "FORBIDDEN": "No tienes permiso para hacer esto.",
     "ACCOUNT_SUSPENDED": "La empresa está suspendida.",
     "ACCOUNT_PAST_DUE": "Paga la renovación para seguir trabajando.",
     "INVALID_INPUT": "Revisa los datos ingresados.",
+    "WEBHOOK_URL_INVALID": "Esa dirección no es válida.",
+    "WEBHOOK_URL_HTTPS_ONLY": "La dirección debe empezar con https://.",
+    "WEBHOOK_URL_PORT": "Usa el puerto estándar de HTTPS (443).",
+    "WEBHOOK_URL_CREDENTIALS": "La dirección no puede llevar usuario ni contraseña.",
+    "WEBHOOK_URL_PRIVATE_HOST": "La dirección debe ser pública en internet, no de una red interna.",
+    "WEBHOOK_URL_FRAGMENT": "Quita lo que va después de # en la dirección.",
+    "WEBHOOK_ENDPOINT_NOT_FOUND": "Ese webhook ya no existe.",
+    "WEBHOOK_ENDPOINT_INACTIVE": "Activa el webhook para enviarle eventos.",
+    "WEBHOOK_DELIVERY_NOT_FOUND": "Ese envío ya no existe.",
+    "WEBHOOK_DELIVERY_PENDING": "Ese envío todavía se está intentando.",
     "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo."
   }
 }
