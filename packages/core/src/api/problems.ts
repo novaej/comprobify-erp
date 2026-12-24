@@ -31,6 +31,8 @@ export const PROBLEM_STATUS: Record<string, number> = {
   AGREEMENTS_PENDING: 403,
   NOT_LIVE: 403,
   NOT_FOUND: 404,
+  // Named in the body, not the path: the request is wrong, the URL isn't.
+  ISSUE_POINT_NOT_FOUND: 422,
   ROUTE_NOT_FOUND: 404,
   METHOD_NOT_ALLOWED: 405,
   BODY_TOO_LARGE: 413,
