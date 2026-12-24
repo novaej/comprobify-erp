@@ -33,6 +33,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - Creating and revoking an API key in the activity log now name the key and its first characters («ERP Bodega (cpk_test_Q1r…)»).
 - An issue point that doesn't issue a document type said "no emite facturas" whatever the type; it now says the type isn't on for the point and where to turn it on. Through the API the error carries the type, and `GET /v1/me` lists each issue point's document types.
 - The API answers a value that isn't a Comprobify key (`Authorization: Bearer hola`) by saying so, instead of "unknown, revoked or expired", which stays for a well-formed key. An issue point named in the body that doesn't exist is now `422`, not `404`: the URL exists, the request is wrong.
+- Turning a document type off for an issue point only hid it from the forms: the API, or anything else not going through them, could still issue it. Issuing now refuses a type that is off, and turning it back on goes on with its numbering.
 
 ## [1.3.0] - 2026-12-23
 

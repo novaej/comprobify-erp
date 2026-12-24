@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { createOrganization, takeSequential, type CreatedOrganization } from '@comprobify/core';
 import { testRuc } from '@comprobify/core/testing';
-import { documentStatusTriggerBody, eq, schema, type Database } from '@comprobify/db';
+import { and, documentStatusTriggerBody, eq, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { appDatabase, insertTestDocument } from './helpers';
 
@@ -67,6 +67,26 @@ describe('document core', () => {
         takeSequential(tx, { tenantId: org.realTenantId, issuePointId, documentType: '04' }),
       ),
     ).rejects.toMatchObject({ code: 'DOCUMENT_TYPE_NOT_ENABLED' });
+    // Turned off, the type keeps its sequence but issues nothing; turned on, it goes on from 10.
+    const turn = (active: boolean) =>
+      db.withSystem('test: turn a type off and on', ({ db: tx }) =>
+        tx
+          .update(schema.issuePointDocumentTypes)
+          .set({ active })
+          .where(
+            and(
+              eq(schema.issuePointDocumentTypes.issuePointId, issuePointId),
+              eq(schema.issuePointDocumentTypes.documentType, '01'),
+            ),
+          ),
+      );
+    await turn(false);
+    await expect(take()).rejects.toMatchObject({
+      code: 'DOCUMENT_TYPE_NOT_ENABLED',
+      details: { documentType: '01' },
+    });
+    await turn(true);
+    await expect(take()).resolves.toBe(10);
   });
 
   it('refuses a transition the machine doesn’t allow, and anything after VOIDED', async () => {

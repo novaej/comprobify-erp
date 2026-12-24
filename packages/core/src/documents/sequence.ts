@@ -8,17 +8,27 @@ export async function takeSequential(
   tx: Tx['db'],
   input: { tenantId: string; issuePointId: string; documentType: string },
 ): Promise<number> {
-  const { documentSequences } = schema;
+  const { documentSequences, issuePointDocumentTypes } = schema;
   const where = and(
     eq(documentSequences.tenantId, input.tenantId),
     eq(documentSequences.issuePointId, input.issuePointId),
     eq(documentSequences.documentType, input.documentType as '01'),
   );
+  // A type turned off keeps its sequence for when it's turned on again, so the sequence alone
+  // doesn't say the point issues it: the form hiding it isn't enough for the API.
   const [row] = await tx
     .select({ id: documentSequences.id, next: documentSequences.nextValue })
     .from(documentSequences)
+    .innerJoin(
+      issuePointDocumentTypes,
+      and(
+        eq(issuePointDocumentTypes.issuePointId, documentSequences.issuePointId),
+        eq(issuePointDocumentTypes.documentType, documentSequences.documentType),
+        eq(issuePointDocumentTypes.active, true),
+      ),
+    )
     .where(where)
-    .for('update');
+    .for('update', { of: documentSequences });
   if (!row)
     throw new DomainError(
       'DOCUMENT_TYPE_NOT_ENABLED',

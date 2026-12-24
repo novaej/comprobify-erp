@@ -25,7 +25,7 @@ Cada establecimiento tiene su propio almacén para el [inventario](inventario). 
 
 ### Tipos de comprobante por punto
 
-Cada punto de emisión tiene sus **Tipos de comprobante**: los que puede emitir. Al principio solo **Factura**. Cuando tu plan incluye notas de crédito o guías de remisión, actívalas aquí en cada punto que las vaya a emitir: un plan nuevo no las activa solo.
+Cada punto de emisión tiene sus **Tipos de comprobante**: los que puede emitir. Al principio solo **Factura**. Cuando tu plan incluye notas de crédito o guías de remisión, actívalas aquí en cada punto que las vaya a emitir: un plan nuevo no las activa solo. Un tipo desactivado deja de emitirse en ese punto, también por la API, y al activarlo de nuevo sigue con su numeración.
 
 ## Numeración
 
