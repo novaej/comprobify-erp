@@ -42,8 +42,9 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
      - last, **Integración API** (and **Asistentes IA**, for the MCP server) from coming soon to available.
 - **Owner, to put the API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
   - add `api.comprobify.com` to production's `hostnames` in `infra/terraform/environments/production/terraform.tfvars` and apply; this makes the proxied DNS record (production manages its DNS) and, at the next deploy, gives Caddy the name;
-  - set `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`, and deploy;
-  - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067).
+  - only once that name answers, set `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`, and deploy: set first, `/v1` stops answering on the app host before the new one exists;
+  - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067);
+  - in Better Stack, a second monitor on `https://api.comprobify.com/health`, for the new name's DNS and Caddy; the app host's monitor stays as it is, since every host keeps answering `/health`.
   - Check: `curl -i https://api.comprobify.com/v1/me` answers 401 with `application/problem+json`, `https://app.comprobify.com/v1/me` answers 404, and `https://api.comprobify.com/es/login` answers 404.
 
 ## Waiting on something
