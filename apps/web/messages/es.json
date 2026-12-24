@@ -2080,7 +2080,7 @@
     "NOT_LIVE": "Tu empresa todavía no pasó a producción. Emite en el ambiente de pruebas o pasa a producción primero.",
     "ISSUE_POINT_PAUSED": "Este punto de emisión está pausado.",
     "ISSUE_POINT_NOT_ALLOWED": "No tienes asignado este punto de emisión.",
-    "DOCUMENT_TYPE_NOT_ENABLED": "Este punto de emisión no emite facturas.",
+    "DOCUMENT_TYPE_NOT_ENABLED": "Este punto de emisión no emite este tipo de comprobante. Actívalo para el punto en Configuración.",
     "CERTIFICATE_MISSING": "Tu empresa no tiene un certificado de firma.",
     "CERTIFICATE_EXPIRED": "El certificado de firma venció. Renuévalo para emitir.",
     "QUOTA_EXCEEDED": "Usaste todos los comprobantes de tu plan en este período.",

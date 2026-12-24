@@ -2080,7 +2080,7 @@
     "NOT_LIVE": "Your company hasn't gone live yet. Issue in the test environment, or go live first.",
     "ISSUE_POINT_PAUSED": "This issue point is paused.",
     "ISSUE_POINT_NOT_ALLOWED": "You aren't assigned this issue point.",
-    "DOCUMENT_TYPE_NOT_ENABLED": "This issue point doesn't issue invoices.",
+    "DOCUMENT_TYPE_NOT_ENABLED": "This issue point doesn't issue this type of document. Turn it on for the point in Configuración.",
     "CERTIFICATE_MISSING": "Your company has no signing certificate.",
     "CERTIFICATE_EXPIRED": "The signing certificate expired. Renew it to issue.",
     "QUOTA_EXCEEDED": "You've used all your plan's documents for this period.",

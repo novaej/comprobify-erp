@@ -5,6 +5,7 @@ import {
   apiCreateGuide,
   apiCreateInvoice,
   apiDocumentFile,
+  apiMe,
   apiResendDocument,
   apiVoidDocument,
   authenticateApiKey,
@@ -316,6 +317,10 @@ describe('issuing through the API', () => {
     expect(xml).toMatchObject({ type: 'application/xml' });
     expect(String(xml.content)).toContain('<autorizacion>');
 
+    // The point says what it issues, and a void says what it voided: a factura and its nota de
+    // crédito share a number.
+    const me = await apiMe(ctx, db);
+    expect(me.issuePoints[0]?.documentTypes).toEqual(['01', '04', '06']);
     const { document: note } = await apiCreateCreditNote(
       ctx,
       db,

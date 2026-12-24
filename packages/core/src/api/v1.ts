@@ -68,13 +68,28 @@ export const meSchema = z.object({
     scopes: z.array(z.string()),
     expiresAt: instant.nullable(),
   }),
-  issuePoints: z.array(z.object({ id: z.uuid(), code: z.string(), branchName: z.string() })),
+  issuePoints: z.array(
+    z.object({
+      id: z.uuid(),
+      code: z.string(),
+      branchName: z.string(),
+      // What the point issues: a type not listed is refused with DOCUMENT_TYPE_NOT_ENABLED.
+      documentTypes: z.array(z.enum(SRI_DOCUMENT_TYPES)),
+    }),
+  ),
 });
 export type ApiMe = z.infer<typeof meSchema>;
 
 export async function apiMe(ctx: ActorContext, db: Database): Promise<ApiMe> {
   const summary = await apiKeySummary(ctx, db);
-  return { ...summary, key: { ...summary.key, expiresAt: iso(summary.key.expiresAt) } };
+  return {
+    ...summary,
+    key: { ...summary.key, expiresAt: iso(summary.key.expiresAt) },
+    issuePoints: summary.issuePoints.map((point) => ({
+      ...point,
+      documentTypes: point.documentTypes as ApiMe['issuePoints'][number]['documentTypes'],
+    })),
+  };
 }
 
 // --- Documents ----------------------------------------------------------------------------------

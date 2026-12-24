@@ -20,7 +20,11 @@ export async function takeSequential(
     .where(where)
     .for('update');
   if (!row)
-    throw new DomainError('DOCUMENT_TYPE_NOT_ENABLED', 'This issue point does not issue that type');
+    throw new DomainError(
+      'DOCUMENT_TYPE_NOT_ENABLED',
+      `This issue point does not issue document type ${input.documentType}; turn it on for the point in Configuración`,
+      { documentType: input.documentType },
+    );
   if (row.next >= 999_999_999)
     throw new DomainError('SEQUENCE_EXHAUSTED', 'This issue point has used every number');
   await tx

@@ -130,7 +130,12 @@ describe('the read API', () => {
     expect(me.key).toMatchObject({ name: 'ERP Bodega', expiresAt: null });
     expect(me.key.scopes.sort()).toEqual(['catalog.read', 'clients.read', 'documents.read']);
     expect(me.issuePoints).toEqual([
-      { id: expect.any(String) as unknown, code: '001-001', branchName: 'Matriz' },
+      {
+        id: expect.any(String) as unknown,
+        code: '001-001',
+        branchName: 'Matriz',
+        documentTypes: ['01'],
+      },
     ]);
   });
 

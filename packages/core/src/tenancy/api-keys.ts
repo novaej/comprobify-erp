@@ -322,8 +322,9 @@ export type ApiKeySummary = {
     scopes: string[];
     expiresAt: Date | null;
   };
-  // The active issue points the key may use, with the ids the document list filters by.
-  issuePoints: { id: string; code: string; branchName: string }[];
+  // The active issue points the key may use, with the ids the document list filters by and the
+  // document types each issues (turned on per point in Configuración, ADR-039).
+  issuePoints: { id: string; code: string; branchName: string; documentTypes: string[] }[];
 };
 
 // Who a request is, for the API's /v1/me: the company, the key and where it may issue.
@@ -351,6 +352,9 @@ export async function apiKeySummary(ctx: ActorContext, db: Database): Promise<Ap
         id: issuePoints.id,
         code: sql<string>`${branches.code} || '-' || ${issuePoints.code}`,
         branchName: branches.name,
+        documentTypes: sql<string[]>`array(
+          SELECT t.document_type FROM ${schema.issuePointDocumentTypes} t
+          WHERE t.issue_point_id = ${issuePoints.id} AND t.active ORDER BY t.document_type)`,
       })
       .from(issuePoints)
       .innerJoin(branches, eq(branches.id, issuePoints.branchId))
