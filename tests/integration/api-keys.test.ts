@@ -3,6 +3,8 @@ import {
   API_KEY_PRESETS,
   createApiKey,
   createKeyCipher,
+  ecuadorDate,
+  endOfEcuadorDay,
   fixedClock,
   hashApiKey,
   listApiKeys,
@@ -165,13 +167,18 @@ describe('API keys', () => {
   });
 
   it('stops working after its last day, in Ecuador', async () => {
+    // The lookup also checks expiry by the database's own clock, so the last day is ahead of today.
+    const lastDay = ecuadorDate(new Date(Date.now() + 2 * 86_400_000));
+    const end = endOfEcuadorDay(lastDay).getTime();
     const { key } = await createApiKey(owner, db, {
       name: 'Temporal',
       scopes: ['documents.read'],
-      expiresOn: '2026-12-24',
+      expiresOn: lastDay,
     });
-    expect(await resolveApiKey(db, key, fixedClock('2026-12-25T04:59:00Z'))).not.toBeNull();
-    expect(await resolveApiKey(db, key, fixedClock('2026-12-25T05:00:01Z'))).toBeNull();
+    expect(
+      await resolveApiKey(db, key, fixedClock(new Date(end - 60_000).toISOString())),
+    ).not.toBeNull();
+    expect(await resolveApiKey(db, key, fixedClock(new Date(end + 1000).toISOString()))).toBeNull();
     await expect(
       createApiKey(owner, db, {
         name: 'Pasada',
