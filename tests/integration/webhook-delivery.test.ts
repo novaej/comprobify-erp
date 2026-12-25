@@ -404,7 +404,7 @@ describe('webhook delivery', () => {
       [emailId, org.twinTenantId, document.id],
     );
     const key = 'mailgun-signing-key-for-tests';
-    const timestamp = String(Math.floor(systemClock.now().getTime() / 1000));
+    const timestamp = String(Math.floor(clock.now().getTime() / 1000));
     const token = randomUUID();
     const outcome = await recordMailgunEventWithWebhooks(
       { db, jobs, clock, logger: testLogger() },
