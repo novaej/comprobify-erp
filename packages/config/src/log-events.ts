@@ -60,6 +60,11 @@ export const LOG_EVENTS = {
     levels: ['info', 'error'],
     when: 'A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side.',
   },
+  // The MCP server (ADR-070, ADR-074)
+  'mcp.call': {
+    levels: ['info', 'error'],
+    when: "An assistant's tool call: the tool as `operation`, its outcome, duration, company and user, never its arguments or result; `error` with the cause when it failed on our side.",
+  },
 
   // Outbound webhooks (ADR-069)
   'webhook.delivery': {

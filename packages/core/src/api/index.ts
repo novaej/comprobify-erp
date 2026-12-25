@@ -19,6 +19,9 @@ export {
   apiProduct,
   apiProducts,
   authenticateApiKey,
+  clientsQuery,
+  documentsQuery,
+  productsQuery,
 } from './v1';
 export type { ApiClient, ApiDocument, ApiMe, ApiProduct } from './v1';
 export {

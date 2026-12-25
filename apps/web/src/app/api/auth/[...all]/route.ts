@@ -1,4 +1,5 @@
 import { isDomainError } from '@comprobify/core';
+import { corsPreflight, withCors } from '@/server/mcp';
 import { clientIp } from '@/server/request';
 import { getRuntime } from '@/server/runtime';
 
@@ -32,8 +33,17 @@ async function handle(request: Request): Promise<Response> {
       throw error;
     }
   }
-  return auth.handler(request);
+  const response = await auth.handler(request);
+  // Authorize is a page the browser navigates to; the rest are called from code (ADR-074).
+  return pathname === '/api/auth/oauth2/authorize' ? response : withCors(response);
 }
 
 export const GET = handle;
 export const POST = handle;
+
+export function OPTIONS(request: Request): Response {
+  const { pathname } = new URL(request.url);
+  return pathname in ALLOWED && pathname !== '/api/auth/oauth2/authorize'
+    ? corsPreflight()
+    : new Response(null, { status: 404 });
+}

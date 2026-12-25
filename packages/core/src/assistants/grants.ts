@@ -278,10 +278,10 @@ export async function revokeCompanyAssistantGrant(
 export async function findAssistantGrant(
   db: IdentityDb,
   input: { userId: string; clientId: string; tenantId: string },
-): Promise<{ scopes: AssistantScope[] } | null> {
+): Promise<{ id: string; scopes: AssistantScope[] } | null> {
   const { oauthConsents } = schema;
   const [row] = await db
-    .select({ scopes: oauthConsents.scopes })
+    .select({ id: oauthConsents.id, scopes: oauthConsents.scopes })
     .from(oauthConsents)
     .where(
       and(
@@ -292,5 +292,5 @@ export async function findAssistantGrant(
     )
     .orderBy(desc(sql`${oauthConsents.updatedAt}`))
     .limit(1);
-  return row ? { scopes: assistantScopesOf(row.scopes) } : null;
+  return row ? { id: row.id, scopes: assistantScopesOf(row.scopes) } : null;
 }
