@@ -1,5 +1,6 @@
 import { emailProviderOf, loadWorkerEnv } from '@comprobify/config/env';
 import { createLogger, currentLogContext } from '@comprobify/config/logger';
+import { sentryOptions } from '@comprobify/config/sentry';
 import {
   JOBS_CONNECTIONS,
   createJobs,
@@ -30,9 +31,9 @@ const logger = createLogger({
   betterstackIngestingHost: env.BETTERSTACK_INGESTING_HOST,
 });
 
-// Errors only: tracing spans would carry SQL and job data (ADR-008).
+// Errors only, scrubbed as the web's are (ADR-008).
 if (env.SENTRY_DSN) {
-  Sentry.init({ dsn: env.SENTRY_DSN, environment: env.APP_ENV });
+  Sentry.init(sentryOptions(env.SENTRY_DSN, env.APP_ENV, env.SENTRY_RELEASE));
 }
 
 // ADR-054: the worker's share of the cluster's connections, pg-boss's part included.
