@@ -187,6 +187,20 @@ async function lockedEndpoint(tx: Tx['db'], id: string) {
   return row;
 }
 
+// Off means nothing more is sent: what waits is dropped now, so the page never shows a next try
+// that won't happen. The queued jobs find it no longer pending and stop (NFR-JOB-1).
+export async function cancelPendingDeliveries(tx: Tx['db'], endpointId: string): Promise<void> {
+  await tx
+    .update(schema.webhookDeliveries)
+    .set({ status: 'CANCELLED', nextAttemptAt: null, updatedAt: sql`now()` })
+    .where(
+      and(
+        eq(schema.webhookDeliveries.endpointId, endpointId),
+        eq(schema.webhookDeliveries.status, 'PENDING'),
+      ),
+    );
+}
+
 export const updateWebhookEndpointInput = webhookEndpointInput.extend({ id: z.uuid() });
 
 export async function updateWebhookEndpoint(
@@ -278,6 +292,7 @@ export async function setWebhookEndpointActive(
         updatedAt: sql`now()`,
       })
       .where(eq(schema.webhookEndpoints.id, input.id));
+    if (!input.active) await cancelPendingDeliveries(tx, input.id);
     await recordAudit(tx, {
       tenantId: ctx.tenantId,
       ...auditActor(ctx),
@@ -307,6 +322,7 @@ export async function removeWebhookEndpoint(
         updatedAt: sql`now()`,
       })
       .where(eq(schema.webhookEndpoints.id, id));
+    await cancelPendingDeliveries(tx, id);
     await recordAudit(tx, {
       tenantId: ctx.tenantId,
       ...auditActor(ctx),

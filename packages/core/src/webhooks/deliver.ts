@@ -5,6 +5,7 @@ import type { KeyCipher } from '../certificates';
 import type { Clock } from '../kernel';
 import { announce } from '../notifications';
 import type { WebhookClient } from './client';
+import { cancelPendingDeliveries } from './endpoints';
 import { webhookBody, type WebhookJobs } from './events';
 import { webhookHeaders } from './signing';
 
@@ -60,7 +61,7 @@ export async function deliverWebhook(deps: DeliverDeps, ref: DeliveryRef): Promi
   const ready = await db.withTenant({ tenantId: ref.tenantId }, async (tx) => {
     const row = await load(tx, ref);
     if (row?.delivery.status !== 'PENDING') return null;
-    // Switched off or removed since it was queued: dropped, never sent.
+    // Switching off cancels what waits; this catches a job that was already running then.
     if (!row.endpoint.active || row.endpoint.removedAt) {
       await tx.db
         .update(schema.webhookDeliveries)
@@ -150,6 +151,7 @@ async function trackFailures(
     .update(webhookEndpoints)
     .set({ active: false, disabledReason: 'FAILING', updatedAt: sql`now()` })
     .where(eq(webhookEndpoints.id, endpoint.id));
+  await cancelPendingDeliveries(tx.db, endpoint.id);
   await recordAudit(tx.db, {
     tenantId: endpoint.tenantId,
     actorUserId: null,

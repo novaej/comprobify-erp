@@ -40,7 +40,7 @@ pg-boss retries only a handler that crashed (twice, a minute apart). The handler
 
 Switching it back on clears `failing_since`, so the three days start again.
 
-**Switched off means nothing more is sent.** A delivery whose endpoint is off or removed when its job runs is `CANCELLED`, never sent. Switching back on does not send what was cancelled; a resend does.
+**Switched off means nothing more is sent.** Switching an endpoint off or removing it, by hand or after three days of failures, marks its pending deliveries `CANCELLED` in the same transaction, so its page never shows a next try that won't happen. The queued jobs still run, find nothing pending and stop; one already past that check when the endpoint went off is caught by the handler, which cancels a delivery whose endpoint is off. Switching back on does not send what was cancelled; a resend does.
 
 **The test event** is `webhook.test`, with `data` `{ "message": "Comprobify webhook test" }`. It goes to the one endpoint, signed and retried like any other. It is never a type an endpoint subscribes to.
 

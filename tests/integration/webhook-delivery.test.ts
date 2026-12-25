@@ -16,6 +16,7 @@ import {
   onboardOrganization,
   pruneWebhooks,
   recordMailgunEventWithWebhooks,
+  removeWebhookEndpoint,
   resendWebhookDelivery,
   resolveActor,
   rotateWebhookSecret,
@@ -323,22 +324,41 @@ describe('webhook delivery', () => {
       [org.twinTenantId],
     );
     expect(logged.rows[0]).toMatchObject({ actor_user_id: null, details: { reason: 'FAILING' } });
+    // What still waited, both deliveries' next tries, is dropped with it.
+    expect((await deliveries(id)).map((row) => [row.status, row.next_attempt_at])).toEqual([
+      ['CANCELLED', null],
+      ['CANCELLED', null],
+    ]);
 
     // Switched off, it is sent nothing new.
     await emit();
     expect(await deliveries(id)).toHaveLength(2);
   });
 
-  it('drops a delivery whose endpoint was switched off before it went', async () => {
+  it('drops what waits when an endpoint is switched off or removed, at once', async () => {
     const { id } = await endpoint(['batch.completed']);
     await emit();
     await setWebhookEndpointActive(owner, db, { id, active: false });
+    expect((await deliveries(id))[0]).toMatchObject({ status: 'CANCELLED', attempts: 0 });
+    // The queued job still runs, finds nothing pending, and sends nothing.
     await deliver((await deliveries(id))[0]!.id);
     expect(sent).toEqual([]);
-    expect((await deliveries(id))[0]).toMatchObject({ status: 'CANCELLED', attempts: 0 });
     await expect(sendTestWebhook(owner, db, jobs, { id })).rejects.toMatchObject({
       code: 'WEBHOOK_ENDPOINT_INACTIVE',
     });
+    // Back on, the cancelled one stays cancelled: a resend is how it goes.
+    await setWebhookEndpointActive(owner, db, { id, active: true });
+    expect((await deliveries(id))[0]).toMatchObject({ status: 'CANCELLED' });
+
+    // Removed between tries: the next one is dropped with it.
+    answer = 'TIMEOUT';
+    await emit();
+    await deliver((await deliveries(id))[1]!.id);
+    expect((await deliveries(id))[1]).toMatchObject({ status: 'PENDING', attempts: 1 });
+    await removeWebhookEndpoint(owner, db, { id });
+    expect((await deliveries(id))[1]).toMatchObject({ status: 'CANCELLED', next_attempt_at: null });
+    await deliver((await deliveries(id))[1]!.id);
+    expect(sent).toHaveLength(1);
   });
 
   it('signs with both secrets for 24 hours after a rotation, and sends a test event', async () => {
