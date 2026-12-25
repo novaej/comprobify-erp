@@ -4,10 +4,12 @@ name: CI
 # the image build, skipped when it changes only docs; the docs site's build when it touches
 # apps/docs. On main, as the first step of main.yml: the E2E smoke test only, since the main
 # ruleset merges a pull request only up to date with main, so the merge holds exactly the code its
-# checks passed. A pull request's newer push cancels its older run; main's runs finish.
+# checks passed. A pull request's newer push cancels its older run; main's runs finish. A hotfix's
+# pull request into a release branch (release/X.Y, from the tag in production) runs everything,
+# E2E too: it ships from there without passing through main (docs/guides/git-flow.md).
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'release/**']
   workflow_call:
 
 permissions:
@@ -175,7 +177,7 @@ jobs:
 
   e2e:
     name: E2E smoke test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' || startsWith(github.base_ref, 'release/')
     needs: changes
     runs-on: ubuntu-latest
     services:

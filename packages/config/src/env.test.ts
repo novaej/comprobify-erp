@@ -44,6 +44,8 @@ describe('env loading', () => {
     const env = loadWorkerEnv({ ...worker, LOG_LEVEL: '', SENTRY_DSN: '  ' });
     expect(env.LOG_LEVEL).toBe('info');
     expect(env.SENTRY_DSN).toBeUndefined();
+    // An image built without the commit has it set, and empty.
+    expect(loadWorkerEnv({ ...worker, SENTRY_RELEASE: '' }).SENTRY_RELEASE).toBeUndefined();
   });
 
   it('reports every problem at once', () => {
