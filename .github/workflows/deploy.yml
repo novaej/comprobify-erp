@@ -82,7 +82,7 @@ jobs:
           if docker buildx imagetools inspect "$repo:$commit" > /dev/null 2>&1; then
             echo "Reusing $repo:$commit, built for an earlier deploy of this commit."
           else
-            docker build -t "$repo:$commit" .
+            docker build --build-arg SENTRY_RELEASE="$commit" -t "$repo:$commit" .
             docker push "$repo:$commit"
           fi
           # A release names the same image by its version too.

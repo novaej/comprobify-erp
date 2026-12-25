@@ -85,15 +85,15 @@ Versions follow semantic versioning: the major for a change companies must act o
 
 If `main` holds nothing unreleased, fix it on `main` through a PR and release the next patch as usual.
 
-If `main` already holds unreleased work, branch from the release in production instead:
+If `main` already holds unreleased work, fix the release in production on a release branch, so the fix ships without that work. A pull request is tested merged into its base, so a hotfix aimed at `main` would be tested with everything unreleased; aimed at the release branch, CI (E2E too) tests exactly what will ship.
 
-```bash
-git switch -c hotfix/short-name vX.Y.Z
-# fix, commit, push, and let CI run on a PR into main (don't merge it yet)
-git tag vX.Y.(Z+1) && git push origin vX.Y.(Z+1)
-```
+1. **Make the release branch** from the tag in production, once per minor version: `git push origin vX.Y.Z^{commit}:refs/heads/release/X.Y`. The `release/**` ruleset protects it like `main`.
+2. **Branch the fix from it**: `git switch -c hotfix/short-name origin/release/X.Y`. Fix it with its tests and docs, and make it a release in the same branch: `version` in the root `package.json` at `X.Y.(Z+1)` (the Release workflow refuses a tag that doesn't match it), and a `## [X.Y.(Z+1)] - YYYY-MM-DD` section in `CHANGELOG.md` under the empty `[Unreleased]`.
+3. **Open a PR into `release/X.Y`** (`fix: …`). Once CI is green, the owner squash-merges it.
+4. **Tag and release**: `git tag vX.Y.(Z+1) origin/release/X.Y && git push origin vX.Y.(Z+1)`, then publish a Release from that tag. It deploys like any other; with staging off, the image is built from the tag.
+5. **Bring it into `main`** with a PR from a branch off `main` that merges `origin/release/X.Y`: `main`'s `[Unreleased]` stays on top with the new `[X.Y.(Z+1)]` section below it, and `package.json` takes `X.Y.(Z+1)`. The next release from `main` takes the next version after the hotfix.
 
-Then publish a Release from that tag; it deploys like any other. Afterwards, merge the hotfix PR into `main` so the fix is in the next release.
+A second hotfix on the same release reuses the branch; it starts at step 2.
 
 A manual run of Release to production must start from the tag (`--ref`): the `production` Environment accepts only `v*` tags, so a run started from `main` is refused.
 
@@ -166,6 +166,50 @@ EOF
 ```
 
 `strict` asks the branch to be up to date with `main` before merging, so what was checked is what lands.
+
+### Ruleset on release branches
+
+A `release/X.Y` branch, where a hotfix lands (see "A fix that can't wait"), is held like `main`, and its pull requests also need the E2E smoke test, since they reach production without passing through `main`.
+
+```bash
+gh api -X POST repos/novaej/comprobify-erp/rulesets --input - <<'EOF'
+{
+  "name": "release branches",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": { "ref_name": { "include": ["refs/heads/release/**"], "exclude": [] } },
+  "bypass_actors": [],
+  "rules": [
+    { "type": "deletion" },
+    { "type": "non_fast_forward" },
+    { "type": "required_linear_history" },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 0,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": false,
+        "require_last_push_approval": false,
+        "required_review_thread_resolution": true,
+        "allowed_merge_methods": ["squash"]
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "required_status_checks": [
+          { "context": "Lint, types, unit tests, audit" },
+          { "context": "Integration tests" },
+          { "context": "Docker image" },
+          { "context": "E2E smoke test" }
+        ]
+      }
+    }
+  ]
+}
+EOF
+```
 
 ### Ruleset on release tags
 
