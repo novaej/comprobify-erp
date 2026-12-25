@@ -82,6 +82,23 @@ describe('createLogger', () => {
     expect(JSON.stringify(lines[0])).not.toContain('secret');
   });
 
+  it("reads pg-boss's copy of an error, still only the known fields", () => {
+    const { lines, logger } = capture();
+    const cause = Object.assign(new Error('getaddrinfo EAI_AGAIN db.example'), {
+      code: 'EAI_AGAIN',
+      hostname: 'db.example',
+    });
+    // As pg-boss emits a worker's failure (manager.js, onError).
+    const err = { ...cause, message: cause.message, stack: cause.stack, queue: 'sri.authorize' };
+    logger.error('failed', { err });
+    expect(lines[0]?.err).toEqual({
+      type: 'Error',
+      message: 'getaddrinfo EAI_AGAIN db.example',
+      stack: cause.stack,
+      code: 'EAI_AGAIN',
+    });
+  });
+
   it('does not stringify a thrown non-error', () => {
     const { lines, logger } = capture();
     logger.error('failed', { err: { password: 'x' } });
