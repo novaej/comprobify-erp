@@ -95,8 +95,10 @@ export {
   WEBHOOK_DISABLED_REASONS,
   WEBHOOK_EVENT_TYPES,
   WEBHOOK_TEST_EVENT,
+  ASSISTANT_ACTIONS,
 } from './schema';
 export type {
+  AssistantAction,
   AuditCategory,
   BatchItemStatus,
   BatchSource,

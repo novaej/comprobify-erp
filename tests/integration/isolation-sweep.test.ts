@@ -389,6 +389,17 @@ describe('isolation sweep over every tenant table', () => {
           durationMs: 40,
         });
       });
+      // An assistant's preview, waiting for its confirmation (ADR-074).
+      await db.withSystem('test: an assistant preview', async ({ db: tx }) => {
+        await tx.insert(schema.assistantConfirmations).values({
+          tenantId,
+          userId: owner,
+          clientId: 'assistant-client',
+          action: 'stock.adjust',
+          input: {},
+          expiresAt: new Date(Date.now() + 600_000),
+        });
+      });
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
         const { rows } = await executeSql<{ id: string }>(
@@ -460,6 +471,7 @@ describe('isolation sweep over every tenant table', () => {
         'api_key_usage',
         'api_keys',
         'api_rate_windows',
+        'assistant_confirmations',
         'audit_events',
         'branches',
         'bulk_batch_items',

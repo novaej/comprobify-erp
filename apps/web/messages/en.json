@@ -462,6 +462,7 @@
     "empty": "No activity yet.",
     "system": "The system",
     "apiKey": "The key “{name}” (made by {creator})",
+    "viaAssistant": "{name}, through {assistant},",
     "allPoints": "all points",
     "on": "on",
     "off": "off",

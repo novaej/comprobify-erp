@@ -462,6 +462,7 @@
     "empty": "Todavía no hay actividad.",
     "system": "El sistema",
     "apiKey": "La clave «{name}» (creada por {creator})",
+    "viaAssistant": "{name}, mediante {assistant},",
     "allPoints": "todos los puntos",
     "on": "activada",
     "off": "desactivada",

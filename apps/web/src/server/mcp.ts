@@ -6,7 +6,7 @@ import { getRuntime } from './runtime';
 const holder = globalThis as { comprobifyMcp?: Promise<(request: Request) => Promise<Response>> };
 
 export function mcpEndpoint(): Promise<(request: Request) => Promise<Response>> {
-  holder.comprobifyMcp ??= getRuntime().then(({ db, auth, logger, env }) =>
+  holder.comprobifyMcp ??= getRuntime().then(({ db, auth, logger, env, issueDeps, sri, jobs }) =>
     createMcpEndpoint({
       db,
       auth,
@@ -14,6 +14,7 @@ export function mcpEndpoint(): Promise<(request: Request) => Promise<Response>> 
       logger,
       clock: systemClock,
       resource: mcpResource(env.APP_URL, env.API_URL ?? null),
+      actions: { issue: issueDeps, void: { sri, jobs } },
     }),
   );
   return holder.comprobifyMcp;

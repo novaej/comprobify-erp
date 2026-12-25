@@ -10,6 +10,7 @@ export {
   resolveApiKey,
   revokeApiKey,
   revokeApiKeyInput,
+  usableIssuePoints,
 } from './api-keys';
 export type { ApiKeyScope, ApiKeySummary, ApiKeyView, CreateApiKeyInput } from './api-keys';
 export { API_USAGE_PRUNE_BATCH, pruneApiUsage, recordApiRequest } from './api-key-usage';

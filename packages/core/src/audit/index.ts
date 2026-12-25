@@ -59,6 +59,8 @@ export type AuditEvent = {
   actorUserId: string | null;
   // The key that acted through the API instead of a person (ADR-068).
   actorApiKeyId?: string | null;
+  // The assistant a person acted through (ADR-074).
+  actorAssistant?: string | null;
   action: AuditAction;
   subjectUserId?: string | null;
   // Allow-listed by each caller: never secrets, tokens or certificate keys.
@@ -69,6 +71,7 @@ export type AuditEvent = {
 export const auditActor = (ctx: ActorContext) => ({
   actorUserId: ctx.userId ?? null,
   actorApiKeyId: ctx.apiKeyId ?? null,
+  actorAssistant: ctx.assistant ?? null,
 });
 
 // FR-NOT-4. Written in the same transaction as the change, so a rolled-back
@@ -78,6 +81,7 @@ export async function recordAudit(tx: Tx['db'], event: AuditEvent): Promise<void
     tenantId: event.tenantId,
     actorUserId: event.actorUserId,
     actorApiKeyId: event.actorApiKeyId ?? null,
+    actorAssistant: event.actorAssistant ?? null,
     action: event.action,
     subjectUserId: event.subjectUserId ?? null,
     details: event.details ?? {},
@@ -166,6 +170,8 @@ export type AuditEntry = {
   actorName: string | null;
   // An API key that acted instead of a person, and who made it (ADR-068).
   apiKey: { name: string; createdByName: string | null } | null;
+  // The assistant the person acted through (ADR-074).
+  assistant: string | null;
   subjectName: string | null;
   details: Record<string, unknown>;
 };
@@ -231,6 +237,7 @@ export async function listAuditEvents(
           actorId: auditEvents.actorUserId,
           isOperator: users.isSuperAdmin,
           apiKeyName: schema.apiKeys.name,
+          assistant: auditEvents.actorAssistant,
           apiKeyCreator: sql<
             string | null
           >`(SELECT u.name FROM ${users} u WHERE u.id = ${schema.apiKeys.createdBy})`,
@@ -297,6 +304,7 @@ export async function listAuditEvents(
       occurredAt: row.occurredAt,
       actorName: row.actorName,
       apiKey: row.apiKeyName ? { name: row.apiKeyName, createdByName: row.apiKeyCreator } : null,
+      assistant: row.assistant,
       subjectName: row.subjectName,
       details: row.details,
     }))

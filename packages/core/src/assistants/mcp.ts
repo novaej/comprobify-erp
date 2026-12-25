@@ -10,17 +10,28 @@ import {
   apiDocuments,
   apiProduct,
   apiProducts,
+  apiInvoiceInput,
   clientsQuery,
   documentsQuery,
   productsQuery,
   type ApiRateLimiter,
 } from '../api';
 import { TENANT_CLAIM, type Auth, type AssistantScope } from '../identity';
-import { listStock, stockFilters } from '../inventory';
+import { adjustmentInput, listStock, stockFilters } from '../inventory';
 import { hasFeature, isDomainError, type ActorContext, type Clock } from '../kernel';
-import { agingFilters, agingReport } from '../receivables';
+import { agingFilters, agingReport, paymentInput } from '../receivables';
 import { dashboard } from '../reports';
 import { listOrganizations, resolveActor } from '../tenancy';
+import {
+  confirmAction,
+  confirmInput,
+  previewInvoice,
+  previewPayment,
+  previewStockAdjustment,
+  previewVoid,
+  voidPreviewInput,
+  type ActionDeps,
+} from './actions';
 import { findAssistantGrant } from './grants';
 
 // ADR-070, ADR-074: the MCP server. Stateless: each request is verified, its actor resolved,
@@ -35,10 +46,12 @@ export type McpDeps = {
   clock: Clock;
   // The MCP server's address, the tokens' audience.
   resource: string;
+  // What the writes need to issue and void (ADR-074).
+  actions: ActionDeps;
 };
 
 // What a tool is given about the call.
-type Call = { ctx: ActorContext; scopes: AssistantScope[]; deps: McpDeps };
+type Call = { ctx: ActorContext; clientId: string; scopes: AssistantScope[]; deps: McpDeps };
 
 // Results stay small: an assistant runs tools in loops and pays for every token of them.
 const MAX_ROWS = 50;
@@ -192,6 +205,71 @@ function registerReadTools(server: McpServer, call: Call, run: Runner): void {
   );
 }
 
+// Previews have no effect but a stored confirmation; only confirm_action changes anything.
+const PREVIEW = { readOnlyHint: true, openWorldHint: false } as const;
+const STEP = 'Nothing happens yet: it returns a preview and a confirmationId for confirm_action.';
+
+function registerWriteTools(server: McpServer, call: Call, run: Runner): void {
+  const { db } = call.deps;
+  const asker = { ctx: call.ctx, clientId: call.clientId };
+
+  server.registerTool(
+    'preview_invoice',
+    {
+      title: 'Prepare an invoice',
+      description: `A factura: the issue point (\`001-001\`, or its id; optional with one), the buyer as a clientId or its data (none is consumidor final), the lines and the payments, which must add up to the total. ${STEP}`,
+      inputSchema: apiInvoiceInput,
+      annotations: PREVIEW,
+    },
+    (input) => run('preview_invoice', () => previewInvoice(db, asker, input)),
+  );
+
+  server.registerTool(
+    'preview_void',
+    {
+      title: 'Prepare a void',
+      description: `Void an authorized document, by id or access key. SRI voids it first: it must already be voided on the SRI portal. ${STEP}`,
+      inputSchema: voidPreviewInput,
+      annotations: PREVIEW,
+    },
+    (input) => run('preview_void', () => previewVoid(db, asker, input)),
+  );
+
+  server.registerTool(
+    'preview_payment',
+    {
+      title: 'Prepare a payment received',
+      description: `Record a payment received for an invoice (its documentId): amount, SRI payment method code, date (YYYY-MM-DD, default today) and a reference. ${STEP}`,
+      inputSchema: paymentInput,
+      annotations: PREVIEW,
+    },
+    (input) => run('preview_payment', () => previewPayment(db, asker, input)),
+  );
+
+  server.registerTool(
+    'preview_stock_adjustment',
+    {
+      title: 'Prepare a stock adjustment',
+      description: `Goods in (found, given) or out (lost, broken, used) of a warehouse, with the reason. ${STEP}`,
+      inputSchema: adjustmentInput,
+      annotations: PREVIEW,
+    },
+    (input) => run('preview_stock_adjustment', () => previewStockAdjustment(db, asker, input)),
+  );
+
+  server.registerTool(
+    'confirm_action',
+    {
+      title: 'Confirm a prepared action',
+      description:
+        'Runs what a preview prepared, once, within 10 minutes. Call it only after the user has seen the preview and said yes.',
+      inputSchema: confirmInput,
+      annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+    },
+    (input) => run('confirm_action', () => confirmAction(db, asker, input, call.deps.actions)),
+  );
+}
+
 type Runner = (
   tool: string,
   fn: () => Promise<unknown>,
@@ -238,7 +316,12 @@ export function buildMcpServer(call: Call): McpServer {
         'Comprobify is an ERP for Ecuadorian companies built around SRI electronic invoicing. This connection acts as one user on one company, with that user’s permissions. Call whoami first. Amounts are strings in US dollars; dates are YYYY-MM-DD in Ecuador time.',
     },
   );
-  registerReadTools(server, call, runnerFor(call));
+  const run = runnerFor(call);
+  registerReadTools(server, call, run);
+  // Operating needs the grant's scope and the plan's MCP_WRITE; the user's permissions still
+  // apply to each action.
+  if (call.scopes.includes('mcp:write') && hasFeature(call.ctx, 'MCP_WRITE'))
+    registerWriteTools(server, call, run);
   return server;
 }
 
@@ -314,7 +397,14 @@ export function createMcpEndpoint(deps: McpDeps): (request: Request) => Promise<
         return jsonRpcError(429, 'Too many requests', {
           'Retry-After': String(decision.resetSeconds),
         });
-      const call: Call = { ctx, scopes, deps };
+      // A person, never a key: the activity log names the assistant they acted through.
+      const actor: ActorContext = {
+        ...ctx,
+        userId,
+        apiKeyId: undefined,
+        assistant: grant.assistant,
+      };
+      const call: Call = { ctx: actor, clientId, scopes, deps };
       return handler.fetch(request, {
         authInfo: {
           token: '',

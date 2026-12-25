@@ -13,12 +13,12 @@ import {
   voidDocument,
   type IssueDeps,
 } from '../documents';
-import { DomainError, type ActorContext } from '../kernel';
+import { Dec, DomainError, type ActorContext } from '../kernel';
 import { clientInput, createClient, pageClients } from '../parties';
-import type { SriClient } from '../sri';
+import { documentTotals, type SriClient } from '../sri';
 import type { WebhookJobs } from '../webhooks';
-import { apiKeySummary } from '../tenancy';
-import { apiDocument, documentIdOf, type ApiDocument } from './v1';
+import { usableIssuePoints } from '../tenancy';
+import { apiClient, apiDocument, documentIdOf, type ApiDocument } from './v1';
 
 // ADR-067: issuing through the API. What the app's forms send by id (the client, the issue point)
 // a system sends as it knows it: the buyer's data, the point's code. These turn one into the
@@ -38,7 +38,8 @@ async function issuePointOf(
   db: Database,
   given: { issuePointId?: string | undefined; issuePoint?: string | undefined },
 ): Promise<string> {
-  const { issuePoints } = await apiKeySummary(ctx, db);
+  // A key's points, or a person's through an assistant (ADR-074).
+  const issuePoints = await usableIssuePoints(ctx, db);
   const found = given.issuePointId
     ? issuePoints.find((point) => point.id === given.issuePointId)
     : given.issuePoint
@@ -48,7 +49,7 @@ async function issuePointOf(
         : undefined;
   if (found) return found.id;
   if (!given.issuePointId && !given.issuePoint)
-    throw new DomainError('ISSUE_POINT_REQUIRED', 'Say which issue point: the key may use several');
+    throw new DomainError('ISSUE_POINT_REQUIRED', 'Say which issue point: several may be used');
   throw new DomainError('ISSUE_POINT_NOT_FOUND', 'No active issue point by that id or code');
 }
 
@@ -90,6 +91,64 @@ async function buyerClient(
   if (existing) return { clientId: existing.id, changes };
   const made = await createClient(ctx, db, buyer);
   return { clientId: made.id, changes };
+}
+
+// What an invoice would be, without issuing it: for an assistant's preview (ADR-074). The
+// issue point and buyer as they'd be found, the lines and totals as the document would compute
+// them. The rules that need the document itself (FR-DOC-9) run when it is issued.
+export async function apiInvoicePreview(
+  ctx: ActorContext,
+  db: Database,
+  raw: unknown,
+): Promise<{ input: z.output<typeof apiInvoiceInput>; preview: Record<string, unknown> }> {
+  const input = apiInvoiceInput.parse(raw);
+  const issuePointId = await issuePointOf(ctx, db, input);
+  const point = (await usableIssuePoints(ctx, db)).find((item) => item.id === issuePointId);
+  const buyer = input.clientId
+    ? await apiClient(ctx, db, input.clientId).then((client) => ({
+        name: client.name,
+        identification: client.identification,
+        known: true,
+      }))
+    : input.buyer
+      ? {
+          name: input.buyer.name,
+          identification: input.buyer.identification,
+          known:
+            (await pageClients(ctx, db, { identification: input.buyer.identification, limit: 1 }))
+              .rows.length > 0,
+        }
+      : { name: 'CONSUMIDOR FINAL', identification: '9999999999999', known: true };
+  const totals = documentTotals(input.lines);
+  const paid = input.payments.reduce((sum, payment) => sum.add(payment.amount), new Dec(0));
+  return {
+    input: { ...input, issuePointId, issuePoint: undefined },
+    preview: {
+      document: 'factura',
+      issuePoint: point?.code ?? null,
+      buyer,
+      lines: input.lines.map((line) => ({
+        code: line.code,
+        name: line.name,
+        quantity: line.quantity,
+        unitPrice: line.unitPrice,
+        discount: line.discount,
+        ivaRateCode: line.ivaRateCode,
+      })),
+      subtotal: totals.subtotal.toFixed(2),
+      discount: totals.discount.toFixed(2),
+      taxes: totals.taxes.map((tax) => ({
+        rateCode: tax.rateCode,
+        percent: tax.percent.toString(),
+        base: tax.base.toFixed(2),
+        value: tax.value.toFixed(2),
+      })),
+      total: totals.total.toFixed(2),
+      payments: input.payments,
+      paymentsMatchTotal: paid.eq(totals.total),
+      environment: ctx.tenantMode === 'TEST' ? 'test' : 'production',
+    },
+  };
 }
 
 export type ApiIssued = { document: ApiDocument; created: boolean };

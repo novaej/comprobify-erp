@@ -184,6 +184,10 @@ export const LOG_EVENTS = {
     levels: ['info'],
     when: 'At 03:30, when it deleted webhook events, their deliveries and tries past their 30 days.',
   },
+  'retention.assistant_confirmations_pruned': {
+    levels: ['info'],
+    when: "At 03:30, when it deleted assistants' previews and confirmations past their 30 days.",
+  },
   'bulk.item_failed': {
     levels: ['info'],
     when: 'One invoice of a batch was refused, with the reason’s code.',

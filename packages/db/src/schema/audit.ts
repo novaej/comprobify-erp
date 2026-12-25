@@ -151,6 +151,8 @@ export const auditEvents = pgTable(
     actorUserId: uuid('actor_user_id').references(() => users.id),
     // The key that acted through the API (ADR-068); never with a person.
     actorApiKeyId: uuid('actor_api_key_id').references(() => apiKeys.id),
+    // The AI assistant a person acted through (ADR-074), by the name it had then; with the person.
+    actorAssistant: text('actor_assistant'),
     action: text('action', { enum: AUDIT_ACTIONS }).notNull(),
     // What it was done to, when that is a user (a member) or another row.
     subjectUserId: uuid('subject_user_id').references(() => users.id),

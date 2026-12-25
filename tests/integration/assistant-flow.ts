@@ -169,6 +169,7 @@ export async function assistantFixture(companyName: string) {
     appUrl,
     resource,
     clock,
+    keyCipher,
     db,
     auth,
     org,

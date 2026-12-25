@@ -18,7 +18,15 @@ export type ActorContext = {
   entitlements: Entitlements;
   standing: AccountStanding;
   clock: Clock;
-} & ({ userId: string; apiKeyId?: never } | { apiKeyId: string; userId?: never });
+} & (
+  | {
+      userId: string;
+      apiKeyId?: never;
+      // The AI assistant the person acts through, by name, for the activity log (ADR-074).
+      assistant?: string;
+    }
+  | { apiKeyId: string; userId?: never; assistant?: never }
+);
 
 // The platform operator, outside any tenant (ADR-010, FR-ADM-1 to FR-ADM-5).
 export type PlatformActor = { userId: string; isSuperAdmin: true; clock: Clock };

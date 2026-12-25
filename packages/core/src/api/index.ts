@@ -32,6 +32,7 @@ export {
   apiDocumentFile,
   apiGuideInput,
   apiInvoiceInput,
+  apiInvoicePreview,
   apiResendDocument,
   apiVoidDocument,
   apiVoidInput,

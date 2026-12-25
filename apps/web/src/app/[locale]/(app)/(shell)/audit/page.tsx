@@ -265,7 +265,12 @@ export default async function AuditPage({
                               name: event.apiKey.name,
                               creator: event.apiKey.createdByName ?? '—',
                             })
-                          : (event.actorName ?? t('system'))}
+                          : event.assistant
+                            ? t('viaAssistant', {
+                                name: event.actorName ?? '—',
+                                assistant: event.assistant,
+                              })
+                            : (event.actorName ?? t('system'))}
                       </span>{' '}
                       {t(`actions.${event.action}`)}
                       {event.subjectName && (
