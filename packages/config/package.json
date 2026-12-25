@@ -7,6 +7,7 @@
   "exports": {
     "./env": "./src/env.ts",
     "./logger": "./src/logger.ts",
+    "./sentry": "./src/sentry.ts",
     "./tsconfig.base.json": "./tsconfig.base.json"
   },
   "scripts": {

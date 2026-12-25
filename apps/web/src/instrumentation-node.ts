@@ -7,7 +7,7 @@ export async function startNode(): Promise<void> {
   try {
     const { env } = await getRuntime();
     if (env.SENTRY_DSN) {
-      Sentry.init(sentryOptions(env.SENTRY_DSN, env.APP_ENV));
+      Sentry.init(sentryOptions(env.SENTRY_DSN, env.APP_ENV, env.SENTRY_RELEASE));
     }
   } catch (error) {
     // Bad env, unsafe role or no database: refuse to serve (NFR-SEC-4).

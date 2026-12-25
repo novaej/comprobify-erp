@@ -5,8 +5,8 @@ import { sentryOptions } from './lib/sentry';
 // every environment; without one, nothing starts. Errors before it answers are not reported.
 void fetch('/api/client-config')
   .then((res) => (res.ok ? res.json() : {}))
-  .then((config: { sentryDsn?: string; environment?: string }) => {
+  .then((config: { sentryDsn?: string; environment?: string; release?: string }) => {
     if (config.sentryDsn)
-      Sentry.init(sentryOptions(config.sentryDsn, config.environment ?? 'unknown'));
+      Sentry.init(sentryOptions(config.sentryDsn, config.environment ?? 'unknown', config.release));
   })
   .catch(() => {});
