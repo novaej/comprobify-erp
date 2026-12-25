@@ -57,7 +57,7 @@ describe('entitlements', () => {
 
   const deps = () => ({
     jobs,
-    appUrl: 'http://app.test',
+    appUrl: 'https://app.test',
     rateLimiter: createRateLimiter(db.identity, () => clock.now()),
   });
   const tokenFor = (email: string) =>

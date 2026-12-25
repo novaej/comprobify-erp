@@ -116,7 +116,7 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     const now = () => clock.now();
     const pruned = await pruneIdentityTables(identityDb, createRateLimiter(identityDb, now), now());
     logger.info(
-      `Pruned ${pruned.sessions} sessions, ${pruned.verifications} tokens, ${pruned.rateLimitHits} rate-limit hits`,
+      `Pruned ${pruned.sessions} sessions, ${pruned.verifications} tokens, ${pruned.oauth} assistant tokens, ${pruned.rateLimitHits} rate-limit hits`,
       { event: 'identity.pruned', jobId: job.id },
     );
   });

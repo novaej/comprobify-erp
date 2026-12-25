@@ -68,7 +68,7 @@ describe('audit log and go-live', () => {
       { email: member.email, role, locale: 'es' },
       {
         jobs,
-        appUrl: 'http://app.test',
+        appUrl: 'https://app.test',
         rateLimiter: createRateLimiter(db.identity, () => clock.now()),
       },
     );
@@ -92,7 +92,7 @@ describe('audit log and go-live', () => {
     auth = createAuth({
       db: db.identity,
       secret: 'integration-test-secret-integration-test-secret',
-      appUrl: 'http://app.test',
+      appUrl: 'https://app.test',
       emails: { verification: () => Promise.resolve(), passwordReset: () => Promise.resolve() },
     });
     owner = (await user()).id;

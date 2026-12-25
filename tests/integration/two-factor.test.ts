@@ -74,7 +74,7 @@ describe('two-factor sign-in', () => {
     auth = createAuth({
       db: db.identity,
       secret: 'integration-test-secret-integration-test-secret',
-      appUrl: 'http://app.test',
+      appUrl: 'https://app.test',
       emails: { verification: () => Promise.resolve(), passwordReset: () => Promise.resolve() },
     });
     identity = createIdentity({

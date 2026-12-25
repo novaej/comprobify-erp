@@ -56,6 +56,9 @@ export const ACCOUNT_AUDIT_ACTIONS = [
   'webhook_endpoint.enabled',
   'webhook_endpoint.disabled',
   'webhook_endpoint.removed',
+  // ADR-070: a member lets an AI assistant act as them on the company, and stops it.
+  'assistant.authorized',
+  'assistant.revoked',
   // The super admin's changes to what a company has (ADR-011).
   'subscription.plan_changed',
   'subscription.billing_changed',

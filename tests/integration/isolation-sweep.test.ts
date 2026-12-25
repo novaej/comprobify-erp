@@ -102,7 +102,7 @@ describe('isolation sweep over every tenant table', () => {
       { email: memberEmail, role: 'SALES', locale: 'es' },
       {
         jobs,
-        appUrl: 'http://app.test',
+        appUrl: 'https://app.test',
         rateLimiter: createRateLimiter(db.identity, () => clock.now()),
       },
     );
@@ -125,7 +125,7 @@ describe('isolation sweep over every tenant table', () => {
       { email: `swp.${randomUUID()}@example.com`, role: 'VIEWER', locale: 'es' },
       {
         jobs,
-        appUrl: 'http://app.test',
+        appUrl: 'https://app.test',
         rateLimiter: createRateLimiter(db.identity, () => clock.now()),
       },
     );
@@ -428,7 +428,7 @@ describe('isolation sweep over every tenant table', () => {
     const auth = createAuth({
       db: db.identity,
       secret: 'integration-test-secret-integration-test-secret',
-      appUrl: 'http://app.test',
+      appUrl: 'https://app.test',
       emails: { verification: () => Promise.resolve(), passwordReset: () => Promise.resolve() },
     });
     orgs.push(await populate(auth), await populate(auth));

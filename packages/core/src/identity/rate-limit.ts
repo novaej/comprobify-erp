@@ -15,6 +15,9 @@ export const RATE_LIMITS = {
   'verification:ip': { limit: 20, windowSeconds: 60 * 60 },
   // Per organization: invitations send email to addresses the inviter chooses.
   'invitation:tenant': { limit: 30, windowSeconds: 60 * 60 },
+  // Open client registration for assistants (ADR-074): generous, since one assistant's servers
+  // register for many people from the same addresses.
+  'oauth-register:ip': { limit: 100, windowSeconds: 60 * 60 },
 } as const;
 
 export type RateLimitVector = keyof typeof RATE_LIMITS;

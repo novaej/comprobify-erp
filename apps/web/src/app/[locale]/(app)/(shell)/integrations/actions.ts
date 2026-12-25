@@ -1,6 +1,11 @@
 'use server';
 
-import { createApiKey, isDomainError, revokeApiKey } from '@comprobify/core';
+import {
+  createApiKey,
+  isDomainError,
+  revokeApiKey,
+  revokeCompanyAssistantGrant,
+} from '@comprobify/core';
 import { revalidatePath } from 'next/cache';
 import { toActionState, type ActionState } from '@/server/actions';
 import { getRuntime } from '@/server/runtime';
@@ -43,6 +48,21 @@ export async function revokeApiKeyAction(_: ActionState, form: FormData): Promis
   const { actor } = await loadShell(locale);
   const { db } = await getRuntime();
   const state = await toActionState(() => revokeApiKey(actor, db, { id: text(form, 'id') }));
+  if (state.done) revalidatePath(`/${locale}/integrations`);
+  return state;
+}
+
+// Any member's assistant on the company, for its owners and admins (ADR-074).
+export async function revokeCompanyAssistantAction(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const locale = localeOf(form);
+  const { actor } = await loadShell(locale);
+  const { db } = await getRuntime();
+  const state = await toActionState(() =>
+    revokeCompanyAssistantGrant(actor, db, { id: text(form, 'id') }),
+  );
   if (state.done) revalidatePath(`/${locale}/integrations`);
   return state;
 }

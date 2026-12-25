@@ -596,6 +596,10 @@
         "enabled": "switched on the webhook",
         "disabled": "switched off the webhook",
         "removed": "removed the webhook"
+      },
+      "assistant": {
+        "authorized": "authorized the assistant",
+        "revoked": "disconnected the assistant"
       }
     },
     "complimentary": "complimentary",
@@ -1241,7 +1245,9 @@
     "emails": "Emails sent",
     "email": "Email",
     "integrations": "Integrations",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "assistantCompany": "Connect an assistant",
+    "assistantConsent": "Authorize an assistant"
   },
   "adminNav": {
     "title": "Administration",
@@ -4569,5 +4575,82 @@
     "WEBHOOK_DELIVERY_NOT_FOUND": "That delivery no longer exists.",
     "WEBHOOK_DELIVERY_PENDING": "That delivery is still being tried.",
     "UNKNOWN": "Something went wrong. Try again."
+  },
+  "assistantAuth": {
+    "company": {
+      "title": "Connect {assistant}",
+      "body": "{assistant} wants to work with Comprobify for you. Choose the company it will work with: it can see and do there what you can, nothing more.",
+      "company": "Company",
+      "test": "{name} · Test environment",
+      "none": "None of your companies has AI assistants in its plan. The company's owner can add it in Plan and payments.",
+      "continue": "Continue",
+      "continuing": "Continuing…"
+    },
+    "consent": {
+      "title": "Authorize {assistant}",
+      "body": "{assistant} will act as you in {company}, with your permissions.",
+      "site": "Assistant's site: {site}",
+      "revoke": "You can disconnect it whenever you like in Connected assistants, in your account.",
+      "test": "This is the company's test environment: what the assistant does there has no tax effect.",
+      "level": "What it may do",
+      "levels": {
+        "read": "Read",
+        "write": "Read and carry out operations"
+      },
+      "levelHints": {
+        "read": "See documents, clients, products, figures, receivables and stock.",
+        "write": "Also issue, void, record payments and adjust stock. Each operation first shows you what it will do and waits for you to confirm it."
+      },
+      "writeUnavailable": "See documents, clients, products, figures, receivables and stock. The company's plan allows reading only.",
+      "authorize": "Authorize",
+      "authorizing": "Authorizing…",
+      "cancel": "Cancel"
+    },
+    "expired": {
+      "title": "This link no longer works",
+      "body": "This authorization has expired or is not valid. Connect Comprobify again from your assistant."
+    },
+    "errors": {
+      "FEATURE_NOT_ENABLED": "This company's plan doesn't include AI assistants.",
+      "NOT_A_MEMBER": "You are no longer a member of this company.",
+      "ASSISTANT_NOT_FOUND": "This assistant is no longer registered. Connect again from your assistant.",
+      "SESSION_EXPIRED": "Your session has ended. Connect again from your assistant.",
+      "UNKNOWN": "It couldn't be completed. Try again from your assistant."
+    }
+  },
+  "assistants": {
+    "mineTitle": "Connected assistants",
+    "mineDescription": "The AI assistants (Claude, ChatGPT and others) you authorized to work as you. Each one on one company. Disconnecting one stops it at its next request.",
+    "companyTitle": "AI assistants",
+    "companyDescription": "The assistants members connected to this company. Each acts as the member who connected it, with their permissions. Disconnecting one stops it at its next request.",
+    "table": {
+      "assistant": "Assistant",
+      "company": "Company",
+      "member": "Connected by",
+      "access": "May",
+      "granted": "Since",
+      "actions": "Actions"
+    },
+    "levels": {
+      "read": "Read",
+      "write": "Read and operate"
+    },
+    "test": "Test environment",
+    "formerCompany": "A company you are no longer a member of",
+    "empty": "No assistant connected",
+    "emptyHint": "Connect Comprobify from your AI assistant: it will ask you to sign in here and choose the company.",
+    "revoke": "Disconnect",
+    "revokeName": "Disconnect {name}",
+    "revokeDialog": {
+      "title": "Disconnect {name}?",
+      "description": "It stops working at its next request. To use it again, connect it again from the assistant."
+    },
+    "revoked": "Assistant disconnected"
+  },
+  "assistantsError": {
+    "ASSISTANT_GRANT_NOT_FOUND": "That assistant was already disconnected.",
+    "SESSION_EXPIRED": "Your session has ended. Sign in again.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "UNKNOWN": "It couldn't be disconnected. Try again."
   }
 }

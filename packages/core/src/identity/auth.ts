@@ -6,6 +6,7 @@ import { twoFactor } from 'better-auth/plugins';
 import bcrypt from 'bcryptjs';
 import type { EmailLocale } from '../email';
 import { SESSION_LIFETIME_SECONDS, TRUSTED_DEVICE_SECONDS } from './session-activity';
+import { mcpResource, oauthPlugins } from './oauth';
 import { forgetTrustedDevices } from './trusted-devices';
 
 export type AuthEmails = {
@@ -18,6 +19,8 @@ export type AuthOptions = {
   db: IdentityDb;
   secret: string;
   appUrl: string;
+  // The MCP server's host when apart from the app's (ADR-071); its address is the tokens' audience.
+  apiUrl?: string | null;
   emails: AuthEmails;
   // nextCookies() from the web app, so core stays framework-free.
   plugins?: BetterAuthPlugin[];
@@ -30,7 +33,7 @@ const localeOf = (user: object): EmailLocale =>
 const isBcrypt = (hash: string) => /^\$2[aby]\$\d{2}\$/.test(hash);
 
 export function createAuth(options: AuthOptions) {
-  const { db, secret, appUrl, emails, plugins = [] } = options;
+  const { db, secret, appUrl, apiUrl, emails, plugins = [] } = options;
   return betterAuth({
     secret,
     baseURL: appUrl,
@@ -43,13 +46,24 @@ export function createAuth(options: AuthOptions) {
         accounts: schema.accounts,
         verifications: schema.verifications,
         twoFactors: schema.twoFactors,
+        // The OAuth provider's (ADR-074); plural keys, as usePlural asks for them.
+        jwkss: schema.jwks,
+        oauthClients: schema.oauthClients,
+        oauthResources: schema.oauthResources,
+        oauthClientResources: schema.oauthClientResources,
+        oauthRefreshTokens: schema.oauthRefreshTokens,
+        oauthAccessTokens: schema.oauthAccessTokens,
+        oauthConsents: schema.oauthConsents,
+        oauthClientAssertions: schema.oauthClientAssertions,
       },
     }),
-    // uuidv7() in the database (PRD section 8). No HTTP routes are mounted,
-    // so Better Auth's own rate limiter would never run.
+    // uuidv7() in the database (PRD section 8). Only the OAuth routes are mounted (ADR-074),
+    // limited by the web's handler, so Better Auth's own rate limiter stays off.
     advanced: { database: { generateId: false }, cookiePrefix: 'comprobify' },
     rateLimit: { enabled: false },
     telemetry: { enabled: false },
+    // The JWT plugin's own token route: the OAuth token endpoint is the only one.
+    disabledPaths: ['/token'],
     user: {
       additionalFields: {
         locale: { type: 'string', required: false, defaultValue: 'es', input: true },
@@ -90,6 +104,7 @@ export function createAuth(options: AuthOptions) {
       additionalFields: {
         lastActivityAt: { type: 'date', required: false, input: false },
         activeTenantId: { type: 'string', required: false, input: false },
+        oauthTenantId: { type: 'string', required: false, input: false },
       },
     },
     databaseHooks: {
@@ -104,6 +119,7 @@ export function createAuth(options: AuthOptions) {
     // server calls too. A device the user asks to remember skips the code (ADR-045).
     plugins: [
       twoFactor({ issuer: 'Comprobify', trustDeviceMaxAge: TRUSTED_DEVICE_SECONDS }),
+      ...oauthPlugins(mcpResource(appUrl, apiUrl)),
       ...plugins,
     ],
   });
