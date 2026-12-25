@@ -18,6 +18,8 @@ const sharedShape = {
   // The source's own ingesting host, from its Configure page: Better Stack has no default address.
   BETTERSTACK_INGESTING_HOST: z.string().trim().min(1).optional(),
   SENTRY_DSN: z.url().optional(),
+  // The commit the image was built from (Dockerfile); empty, so unset, when built without it.
+  SENTRY_RELEASE: z.string().optional(),
 };
 
 const runtimeShape = {

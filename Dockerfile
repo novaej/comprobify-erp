@@ -35,6 +35,9 @@ RUN pnpm --filter @comprobify/web build && rm -rf apps/web/.next/cache
 
 FROM manifests AS runtime
 ENV NODE_ENV=production
+# The commit, so Sentry can tell which release an error came from; empty when built without it.
+ARG SENTRY_RELEASE=""
+ENV SENTRY_RELEASE=$SENTRY_RELEASE
 # Only what web and worker run, with their workspace packages: not the docs site's wrangler or the
 # test packages.
 RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \

@@ -64,10 +64,21 @@ const ALLOWED: readonly (keyof LogFields)[] = [
   'host',
 ];
 
+const text = (value: unknown) => (typeof value === 'string' ? value : undefined);
+
+// An Error, or a copy of one: pg-boss emits its failures as plain objects with the message and
+// stack. Still only these fields, whatever else the object holds.
 function serializeError(err: unknown): Record<string, unknown> {
-  if (!(err instanceof Error)) return { type: typeof err };
-  const code = 'code' in err && typeof err.code === 'string' ? err.code : undefined;
-  return { type: err.name, message: err.message, stack: err.stack, code };
+  if (typeof err !== 'object' || err === null) return { type: typeof err };
+  const fields = err as Record<string, unknown>;
+  const message = text(fields.message);
+  if (!(err instanceof Error) && message === undefined) return { type: typeof err };
+  return {
+    type: err instanceof Error ? err.name : 'Error',
+    message,
+    stack: text(fields.stack),
+    code: text(fields.code),
+  };
 }
 
 // Copies known keys only, so a spread request can't reach the logs (lesson 6).

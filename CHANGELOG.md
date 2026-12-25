@@ -43,6 +43,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 - The API answers a value that isn't a Comprobify key (`Authorization: Bearer hola`) by saying so, instead of "unknown, revoked or expired", which stays for a well-formed key. An issue point named in the body that doesn't exist is now `422`, not `404`: the URL exists, the request is wrong.
 - Turning a document type off for an issue point only hid it from the forms: the API, or anything else not going through them, could still issue it. Issuing now refuses a type that is off, and turning it back on goes on with its numbering.
 
+## [1.3.1] - 2026-12-25
+
+### Fixed
+
+- The worker's job queue errors reached the logs as `err: {"type": "object"}`, with no message: pg-boss emits its failures as plain copies of the error, which the logger didn't read. It now keeps their message, stack and code (such as `EAI_AGAIN` when the database's name briefly fails to resolve), and still nothing else.
+- Sentry kept the query string of outgoing calls in its breadcrumbs, beside the URL (`url.query`). The worker's errors now go through the same scrubber as the web's, and the scrubber drops those fields too.
+- Sentry now names each error's release, the commit the image was built from, so an issue shows which deploy it happened in and whether it came back after a fix.
+
+### Changed
+
+- A hotfix now goes through a release branch made from the tag in production (`release/X.Y`), where CI, E2E included, tests exactly what will ship (`docs/guides/git-flow.md`).
+
 ## [1.3.0] - 2026-12-23
 
 ### Added
