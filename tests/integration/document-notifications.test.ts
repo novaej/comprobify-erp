@@ -23,7 +23,7 @@ import {
   type SendingDeps,
 } from '@comprobify/core';
 import { createTestP12, testRuc } from '@comprobify/core/testing';
-import { and, eq, schema, type Database } from '@comprobify/db';
+import { and, asc, eq, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { appDatabase, appUrl, testLogger } from './helpers';
 
@@ -107,7 +107,9 @@ describe('document notifications', () => {
             eq(schema.notifications.tenantId, org.realTenantId),
             eq(schema.notifications.type, type as 'DOCUMENT_REJECTED'),
           ),
-        ),
+        )
+        // Oldest first: the tests read the newest as the last.
+        .orderBy(asc(schema.notifications.createdAt), asc(schema.notifications.id)),
     );
   const receipts = (notificationId: string) =>
     db.withSystem('test: read receipts', ({ db: tx }) =>
