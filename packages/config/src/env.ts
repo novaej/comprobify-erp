@@ -277,6 +277,9 @@ export const workerEnvSchema = z
     OPERATOR_RUC: operatorRuc,
     CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
     WORKER_DATABASE_CONNECTIONS: connections(4, 9),
+    // ADR-069: a restored copy of real data sets it, so the endpoints it holds are never called.
+    // Deliveries wait in the queue instead of failing; set back to false, they go.
+    WEBHOOKS_DISABLED: flag.default(false),
     ...payphoneShape,
   })
   .superRefine((env, ctx) => {

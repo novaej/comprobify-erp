@@ -66,7 +66,8 @@ type NavItem = {
   // Core still enforces both; these only hide the link (FR-ROLE-3, FR-PLAN-4).
   // Any one of them is enough.
   permission: string | string[] | null;
-  feature?: string;
+  // Any of them shows the item, as with permissions.
+  feature?: string | string[];
 };
 
 // Modules add their entries as they arrive.
@@ -198,8 +199,9 @@ const NAV_ITEMS: NavItem[] = [
     icon: KeyRound,
     labelKey: 'integrations',
     group: 'manage',
-    permission: 'api_keys.manage',
-    feature: 'API_KEYS',
+    // Keys and webhooks come in the same module (ADR-068, ADR-069).
+    permission: ['api_keys.manage', 'webhooks.manage'],
+    feature: ['API_KEYS', 'WEBHOOKS'],
   },
   {
     href: '/plan',
@@ -280,7 +282,7 @@ export function Nav({
     (item) =>
       (!item.permission ||
         [item.permission].flat().some((permission) => permissions.includes(permission))) &&
-      (!item.feature || features.includes(item.feature)),
+      (!item.feature || [item.feature].flat().some((feature) => features.includes(feature))),
   );
   const themeLabels = { toLight: tTheme('toLight'), toDark: tTheme('toDark') };
 

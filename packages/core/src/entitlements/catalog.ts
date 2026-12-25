@@ -165,6 +165,7 @@ const apiPlan = (documents: number, es: string, en: string): PlanSeed => ({
     MAX_ISSUE_POINTS_PER_BRANCH: 5,
     API_KEYS_MAX: 5,
     API_RATE_LIMIT: 120,
+    WEBHOOK_ENDPOINTS_MAX: 5,
   },
 });
 

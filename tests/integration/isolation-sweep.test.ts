@@ -354,6 +354,41 @@ describe('isolation sweep over every tenant table', () => {
           .insert(schema.apiIdempotency)
           .values({ tenantId, key: 'k-1', requestHash: 'c'.repeat(64), status: 200, body: {} });
       });
+      // A webhook endpoint, an event sent to it and the try that delivered it (ADR-069).
+      await db.withSystem('test: make a webhook endpoint', async ({ db: tx }) => {
+        const [endpoint] = await tx
+          .insert(schema.webhookEndpoints)
+          .values({
+            tenantId,
+            url: 'https://erp.example.com/hooks',
+            events: ['document.authorized'],
+            secret: 'v2:00000000:00:00:00',
+            createdBy: owner,
+          })
+          .returning({ id: schema.webhookEndpoints.id });
+        const [event] = await tx
+          .insert(schema.webhookEvents)
+          .values({ tenantId, type: 'document.authorized', payload: {} })
+          .returning({ id: schema.webhookEvents.id });
+        const [delivery] = await tx
+          .insert(schema.webhookDeliveries)
+          .values({
+            tenantId,
+            eventId: event!.id,
+            endpointId: endpoint!.id,
+            status: 'DELIVERED',
+            attempts: 1,
+          })
+          .returning({ id: schema.webhookDeliveries.id });
+        await tx.insert(schema.webhookAttempts).values({
+          tenantId,
+          deliveryId: delivery!.id,
+          attempt: 1,
+          outcome: 'DELIVERED',
+          httpStatus: 200,
+          durationMs: 40,
+        });
+      });
       // A batch with an item that made an invoice, and one still waiting (FR-BULK-1).
       await db.withSystem('test: start a batch', async ({ db: tx, executeSql }) => {
         const { rows } = await executeSql<{ id: string }>(
@@ -471,6 +506,10 @@ describe('isolation sweep over every tenant table', () => {
         'tenant_feature_overrides',
         'tenant_logos',
         'warehouses',
+        'webhook_attempts',
+        'webhook_deliveries',
+        'webhook_endpoints',
+        'webhook_events',
       ]),
     );
   });

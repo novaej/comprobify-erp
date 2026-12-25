@@ -95,6 +95,8 @@ export const NOTIFICATIONS: Record<NotificationType, NotificationSpec> = {
   PRICE_RISE: { ...warning('priceRise', 'billing.manage', '/plan'), mandatory: true },
   PLAN_CONTENT_LEAVING: warning('planContentLeaving', 'billing.manage', '/plan'),
   PLAN_LIMIT_LOWERING: warning('planLimitLowering', 'billing.manage', '/plan'),
+  // ADR-069: an endpoint off after three days of failures; its events wait to be sent again.
+  WEBHOOK_DISABLED: warning('webhookDisabled', 'webhooks.manage', '/integrations'),
 };
 
 export type Catalogue = Record<NotificationType, NotificationSpec>;

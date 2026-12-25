@@ -17,6 +17,7 @@ import { completeBatches, feedBatches, processItem } from './bulk';
 import { loadCopy, pruneEmailLog, sendEmailHandler, type EmailProvider } from './email';
 import { pruneApiIdempotency } from './api';
 import { pruneApiUsage } from './tenancy';
+import { deliverWebhook, pruneWebhooks, type WebhookClient } from './webhooks';
 import { createRateLimiter, pruneIdentityTables } from './identity';
 import { verifyStockLevels } from './inventory';
 import { heartbeatHandler, type Jobs } from './jobs';
@@ -46,6 +47,8 @@ export type HandlerDeps = {
   billing: { appUrl: string };
   // Null when Payphone isn't set up: the sweep has nothing to ask (ADR-033).
   payphone: PayphoneGateway | null;
+  // ADR-069. Disabled on a restored copy of real data: the queue isn't worked, so deliveries wait.
+  webhooks: { client: WebhookClient; disabled: boolean };
 };
 
 // Every job handler the worker runs.
@@ -89,7 +92,26 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     await pruneEmailLog({ db: deps.db, clock, logger });
     await pruneApiUsage({ db: deps.db, clock, logger });
     await pruneApiIdempotency({ db: deps.db, clock, logger });
+    await pruneWebhooks({ db: deps.db, clock, logger });
   });
+  if (deps.webhooks.disabled)
+    logger.warn('Webhooks are disabled: deliveries wait in the queue', {
+      event: 'webhooks.disabled',
+    });
+  else
+    await jobs.work('webhooks.deliver', (job) =>
+      deliverWebhook(
+        {
+          db: deps.db,
+          jobs,
+          client: deps.webhooks.client,
+          keyCipher: deps.keyCipher,
+          clock,
+          logger,
+        },
+        job.data,
+      ),
+    );
   await jobs.work('identity.prune', async (job) => {
     const now = () => clock.now();
     const pruned = await pruneIdentityTables(identityDb, createRateLimiter(identityDb, now), now());

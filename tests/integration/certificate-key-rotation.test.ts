@@ -78,6 +78,7 @@ describe('certificate key rotation', () => {
       total: 2,
       reencrypted: 2,
       byKey: { [createKeyCipher(oldKey).currentKeyId]: 2 },
+      webhookSecrets: 0,
     });
     // The new key alone now reads them, in the company and its test copy.
     const onlyNew = createKeyCipher(newKey);

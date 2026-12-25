@@ -1,6 +1,6 @@
 # Rotating the certificate key
 
-`CERT_ENCRYPTION_KEY` encrypts each company's stored certificate private key (PRD 9.3). This is how to change it, on staging or production, with no moment where a certificate can't be read and so no invoice that can't be signed. The decisions are in [ADR-052](../adr/052-certificate-key-rotation.md).
+`CERT_ENCRYPTION_KEY` encrypts each company's stored certificate private key (PRD 9.3), and its webhooks' signing secrets, the current and the previous one (ADR-069). This is how to change it, on staging or production, with no moment where a certificate can't be read and so no invoice that can't be signed. The decisions are in [ADR-052](../adr/052-certificate-key-rotation.md).
 
 **When:** if the key may have leaked (a `RUNTIME_ENV` copied somewhere it shouldn't be, a person with access leaving), and otherwise once a year.
 
@@ -37,7 +37,7 @@ docker compose run --rm worker node --import tsx src/rotate-cert-key.ts         
 docker compose run --rm worker node --import tsx src/rotate-cert-key.ts --commit
 ```
 
-- **The dry run** lists the stored keys by the key that wrote them and says how many would be re-encrypted, after opening every one. Nothing is written.
+- **The dry run** lists the stored keys, certificate keys and webhook secrets, by the key that wrote them and says how many would be re-encrypted, after opening every one. Nothing is written.
 - **The commit** rewrites them under the new key, in one transaction: all or none.
 - **Run it again:** it must say `Nothing to re-encrypt`.
 

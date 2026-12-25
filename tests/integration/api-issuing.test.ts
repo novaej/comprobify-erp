@@ -341,7 +341,7 @@ describe('issuing through the API', () => {
     const voidSri = createSriClient({
       transport: createMockSri({ unknownKeys: 'VOIDED' }).transport,
     });
-    expect(await apiVoidDocument(ctx, db, note.id, {}, { sri: voidSri })).toMatchObject({
+    expect(await apiVoidDocument(ctx, db, note.id, {}, { sri: voidSri, jobs })).toMatchObject({
       status: 'VOIDED',
     });
     const { rows } = await sql<{ details: Record<string, unknown> }>(
@@ -434,7 +434,7 @@ describe('issuing through the API', () => {
     const voiding = () =>
       withIdempotency(ctx, db, refusedKey, { route: 'void', body: {} }, async () => ({
         status: 200,
-        body: await apiVoidDocument(ctx, db, theirs, {}, { sri: sending.sri }),
+        body: await apiVoidDocument(ctx, db, theirs, {}, { sri: sending.sri, jobs }),
       }));
     await expect(voiding()).rejects.toMatchObject({ code: 'NOT_FOUND' });
     expect(await voiding()).toMatchObject({
@@ -466,7 +466,9 @@ describe('issuing through the API', () => {
     ).then(({ rows }) => rows);
     const ref = theirs?.id ?? randomUUID();
     await expect(apiDocumentFile(ctx, db, ref, 'xml')).rejects.toMatchObject({ code: 'NOT_FOUND' });
-    await expect(apiVoidDocument(ctx, db, ref, {}, { sri: sending.sri })).rejects.toMatchObject({
+    await expect(
+      apiVoidDocument(ctx, db, ref, {}, { sri: sending.sri, jobs }),
+    ).rejects.toMatchObject({
       code: 'NOT_FOUND',
     });
   });

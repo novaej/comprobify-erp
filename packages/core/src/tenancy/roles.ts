@@ -37,6 +37,8 @@ export const PERMISSIONS = [
   'emails.read',
   // Keys for the public API (ADR-068).
   'api_keys.manage',
+  // Where the company's webhooks go, and their secrets (ADR-069).
+  'webhooks.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

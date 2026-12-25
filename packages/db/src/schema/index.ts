@@ -17,3 +17,4 @@ export * from './receivables';
 export * from './sales';
 export * from './sri';
 export * from './tenancy';
+export * from './webhooks';

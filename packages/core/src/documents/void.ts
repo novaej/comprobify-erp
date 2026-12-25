@@ -13,6 +13,8 @@ import { recordExchange } from './exchanges';
 import { documentNumber } from './number';
 import { locked, transition } from './sending';
 import { stockOnVoided } from './stock';
+import type { WebhookJobs } from '../webhooks';
+import { documentWebhook } from './webhooks';
 
 // FR-DOC-8: SRI has no service to void; the company voids on SRI's portal, and the
 // document is marked VOIDED here once Consulta de validez says so.
@@ -35,7 +37,7 @@ export async function voidDocument(
   db: Database,
   documentId: string,
   raw: VoidInput,
-  deps: { sri: Pick<SriClient, 'validity'> },
+  deps: { sri: Pick<SriClient, 'validity'>; jobs: WebhookJobs },
 ): Promise<{ status: 'VOIDED'; attested: boolean }> {
   requirePermission(ctx, 'documents.void');
   requireFeature(ctx, 'DOCUMENT_VOID');
@@ -112,6 +114,7 @@ export async function voidDocument(
       },
     );
     await stockOnVoided(tx, voided, ctx.userId ?? null);
+    await documentWebhook(deps.jobs, tx, voided, 'document.voided', ctx.clock.now());
     await recordAudit(tx.db, {
       tenantId: ctx.tenantId,
       ...auditActor(ctx),

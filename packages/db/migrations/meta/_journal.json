@@ -610,6 +610,20 @@
       "when": 1798113667287,
       "tag": "0086_api_issuing",
       "breakpoints": true
+    },
+    {
+      "idx": 87,
+      "version": "7",
+      "when": 1798132438877,
+      "tag": "0087_webhooks",
+      "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1798136417439,
+      "tag": "0088_webhook_notice",
+      "breakpoints": true
     }
   ]
 }

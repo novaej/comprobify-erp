@@ -391,7 +391,7 @@ describe('invoices and credit notes move stock', () => {
 
     // Voided at SRI: the return goes back out.
     mock.void(note.accessKey);
-    await voidDocument(await owner(), db, note.id, {}, { sri: deps.sri });
+    await voidDocument(await owner(), db, note.id, {}, { sri: deps.sri, jobs: deps.jobs });
     // Out at the average, 2.60.
     expect(await level(coffee)).toMatchObject({ onHand: '8.000000', value: '20.800000' });
     expect((await movements(coffee)).at(-1)).toMatchObject({
@@ -410,7 +410,7 @@ describe('invoices and credit notes move stock', () => {
     expect((await creditBalance(await owner(), db, origin.id)).canReturnStock).toBe(true);
 
     mock.void(origin.accessKey);
-    await voidDocument(await owner(), db, origin.id, {}, { sri: deps.sri });
+    await voidDocument(await owner(), db, origin.id, {}, { sri: deps.sri, jobs: deps.jobs });
     expect(await level(coffee)).toEqual({
       onHand: '10.000000',
       reserved: '0.000000',

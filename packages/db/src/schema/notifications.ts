@@ -48,6 +48,8 @@ export const NOTIFICATION_TYPES = [
   'PRICE_RISE',
   'PLAN_CONTENT_LEAVING',
   'PLAN_LIMIT_LOWERING',
+  // An endpoint switched off after three days of failed deliveries (ADR-069).
+  'WEBHOOK_DISABLED',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 

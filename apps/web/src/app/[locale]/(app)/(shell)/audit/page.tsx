@@ -87,6 +87,8 @@ export default async function AuditPage({
     if (typeof details.feature === 'string') return details.feature;
     if (typeof details.monthlyPrice === 'string') return formatMoney(details.monthlyPrice, locale);
     if ('monthlyPrice' in details) return '—';
+    // A webhook endpoint: its description, or its host (ADR-069).
+    if (typeof details.label === 'string') return details.label;
     return '';
   };
 

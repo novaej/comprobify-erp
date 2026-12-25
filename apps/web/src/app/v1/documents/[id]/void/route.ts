@@ -16,7 +16,10 @@ export const POST = apiPost<{ id: string }>(
       { route: `${ROUTE} ${params.id}`, body },
       async () => ({
         status: 200,
-        body: await apiVoidDocument(ctx, db, params.id, body, { sri: runtime.sri }),
+        body: await apiVoidDocument(ctx, db, params.id, body, {
+          sri: runtime.sri,
+          jobs: runtime.jobs,
+        }),
       }),
     );
     return reply(

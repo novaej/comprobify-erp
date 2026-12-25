@@ -43,6 +43,7 @@ export const EMAIL_TEMPLATES = [
   'planLimitLowering',
   'paymentReported',
   'cardPaymentApplied',
+  'webhookDisabled',
 ] as const;
 export type EmailTemplateKey = (typeof EMAIL_TEMPLATES)[number];
 

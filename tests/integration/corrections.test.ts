@@ -329,12 +329,12 @@ describe('correcting, re-issuing by hand and voiding', () => {
     const actor = await owner();
     const sri = createSriClient({ transport: mock.transport });
     const document = await authorized(clientId);
-    await expect(voidDocument(actor, db, document.id, {}, { sri })).rejects.toMatchObject({
+    await expect(voidDocument(actor, db, document.id, {}, { sri, jobs })).rejects.toMatchObject({
       code: 'NOT_VOIDED_AT_SRI',
       details: { deadline: '2026-12-07' },
     });
     mock.void(document.accessKey);
-    await expect(voidDocument(actor, db, document.id, {}, { sri })).resolves.toEqual({
+    await expect(voidDocument(actor, db, document.id, {}, { sri, jobs })).resolves.toEqual({
       status: 'VOIDED',
       attested: false,
     });
@@ -350,25 +350,25 @@ describe('correcting, re-issuing by hand and voiding', () => {
     expect(voided!.details).toMatchObject({ label: document.number, attested: false });
 
     const consumer = await authorized(null);
-    await expect(voidDocument(actor, db, consumer.id, {}, { sri })).rejects.toMatchObject({
+    await expect(voidDocument(actor, db, consumer.id, {}, { sri, jobs })).rejects.toMatchObject({
       code: 'VOID_CONSUMER_FINAL',
     });
 
     const down = await authorized(clientId);
     mock.queue('validity', { kind: 'transport' }, { kind: 'transport' });
-    await expect(voidDocument(actor, db, down.id, {}, { sri })).rejects.toMatchObject({
+    await expect(voidDocument(actor, db, down.id, {}, { sri, jobs })).rejects.toMatchObject({
       code: 'SRI_UNAVAILABLE',
       details: { canAttest: true },
     });
     await expect(
-      voidDocument(actor, db, down.id, { attestedVoidedAtSri: true }, { sri }),
+      voidDocument(actor, db, down.id, { attestedVoidedAtSri: true }, { sri, jobs }),
     ).resolves.toEqual({ status: 'VOIDED', attested: true });
     expect((await lastEvent(down)).details).toMatchObject({ attested: true });
 
     // Older than SRI checks: it can't confirm either way, so the attestation is offered.
     const old = await authorized(clientId);
     mock.queue('validity', { kind: 'outOfRange' });
-    await expect(voidDocument(actor, db, old.id, {}, { sri })).rejects.toMatchObject({
+    await expect(voidDocument(actor, db, old.id, {}, { sri, jobs })).rejects.toMatchObject({
       code: 'SRI_UNAVAILABLE',
       details: { canAttest: true, reason: 'OUT_OF_RANGE' },
     });

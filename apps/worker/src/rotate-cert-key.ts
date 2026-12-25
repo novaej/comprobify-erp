@@ -1,4 +1,5 @@
-// Operator only (ADR-052): re-encrypt every stored certificate key under CERT_ENCRYPTION_KEY, reading
+// Operator only (ADR-052): re-encrypt every stored certificate key, and every webhook secret
+// (ADR-069), under CERT_ENCRYPTION_KEY, reading
 // the ones still under CERT_ENCRYPTION_KEY_PREVIOUS. A dry run unless --commit; a second run finds
 // nothing to do. docs/guides/certificate-key-rotation.md is the procedure.
 // Usage: pnpm rotate:cert-key [--commit]
@@ -18,7 +19,9 @@ try {
   await db.assertSafeConnection();
   const report = await rotateCertificateKeys(db, keyCipher, { commit: values.commit });
   console.log(`Current key: ${keyCipher.currentKeyId}`);
-  console.log(`Stored certificate keys: ${report.total}`);
+  console.log(
+    `Stored keys: ${report.total} (certificate keys ${report.total - report.webhookSecrets}, webhook secrets ${report.webhookSecrets})`,
+  );
   for (const [id, count] of Object.entries(report.byKey))
     console.log(
       `  ${id === keyCipher.currentKeyId ? `${id} (current)` : id === 'v1' ? 'v1 (before key ids)' : id}: ${count}`,

@@ -90,6 +90,11 @@ export {
   TENANT_MODES,
   TENANT_STATUSES,
   SUSPENSION_REASONS,
+  WEBHOOK_ATTEMPT_OUTCOMES,
+  WEBHOOK_DELIVERY_STATUSES,
+  WEBHOOK_DISABLED_REASONS,
+  WEBHOOK_EVENT_TYPES,
+  WEBHOOK_TEST_EVENT,
 } from './schema';
 export type {
   AuditCategory,
@@ -119,6 +124,11 @@ export type {
   PurchaseOrderStatus,
   SaleOrderStatus,
   SubscriptionStatus,
+  StoredWebhookEventType,
+  WebhookAttemptOutcome,
+  WebhookDeliveryStatus,
+  WebhookDisabledReason,
+  WebhookEventType,
 } from './schema';
 // Re-exported so callers share this package's drizzle-orm instance and types.
 export {

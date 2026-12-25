@@ -588,6 +588,14 @@
       "api_key": {
         "created": "created the API key",
         "revoked": "revoked the API key"
+      },
+      "webhook_endpoint": {
+        "created": "created the webhook",
+        "updated": "changed the webhook",
+        "secret_rotated": "rotated the secret of the webhook",
+        "enabled": "switched on the webhook",
+        "disabled": "switched off the webhook",
+        "removed": "removed the webhook"
       }
     },
     "complimentary": "complimentary",
@@ -1232,7 +1240,8 @@
     "adminExchanges": "SRI answers",
     "emails": "Emails sent",
     "email": "Email",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "webhook": "Webhook"
   },
   "adminNav": {
     "title": "Administration",
@@ -3571,6 +3580,11 @@
         "title": "A limit of your plan is going down",
         "body": "From {date}, your plan allows {count} {name}."
       },
+      "WEBHOOK_DISABLED": {
+        "label": "Webhook switched off",
+        "title": "We switched off a webhook",
+        "body": "The webhook {name} did not answer for three days. Check it and switch it on again in Integraciones."
+      },
       "PAYMENT_REPORTED": {
         "label": "Payment reported",
         "title": "A payment is waiting for review",
@@ -3701,6 +3715,10 @@
       "planLimitLowering": {
         "name": "Limit going down",
         "use": "When a plan limit goes down, with a date."
+      },
+      "webhookDisabled": {
+        "name": "Webhook switched off",
+        "use": "When a webhook is switched off after three days without an answer."
       },
       "paymentReported": {
         "name": "Payment reported (operator)",
@@ -4332,7 +4350,9 @@
   },
   "integrations": {
     "title": "Integrations",
-    "description": "Keys that let your other systems use Comprobify's API. What is done with a key counts as done by the company.",
+    "description": "Connect your other systems to Comprobify: keys to use its API, and webhooks that tell them what happens.",
+    "keysTitle": "API keys",
+    "keysDescription": "Whatever is done with a key counts as done by the company.",
     "modeTest": "You are in Test: these keys (cpk_test_…) only act on the test copy. Production keys are made in Production.",
     "modeLive": "You are in Production: these keys (cpk_live_…) issue documents with tax validity. To try things out, make a key in Test.",
     "usage": "{used} of {limit} active keys",
@@ -4397,7 +4417,133 @@
     "newKeyLabel": "Your key",
     "copy": "Copy",
     "copied": "Key copied.",
-    "newKeyDone": "I saved it"
+    "newKeyDone": "I saved it",
+    "webhooks": {
+      "title": "Webhooks",
+      "description": "Comprobify tells your system, at an address of its own, when a document changes. Each notice is signed so it can check it comes from us.",
+      "modeTest": "In Test, webhooks receive only the test copy's events.",
+      "modeLive": "In Production, webhooks receive the events of your real documents.",
+      "usage": "{used} of {limit} webhooks",
+      "usageUnlimited": "{used} webhooks",
+      "create": "New webhook",
+      "createSubmit": "Create webhook",
+      "edit": "Edit",
+      "save": "Save",
+      "saved": "Webhook saved.",
+      "cancel": "Cancel",
+      "formDescription": "The address must be HTTPS and public. Choose which events to receive.",
+      "url": "Address (URL)",
+      "urlHint": "Where your system receives the notices, for example https://my-erp.com/webhooks/comprobify.",
+      "descriptionLabel": "Description",
+      "descriptionHint": "Optional. To recognise it, for example \"Warehouse ERP\".",
+      "eventsLabel": "Events",
+      "allEvents": "All events",
+      "events": {
+        "document_authorized": "Document authorized",
+        "document_not_authorized": "Document not authorized",
+        "document_returned": "Document returned by SRI",
+        "document_voided": "Document voided",
+        "document_reissued": "Document reissued",
+        "document_email_delivered": "Document email delivered",
+        "document_email_bounced": "Document email bounced",
+        "batch_completed": "Invoicing batch finished"
+      },
+      "testEvent": "Test event",
+      "empty": "No webhooks yet",
+      "emptyHint": "Create one so your system knows at once when a document is authorized.",
+      "table": {
+        "endpoint": "Webhook",
+        "events": "Events",
+        "status": "Status",
+        "open": "Open the webhook {name}"
+      },
+      "createdBy": "Created by {name} on {date}",
+      "status": {
+        "ACTIVE": "Active",
+        "MANUAL": "Switched off",
+        "FAILING": "Switched off for failures"
+      },
+      "statusHelp": {
+        "ACTIVE": "It receives the events you chose.",
+        "MANUAL": "Switched off: it receives no events until you switch it on.",
+        "FAILING": "We switched it off because it did not answer for three days. Check your system and switch it on again."
+      },
+      "failingSince": "Failing since {date}",
+      "createdTitle": "Webhook created",
+      "createdDescription": "Keep this secret in your system: it checks each notice's signature with it.",
+      "rotatedTitle": "New secret",
+      "rotatedDescription": "Change it in your system. For 24 hours we sign with both the new and the old one, so no notice is lost.",
+      "secretWarning": "You won't see it again. If you lose it, change the secret.",
+      "secretLabel": "Signing secret",
+      "secretHint": "We sign the Standard Webhooks way: headers webhook-id, webhook-timestamp and webhook-signature.",
+      "secretDone": "I saved it",
+      "copy": "Copy",
+      "copied": "Secret copied.",
+      "back": "Integrations",
+      "summary": "Summary",
+      "createdLabel": "Created",
+      "failingLabel": "Failing since",
+      "previousSecretLabel": "The old secret signs until",
+      "sendTest": "Send test",
+      "testSent": "We sent a test event. It will show in the deliveries.",
+      "testNeedsActive": "Switch the webhook on to send it a test.",
+      "rotate": "Change secret",
+      "rotateDialog": {
+        "title": "Change the secret?",
+        "description": "We'll show you a new one. The current one keeps signing for 24 more hours, so you have time to change it in your system."
+      },
+      "switchOff": "Switch off",
+      "switchOn": "Switch on",
+      "switchedOff": "Webhook switched off.",
+      "switchedOn": "Webhook switched on.",
+      "switchOffDialog": {
+        "title": "Switch this webhook off?",
+        "description": "It stops receiving events, and pending deliveries are cancelled. You can switch it on again at any time."
+      },
+      "switchOnDialog": {
+        "title": "Switch this webhook on?",
+        "description": "It receives the events you chose from now on. Those from while it was off are not sent."
+      },
+      "remove": "Remove",
+      "removed": "Webhook removed.",
+      "removeDialog": {
+        "title": "Remove this webhook?",
+        "description": "It stops receiving events and leaves the list. This can't be undone."
+      },
+      "deliveries": {
+        "title": "Deliveries",
+        "description": "Each event sent to this webhook. If your system doesn't answer with a 2xx, we try up to {attempts} times over a day. They are kept {days} days.",
+        "empty": "No deliveries yet",
+        "emptyHint": "Send a test to see how it reaches your system.",
+        "event": "Event",
+        "status": "Status",
+        "attempts": "Tries",
+        "date": "Date",
+        "actions": "Actions",
+        "pagination": "Delivery pages",
+        "statuses": {
+          "PENDING": "Sending",
+          "DELIVERED": "Delivered",
+          "FAILED": "Failed",
+          "CANCELLED": "Cancelled"
+        },
+        "outcomes": {
+          "DELIVERED": "Answered fine",
+          "HTTP_ERROR": "Answered with an error",
+          "TIMEOUT": "Didn't answer in time",
+          "NETWORK_ERROR": "Couldn't connect",
+          "ADDRESS_REFUSED": "Address not allowed"
+        },
+        "next": "Next try: {date}",
+        "resend": "Resend",
+        "resendEvent": "Resend {event}",
+        "resent": "We'll send it again.",
+        "resendDialog": {
+          "title": "Resend this event?",
+          "description": "It goes with the same id, so your system can drop it if it already has it."
+        }
+      }
+    }
   },
   "integrationsError": {
     "API_KEY_SCOPE_NOT_ALLOWED": "You cannot give a key permissions you do not have.",
@@ -4406,12 +4552,22 @@
     "API_KEY_NOT_FOUND": "That key is no longer active.",
     "ISSUE_POINT_NOT_FOUND": "One of the issue points no longer exists.",
     "ISSUE_POINT_FORBIDDEN": "You can only choose your own issue points.",
-    "LIMIT_REACHED": "You've reached your plan's limit of active keys. Revoke one to make another.",
-    "FEATURE_NOT_ENABLED": "Your plan does not include the API.",
+    "LIMIT_REACHED": "You reached the most your plan allows.",
+    "FEATURE_NOT_ENABLED": "Your plan doesn't include this.",
     "FORBIDDEN": "You do not have permission to do this.",
     "ACCOUNT_SUSPENDED": "The company is suspended.",
     "ACCOUNT_PAST_DUE": "Pay the renewal to keep working.",
     "INVALID_INPUT": "Check what you entered.",
+    "WEBHOOK_URL_INVALID": "That address isn't valid.",
+    "WEBHOOK_URL_HTTPS_ONLY": "The address must start with https://.",
+    "WEBHOOK_URL_PORT": "Use HTTPS's standard port (443).",
+    "WEBHOOK_URL_CREDENTIALS": "The address can't carry a user or password.",
+    "WEBHOOK_URL_PRIVATE_HOST": "The address must be public on the internet, not on an internal network.",
+    "WEBHOOK_URL_FRAGMENT": "Remove what comes after # in the address.",
+    "WEBHOOK_ENDPOINT_NOT_FOUND": "That webhook no longer exists.",
+    "WEBHOOK_ENDPOINT_INACTIVE": "Switch the webhook on to send it events.",
+    "WEBHOOK_DELIVERY_NOT_FOUND": "That delivery no longer exists.",
+    "WEBHOOK_DELIVERY_PENDING": "That delivery is still being tried.",
     "UNKNOWN": "Something went wrong. Try again."
   }
 }

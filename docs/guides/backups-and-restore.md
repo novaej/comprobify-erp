@@ -24,6 +24,7 @@ A restored copy holds real companies, buyers' emails and certificates. Before it
 | `APP_ENV=staging` | Never `production`: SRI's ambiente is then always test (FR-ONB-6) |
 | `EMAIL_REDIRECT_TO=<your address>`, or `EMAIL_PROVIDER=none` | Every email goes to you, marked `[REDIRIGIDO]`, instead of to buyers and members (ADR-015) |
 | `PAYPHONE_TOKEN` and `PAYPHONE_STORE_ID` unset | No card can be charged (ADR-033) |
+| `WEBHOOKS_DISABLED=true` | No company's webhook endpoint is called; deliveries wait in the queue (ADR-069, ADR-073) |
 | `SRI_MOCK_MODE=true` | The companies' certificates never reach SRI, not even its test service |
 
 The worker's schedules still run on the copy: renewals open payments and the emails go to you. Nothing is charged.

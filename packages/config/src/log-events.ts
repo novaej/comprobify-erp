@@ -60,6 +60,20 @@ export const LOG_EVENTS = {
     levels: ['info', 'error'],
     when: 'A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side.',
   },
+
+  // Outbound webhooks (ADR-069)
+  'webhook.delivery': {
+    levels: ['info', 'warn'],
+    when: 'Each try to send an event to a company’s endpoint: how it ended, the HTTP status, duration, host and company, never the path, query or body; `warn` when it failed.',
+  },
+  'webhooks.disabled': {
+    levels: ['warn'],
+    when: 'The worker started with `WEBHOOKS_DISABLED`: nothing is sent, and deliveries wait in the queue.',
+  },
+  'webhook.endpoint_disabled': {
+    levels: ['warn'],
+    when: 'An endpoint switched off after three days of failed deliveries; its company is told.',
+  },
   // Jobs
   'jobs.heartbeat': {
     levels: ['info'],
@@ -160,6 +174,10 @@ export const LOG_EVENTS = {
   'retention.api_idempotency_pruned': {
     levels: ['info'],
     when: 'At 03:30, when it deleted the API’s stored answers past their 24 hours.',
+  },
+  'retention.webhooks_pruned': {
+    levels: ['info'],
+    when: 'At 03:30, when it deleted webhook events, their deliveries and tries past their 30 days.',
   },
   'bulk.item_failed': {
     levels: ['info'],

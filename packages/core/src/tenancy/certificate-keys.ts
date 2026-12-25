@@ -3,13 +3,16 @@ import type { KeyCipher } from '../certificates';
 
 // ADR-052, PRD 9.3: after CERT_ENCRYPTION_KEY changes (with the old one as
 // CERT_ENCRYPTION_KEY_PREVIOUS), every stored certificate key is written again under the new one,
-// in every company and test copy, active or not. One transaction: all or none. Running it again
-// changes nothing.
+// in every company and test copy, active or not, and so is every webhook secret, which the same
+// key encrypts (ADR-069). One transaction: all or none. Running it again changes nothing.
 export type CertificateKeyReport = {
+  // Every encrypted value: certificate keys and webhook secrets.
   total: number;
   reencrypted: number;
   // How many each key id held before, `v1` for values from before key ids.
   byKey: Record<string, number>;
+  // Of the total, the webhook endpoints' secrets, current and previous.
+  webhookSecrets: number;
 };
 
 export async function rotateCertificateKeys(
@@ -29,20 +32,50 @@ export async function rotateCertificateKeys(
         .for('update');
       const byKey: Record<string, number> = {};
       let reencrypted = 0;
-      for (const row of rows) {
-        const id = keyCipher.keyIdOf(row.stored) ?? 'v1';
+      // The new value, or null when it is already under the current key. Throws when no
+      // configured key opens it, which rolls the whole run back.
+      const rewrite = (stored: string): string | null => {
+        const id = keyCipher.keyIdOf(stored) ?? 'v1';
         byKey[id] = (byKey[id] ?? 0) + 1;
-        if (keyCipher.isCurrent(row.stored)) continue;
-        // Throws when no configured key opens it, which rolls the whole run back.
-        const plaintext = keyCipher.decrypt(row.stored);
-        if (options.commit)
+        if (keyCipher.isCurrent(stored)) return null;
+        reencrypted += 1;
+        return keyCipher.encrypt(keyCipher.decrypt(stored));
+      };
+      for (const row of rows) {
+        const next = rewrite(row.stored);
+        if (next && options.commit)
           await tx
             .update(certificates)
-            .set({ encryptedPrivateKey: keyCipher.encrypt(plaintext) })
+            .set({ encryptedPrivateKey: next })
             .where(eq(certificates.id, row.id));
-        reencrypted += 1;
       }
-      return { total: rows.length, reencrypted, byKey };
+      const { webhookEndpoints } = schema;
+      const endpoints = await tx
+        .select({
+          id: webhookEndpoints.id,
+          secret: webhookEndpoints.secret,
+          previous: webhookEndpoints.previousSecret,
+        })
+        .from(webhookEndpoints)
+        .where(
+          options.tenantIds ? inArray(webhookEndpoints.tenantId, options.tenantIds) : undefined,
+        )
+        .for('update');
+      let webhookSecrets = 0;
+      for (const endpoint of endpoints) {
+        webhookSecrets += endpoint.previous ? 2 : 1;
+        const secret = rewrite(endpoint.secret);
+        const previous = endpoint.previous ? rewrite(endpoint.previous) : null;
+        if ((secret || previous) && options.commit)
+          await tx
+            .update(webhookEndpoints)
+            .set({
+              ...(secret ? { secret } : {}),
+              ...(previous ? { previousSecret: previous } : {}),
+            })
+            .where(eq(webhookEndpoints.id, endpoint.id));
+      }
+      return { total: rows.length + webhookSecrets, reencrypted, byKey, webhookSecrets };
     },
   );
 }

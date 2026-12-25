@@ -99,6 +99,29 @@ async function grantFeature(ownerEmail: string, feature: string, reason: string)
   }
 }
 
+// Webhooks are coming soon, so no plan has them yet: the feature and its limit, as exceptions.
+async function grantWebhooks(ownerEmail: string): Promise<void> {
+  await grantFeature(ownerEmail, 'WEBHOOKS', 'e2e webhooks');
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`SET LOCAL app.rls_system = 'on'`);
+    await client.query(`SET LOCAL ROLE comprobify_system`);
+    await client.query(
+      `INSERT INTO tenant_feature_overrides
+         (tenant_id, feature_key, feature_kind, effect, limit_value, reason, created_by)
+       SELECT m.tenant_id, 'WEBHOOK_ENDPOINTS_MAX', 'LIMIT', 'LIMIT', 5, 'e2e webhooks', u.id
+       FROM memberships m JOIN users u ON u.id = m.user_id
+       WHERE u.email = $1 AND m.role = 'OWNER'`,
+      [ownerEmail],
+    );
+    await client.query('COMMIT');
+  } finally {
+    await client.end();
+  }
+}
+
 // The operator script's job, done directly: the flag is never set from the app.
 async function setSuperAdmin(userEmail: string): Promise<void> {
   const client = new Client({ connectionString: process.env.DATABASE_URL });
@@ -2011,6 +2034,71 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await viewer.goto('/es/dashboard');
     await expect(viewer).toHaveURL(/\/es\/onboarding$/);
     await guest.close();
+  });
+
+  test('adds a webhook, sends it a test, switches it off and removes it (PRD 5.14, ADR-069)', async ({
+    page,
+  }) => {
+    test.setTimeout(90_000);
+    await grantWebhooks(email);
+    await signIn(page, email, newPassword);
+    await page
+      .getByRole('navigation', { name: 'Navegación principal' })
+      .last()
+      .getByRole('link', { name: 'Integraciones' })
+      .click();
+    await expect(page.getByRole('heading', { name: 'Webhooks' })).toBeVisible();
+    await expect(page.getByText('Todavía no hay webhooks')).toBeVisible();
+    await look(page, 'integrations');
+
+    await page.getByRole('button', { name: 'Nuevo webhook' }).click();
+    const form = page.getByRole('dialog', { name: 'Nuevo webhook' });
+    await form.getByLabel(/Dirección/).fill('http://hooks.example.com/comprobify');
+    await form.getByLabel(/Descripción/).fill('ERP Bodega');
+    await form.getByRole('checkbox', { name: /Lote de facturación terminado/ }).uncheck();
+    // The browser lets http through; core refuses it and says why.
+    await form.getByRole('button', { name: 'Crear webhook' }).click();
+    await expect(form.getByRole('alert')).toHaveText('La dirección debe empezar con https://.');
+    await form.getByLabel(/Dirección/).fill('https://hooks.example.com/comprobify');
+    await form.getByRole('button', { name: 'Crear webhook' }).click();
+    const created = page.getByRole('dialog', { name: 'Webhook creado' });
+    await expect(created.getByLabel('Secreto de firma')).toHaveValue(/^whsec_/);
+    await created.getByRole('button', { name: 'Ya lo guardé' }).click();
+
+    const list = page.getByRole('table', { name: 'Webhooks' });
+    await expect(list.getByRole('row', { name: /ERP Bodega/ })).toContainText('Activo');
+    await list.getByRole('link', { name: 'ERP Bodega', exact: true }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toContainText('ERP Bodega');
+
+    // No worker runs here, so the test stays on its way.
+    await page.getByRole('button', { name: 'Enviar prueba' }).click();
+    const deliveries = page.getByRole('table', { name: 'Envíos' });
+    await expect(deliveries.getByRole('row', { name: /Evento de prueba/ })).toContainText(
+      'Enviando',
+    );
+    await look(page, 'webhook');
+
+    await page.getByRole('button', { name: 'Desactivar' }).click();
+    await page
+      .getByRole('dialog', { name: '¿Desactivar este webhook?' })
+      .getByRole('button', { name: 'Desactivar' })
+      .click();
+    await expect(page.getByText('Webhook desactivado.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Enviar prueba' })).toBeDisabled();
+    // Switched off, its pending delivery is dropped when the worker reaches it, never sent.
+    await page.getByRole('button', { name: 'Eliminar' }).click();
+    await page
+      .getByRole('dialog', { name: '¿Eliminar este webhook?' })
+      .getByRole('button', { name: 'Eliminar' })
+      .click();
+    await expect(page).toHaveURL(/\/es\/integrations$/);
+    await expect(page.getByText('Todavía no hay webhooks')).toBeVisible();
+
+    await page.goto('/es/audit');
+    const log = page.getByRole('table', { name: 'Actividad' });
+    await expect(log).toContainText('creó el webhook');
+    await expect(log).toContainText('desactivó el webhook');
+    await expect(log).toContainText('eliminó el webhook');
   });
 
   test('takes the company live and records it in the activity log (FR-ONB-5, FR-NOT-4)', async ({
