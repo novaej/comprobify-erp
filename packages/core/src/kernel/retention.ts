@@ -19,4 +19,6 @@ export const RETENTION = {
   apiIdempotencyHours: 24,
   // The webhook delivery log: events, their deliveries and each try (ADR-069).
   webhookDays: 30,
+  // An assistant's previews and their confirmations, with the input they held (ADR-074).
+  assistantConfirmationDays: 30,
 } as const;

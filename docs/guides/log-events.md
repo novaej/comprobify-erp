@@ -37,6 +37,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `jobs.reindexed` | `info` | The migrate step rebuilt a bloated pg-boss index. |
 | `jobs.reindex_failed` | `warn` | A pg-boss index could not be rebuilt; the next deploy tries again. |
 | `api.request` | `info`, `error` | A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side. |
+| `mcp.call` | `info`, `error` | An assistant's tool call: the tool as `operation`, its outcome, duration, company and user, never its arguments or result; `error` with the cause when it failed on our side. |
 | `webhook.delivery` | `info`, `warn` | Each try to send an event to a company’s endpoint: how it ended, the HTTP status, duration, host and company, never the path, query or body; `warn` when it failed. |
 | `webhooks.disabled` | `warn` | The worker started with `WEBHOOKS_DISABLED`: nothing is sent, and deliveries wait in the queue. |
 | `webhook.endpoint_disabled` | `warn` | An endpoint switched off after three days of failed deliveries; its company is told. |
@@ -68,6 +69,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `retention.api_usage_pruned` | `info` | At 03:30, when it deleted API keys’ daily request counts past their retention. |
 | `retention.api_idempotency_pruned` | `info` | At 03:30, when it deleted the API’s stored answers past their 24 hours. |
 | `retention.webhooks_pruned` | `info` | At 03:30, when it deleted webhook events, their deliveries and tries past their 30 days. |
+| `retention.assistant_confirmations_pruned` | `info` | At 03:30, when it deleted assistants' previews and confirmations past their 30 days. |
 | `bulk.item_failed` | `info` | One invoice of a batch was refused, with the reason’s code. |
 | `bulk.batch_completed` | `info` | A batch finished every item. |
 | `bulk.items_requeued` | `warn` | Batch items that lost their job were queued again. |

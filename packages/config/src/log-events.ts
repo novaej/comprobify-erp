@@ -60,6 +60,11 @@ export const LOG_EVENTS = {
     levels: ['info', 'error'],
     when: 'A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side.',
   },
+  // The MCP server (ADR-070, ADR-074)
+  'mcp.call': {
+    levels: ['info', 'error'],
+    when: "An assistant's tool call: the tool as `operation`, its outcome, duration, company and user, never its arguments or result; `error` with the cause when it failed on our side.",
+  },
 
   // Outbound webhooks (ADR-069)
   'webhook.delivery': {
@@ -178,6 +183,10 @@ export const LOG_EVENTS = {
   'retention.webhooks_pruned': {
     levels: ['info'],
     when: 'At 03:30, when it deleted webhook events, their deliveries and tries past their 30 days.',
+  },
+  'retention.assistant_confirmations_pruned': {
+    levels: ['info'],
+    when: "At 03:30, when it deleted assistants' previews and confirmations past their 30 days.",
   },
   'bulk.item_failed': {
     levels: ['info'],

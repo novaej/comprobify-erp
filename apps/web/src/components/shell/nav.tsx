@@ -200,8 +200,8 @@ const NAV_ITEMS: NavItem[] = [
     labelKey: 'integrations',
     group: 'manage',
     // Keys and webhooks come in the same module (ADR-068, ADR-069).
-    permission: ['api_keys.manage', 'webhooks.manage'],
-    feature: ['API_KEYS', 'WEBHOOKS'],
+    permission: ['api_keys.manage', 'webhooks.manage', 'assistants.manage'],
+    feature: ['API_KEYS', 'WEBHOOKS', 'MCP_READ'],
   },
   {
     href: '/plan',

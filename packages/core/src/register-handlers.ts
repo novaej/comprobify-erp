@@ -18,6 +18,7 @@ import { loadCopy, pruneEmailLog, sendEmailHandler, type EmailProvider } from '.
 import { pruneApiIdempotency } from './api';
 import { pruneApiUsage } from './tenancy';
 import { deliverWebhook, pruneWebhooks, type WebhookClient } from './webhooks';
+import { pruneAssistantConfirmations } from './assistants';
 import { createRateLimiter, pruneIdentityTables } from './identity';
 import { verifyStockLevels } from './inventory';
 import { heartbeatHandler, type Jobs } from './jobs';
@@ -93,6 +94,7 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     await pruneApiUsage({ db: deps.db, clock, logger });
     await pruneApiIdempotency({ db: deps.db, clock, logger });
     await pruneWebhooks({ db: deps.db, clock, logger });
+    await pruneAssistantConfirmations({ db: deps.db, clock, logger });
   });
   if (deps.webhooks.disabled)
     logger.warn('Webhooks are disabled: deliveries wait in the queue', {
@@ -116,7 +118,7 @@ export async function registerHandlers(jobs: Jobs, deps: HandlerDeps): Promise<v
     const now = () => clock.now();
     const pruned = await pruneIdentityTables(identityDb, createRateLimiter(identityDb, now), now());
     logger.info(
-      `Pruned ${pruned.sessions} sessions, ${pruned.verifications} tokens, ${pruned.rateLimitHits} rate-limit hits`,
+      `Pruned ${pruned.sessions} sessions, ${pruned.verifications} tokens, ${pruned.oauth} assistant tokens, ${pruned.rateLimitHits} rate-limit hits`,
       { event: 'identity.pruned', jobId: job.id },
     );
   });

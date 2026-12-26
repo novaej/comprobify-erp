@@ -39,6 +39,8 @@ export const PERMISSIONS = [
   'api_keys.manage',
   // Where the company's webhooks go, and their secrets (ADR-069).
   'webhooks.manage',
+  // Every member's AI assistants connected to the company, and revoking them (ADR-070).
+  'assistants.manage',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

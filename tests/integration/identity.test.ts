@@ -383,7 +383,7 @@ describe('identity', () => {
     expect(pruned.rateLimitHits).toBeGreaterThanOrEqual(1);
   });
 
-  it('gives the app role DELETE only on the credential tables (ADR-009)', async () => {
+  it('gives the app role DELETE only on the credential tables (ADR-009, ADR-074)', async () => {
     const rows = await db.withSystem('privilege check', async (tx) => {
       const { rows } = await tx.executeSql<{ table_name: string }>(
         `SELECT table_name FROM information_schema.table_privileges
@@ -392,6 +392,19 @@ describe('identity', () => {
       );
       return rows.map((row) => row.table_name);
     });
-    expect(rows).toEqual(['rate_limit_hits', 'sessions', 'two_factors', 'verifications']);
+    expect(rows).toEqual([
+      'jwks',
+      'oauth_access_tokens',
+      'oauth_client_assertions',
+      'oauth_client_resources',
+      'oauth_clients',
+      'oauth_consents',
+      'oauth_refresh_tokens',
+      'oauth_resources',
+      'rate_limit_hits',
+      'sessions',
+      'two_factors',
+      'verifications',
+    ]);
   });
 });

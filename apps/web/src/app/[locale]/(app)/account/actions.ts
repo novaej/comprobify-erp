@@ -1,10 +1,12 @@
 'use server';
 
+import { revokeMyAssistantGrant, systemClock } from '@comprobify/core';
 import { revalidatePath } from 'next/cache';
 import QRCode from 'qrcode';
 import { toActionState, type ActionState } from '@/server/actions';
 import { requestMeta } from '@/server/request';
 import { getRuntime } from '@/server/runtime';
+import { getSession } from '@/server/session';
 
 export type SetupState = ActionState & {
   setup?: { qrDataUrl: string; secret: string; backupCodes: string[] };
@@ -67,5 +69,20 @@ export async function changeNameAction(_: ActionState, form: FormData): Promise<
   const meta = await requestMeta();
   const state = await toActionState(() => identity.changeName({ name: text(form, 'name') }, meta));
   if (state.done) revalidatePath(`/${text(form, 'locale') === 'en' ? 'en' : 'es'}`, 'layout');
+  return state;
+}
+
+// Asistentes conectados: one of the user's own grants (ADR-074).
+export async function revokeMyAssistantAction(
+  _: ActionState,
+  form: FormData,
+): Promise<ActionState> {
+  const session = await getSession();
+  if (session.status !== 'active') return { error: 'SESSION_EXPIRED' };
+  const { db } = await getRuntime();
+  const state = await toActionState(() =>
+    revokeMyAssistantGrant(db, session.user.id, { id: text(form, 'id') }, systemClock),
+  );
+  if (state.done) refresh(form);
   return state;
 }

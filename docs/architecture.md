@@ -78,9 +78,26 @@ worker               → deliverWebhook: lock, sign, send outside the transactio
 
 `WEBHOOKS_DISABLED` leaves the queue unworked, for a restored copy of real data. The secrets are encrypted with the certificate key and re-encrypted with it on rotation.
 
+## The MCP server
+
+AI assistants (Claude, ChatGPT and others) work with Comprobify as a person who authorized them, on one company (ADR-070, ADR-074).
+
+```
+assistant → /api/auth/oauth2/* (Better Auth, an allow-list) → /oauth/company → /oauth/consent → token
+assistant → /mcp → requireMcpAuth → the grant, the actor, the limit → a server for this request → core
+```
+
+1. **Authorization.** The app is the OAuth server: Better Auth's `mcp()`, `jwt` and `cimd` plugins (`identity/oauth.ts`).
+   - After our own sign-in, the user picks a company whose plan has `MCP_READ`, stored on the session as `oauth_tenant_id`, then consents to read, or to read and operate.
+   - The grant is Better Auth's consent, with the company as its reference. The access token is a JWT bound to the MCP server's address, carrying the company as `tid`.
+2. **Each call.** `assistants/mcp.ts` verifies the token and finds the grant, which must still stand. It resolves the user in that company with their permissions now, checks `MCP_READ` and the API's rate limit per grant, and builds an MCP server (SDK v2) for that one request.
+3. **The read tools** call the public API's and the screens' functions. **The writes** are previews that store their input in `assistant_confirmations`; `confirm_action` runs it once, within 10 minutes, as the same user through the same assistant (`assistants/actions.ts`).
+
+Grants are listed and revoked in the account (**Asistentes conectados**) and, for owners and admins, on **Integraciones** (`assistants/grants.ts`). The activity log names the assistant (`actor_assistant`). Each tool call is one `mcp.call` line.
+
 ## Identity
 
-Better Auth handles credentials, database sessions and tokens (ADR-009); its tables are global, with no `tenant_id`. Pages call server actions, which call `packages/core/src/identity`; no Better Auth HTTP route is mounted. Our code adds the rate limits, the verification page that consumes its token only on `POST`, and the idle timeout: `last_activity_at` moves only when the browser reports real input, and reading a session never extends it. Emails go through the `email.send` job. The text of each email is a versioned row in `email_templates` the super admin edits (ADR-037); the worker reads the latest published version in the recipient's language, falling back to Spanish and then the copy in code. Only the worker builds an email provider (lint-enforced), so redirects and test banners apply to every send.
+Better Auth handles credentials, database sessions and tokens (ADR-009); its tables are global, with no `tenant_id`. Pages call server actions, which call `packages/core/src/identity`. The only Better Auth routes over HTTP are the OAuth server's, an allow-list at `/api/auth/*` (ADR-074). Our code adds the rate limits, the verification page that consumes its token only on `POST`, and the idle timeout: `last_activity_at` moves only when the browser reports real input, and reading a session never extends it. Emails go through the `email.send` job. The text of each email is a versioned row in `email_templates` the super admin edits (ADR-037); the worker reads the latest published version in the recipient's language, falling back to Spanish and then the copy in code. Only the worker builds an email provider (lint-enforced), so redirects and test banners apply to every send.
 
 ## Tenancy and RLS
 

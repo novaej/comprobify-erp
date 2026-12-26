@@ -18,6 +18,7 @@ export {
   newUserInput,
   pruneIdentityTables,
   setActiveTenant,
+  setOAuthTenant,
   emailInput,
   resetPasswordInput,
   signInInput,
@@ -27,3 +28,15 @@ export {
 } from './service';
 export type { Identity, IdentityOptions, RequestMeta, SessionState, SessionUser } from './service';
 export { assertSuperAdmin, resolvePlatformActor, setSuperAdmin } from './platform-actor';
+export {
+  ACCESS_TOKEN_SECONDS,
+  ASSISTANT_SCOPES,
+  authorizeAgainPath,
+  authServerMetadata,
+  mcpResource,
+  OAUTH_PAGES,
+  REFRESH_TOKEN_SECONDS,
+  TENANT_CLAIM,
+  verifySignedOAuthQuery,
+} from './oauth';
+export type { AssistantScope } from './oauth';

@@ -56,6 +56,9 @@ export const ACCOUNT_AUDIT_ACTIONS = [
   'webhook_endpoint.enabled',
   'webhook_endpoint.disabled',
   'webhook_endpoint.removed',
+  // ADR-070: a member lets an AI assistant act as them on the company, and stops it.
+  'assistant.authorized',
+  'assistant.revoked',
   // The super admin's changes to what a company has (ADR-011).
   'subscription.plan_changed',
   'subscription.billing_changed',
@@ -148,6 +151,8 @@ export const auditEvents = pgTable(
     actorUserId: uuid('actor_user_id').references(() => users.id),
     // The key that acted through the API (ADR-068); never with a person.
     actorApiKeyId: uuid('actor_api_key_id').references(() => apiKeys.id),
+    // The AI assistant a person acted through (ADR-074), by the name it had then; with the person.
+    actorAssistant: text('actor_assistant'),
     action: text('action', { enum: AUDIT_ACTIONS }).notNull(),
     // What it was done to, when that is a user (a member) or another row.
     subjectUserId: uuid('subject_user_id').references(() => users.id),

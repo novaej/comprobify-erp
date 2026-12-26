@@ -18,3 +18,4 @@ export * from './sales';
 export * from './sri';
 export * from './tenancy';
 export * from './webhooks';
+export * from './assistants';

@@ -51,6 +51,8 @@ export type SessionState =
       expiresAt: Date;
       // Set by the organization switcher; null until one is chosen (ADR-010).
       activeTenantId: string | null;
+      // The company chosen while authorising an assistant (ADR-074).
+      oauthTenantId: string | null;
     }
   | { status: 'idle' }
   | { status: 'none' };
@@ -345,6 +347,8 @@ export function createIdentity({
         expiresAt: new Date(found.session.expiresAt),
         activeTenantId:
           typeof found.session.activeTenantId === 'string' ? found.session.activeTenantId : null,
+        oauthTenantId:
+          typeof found.session.oauthTenantId === 'string' ? found.session.oauthTenantId : null,
         user: {
           id,
           name,
@@ -467,13 +471,27 @@ export async function setActiveTenant(
     .where(and(eq(sessions.id, input.sessionId), eq(sessions.userId, input.userId)));
 }
 
+// Called by assistants after it checked the membership and the plan: the company the OAuth flow
+// under way is for (ADR-074). The active company is left as it is.
+export async function setOAuthTenant(
+  db: IdentityDb,
+  input: { sessionId: string; userId: string; tenantId: string },
+): Promise<void> {
+  const { sessions } = schema;
+  await db
+    .update(sessions)
+    .set({ oauthTenantId: input.tenantId })
+    .where(and(eq(sessions.id, input.sessionId), eq(sessions.userId, input.userId)));
+}
+
 // Daily, from the identity.prune job: expired sessions and tokens, old rate-limit hits.
 export async function pruneIdentityTables(
   db: IdentityDb,
   rateLimiter: RateLimiter,
   now: Date,
-): Promise<{ rateLimitHits: number; sessions: number; verifications: number }> {
-  const { sessions, verifications } = schema;
+): Promise<{ rateLimitHits: number; sessions: number; verifications: number; oauth: number }> {
+  const { sessions, verifications, oauthAccessTokens, oauthRefreshTokens, oauthClientAssertions } =
+    schema;
   const dayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
   const expiredSessions = await db
     .delete(sessions)
@@ -483,9 +501,26 @@ export async function pruneIdentityTables(
     .delete(verifications)
     .where(lt(verifications.expiresAt, dayAgo))
     .returning({ id: verifications.id });
+  // Assistants' tokens past their end (ADR-074); a rotated refresh token is kept until then, so
+  // a replay of it is still recognised. Access tokens first: they point at their refresh token.
+  const oauth = [
+    ...(await db
+      .delete(oauthAccessTokens)
+      .where(lt(oauthAccessTokens.expiresAt, dayAgo))
+      .returning({ id: oauthAccessTokens.id })),
+    ...(await db
+      .delete(oauthRefreshTokens)
+      .where(lt(oauthRefreshTokens.expiresAt, dayAgo))
+      .returning({ id: oauthRefreshTokens.id })),
+    ...(await db
+      .delete(oauthClientAssertions)
+      .where(lt(oauthClientAssertions.expiresAt, dayAgo))
+      .returning({ id: oauthClientAssertions.id })),
+  ];
   return {
     rateLimitHits: await rateLimiter.prune(dayAgo),
     sessions: expiredSessions.length,
     verifications: expiredTokens.length,
+    oauth: oauth.length,
   };
 }

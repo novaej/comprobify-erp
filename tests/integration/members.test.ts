@@ -37,7 +37,7 @@ describe('members', () => {
   let ownerCtx: ActorContext;
   const deps = () => ({
     jobs,
-    appUrl: 'http://app.test',
+    appUrl: 'https://app.test',
     rateLimiter: createRateLimiter(db.identity, () => clock.now()),
   });
 
@@ -88,7 +88,7 @@ describe('members', () => {
     auth = createAuth({
       db: db.identity,
       secret: 'integration-test-secret-integration-test-secret',
-      appUrl: 'http://app.test',
+      appUrl: 'https://app.test',
       emails: { verification: () => Promise.resolve(), passwordReset: () => Promise.resolve() },
     });
     owner = (await newUser()).id;

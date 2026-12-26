@@ -16,7 +16,11 @@ export type RateDecision = {
 };
 
 // Behind an interface so a second web instance can count in Redis instead (PRD 9.2).
-export type ApiRateLimiter = { take: (ctx: ActorContext) => Promise<RateDecision> };
+// `subject` is what is limited besides the company: the key by default, or an assistant's grant
+// on the MCP server (ADR-074).
+export type ApiRateLimiter = {
+  take: (ctx: ActorContext, subject?: string) => Promise<RateDecision>;
+};
 
 export function apiRateLimit(ctx: ActorContext): number | null {
   const limits = ctx.entitlements.limits;
@@ -27,13 +31,13 @@ export function apiRateLimit(ctx: ActorContext): number | null {
 // rewritten in place, so it never grows. A refused request counts too.
 export function postgresRateLimiter(db: Database): ApiRateLimiter {
   return {
-    async take(ctx) {
+    async take(ctx, subject) {
       const limit = apiRateLimit(ctx);
       const now = ctx.clock.now().getTime();
       const start = now - (now % WINDOW_MS);
       const resetSeconds = Math.ceil((start + WINDOW_MS - now) / 1000);
       if (limit === null) return { allowed: true, limit, remaining: 0, resetSeconds };
-      const subjects = [ctx.tenantId, ctx.apiKeyId ?? ctx.tenantId];
+      const subjects = [ctx.tenantId, subject ?? ctx.apiKeyId ?? ctx.tenantId];
       const { rows } = await db.withTenant({ tenantId: ctx.tenantId }, (tx) =>
         tx.executeSql<{ count: number }>(
           `INSERT INTO api_rate_windows (tenant_id, subject, window_start, count)

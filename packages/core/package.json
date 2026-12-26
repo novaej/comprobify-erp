@@ -24,8 +24,13 @@
     "xml-crypto": "6.4.0"
   },
   "dependencies": {
+    "@better-auth/cimd": "1.7.30",
+    "@better-auth/mcp": "1.7.30",
+    "@better-auth/oauth-provider": "1.7.30",
+    "@better-auth/utils": "0.5.2",
     "@comprobify/config": "workspace:*",
     "@comprobify/db": "workspace:*",
+    "@modelcontextprotocol/server": "2.6.0",
     "@xmldom/xmldom": "0.8.15",
     "bcryptjs": "3.0.3",
     "better-auth": "1.7.30",

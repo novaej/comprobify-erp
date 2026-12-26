@@ -93,7 +93,7 @@ If `main` already holds unreleased work, fix the release in production on a rele
 4. **Tag and release**: `git tag vX.Y.(Z+1) origin/release/X.Y && git push origin vX.Y.(Z+1)`, then publish a Release from that tag. It deploys like any other; with staging off, the image is built from the tag.
 5. **Bring it into `main`** with a PR from a branch off `main` that merges `origin/release/X.Y`: `main`'s `[Unreleased]` stays on top with the new `[X.Y.(Z+1)]` section below it, and `package.json` takes `X.Y.(Z+1)`. The next release from `main` takes the next version after the hotfix.
 
-A second hotfix on the same release reuses the branch; it starts at step 2.
+A second hotfix on the same release reuses the branch; it starts at step 2. Keep `release/X.Y` until the next minor release from `main`; after that it is no longer used, and it stays: the `release/**` ruleset blocks deleting it, and switching the ruleset off to tidy up isn't worth it. A release branch is made only when a hotfix needs one.
 
 A manual run of Release to production must start from the tag (`--ref`): the `production` Environment accepts only `v*` tags, so a run started from `main` is refused.
 

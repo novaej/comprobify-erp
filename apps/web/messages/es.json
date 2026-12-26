@@ -462,6 +462,7 @@
     "empty": "Todavía no hay actividad.",
     "system": "El sistema",
     "apiKey": "La clave «{name}» (creada por {creator})",
+    "viaAssistant": "{name}, mediante {assistant},",
     "allPoints": "todos los puntos",
     "on": "activada",
     "off": "desactivada",
@@ -596,6 +597,10 @@
         "enabled": "activó el webhook",
         "disabled": "desactivó el webhook",
         "removed": "eliminó el webhook"
+      },
+      "assistant": {
+        "authorized": "autorizó al asistente",
+        "revoked": "desconectó al asistente"
       }
     },
     "complimentary": "cortesía",
@@ -1241,7 +1246,9 @@
     "emails": "Correos enviados",
     "email": "Correo",
     "integrations": "Integraciones",
-    "webhook": "Webhook"
+    "webhook": "Webhook",
+    "assistantCompany": "Conectar un asistente",
+    "assistantConsent": "Autorizar un asistente"
   },
   "adminNav": {
     "title": "Administración",
@@ -4569,5 +4576,82 @@
     "WEBHOOK_DELIVERY_NOT_FOUND": "Ese envío ya no existe.",
     "WEBHOOK_DELIVERY_PENDING": "Ese envío todavía se está intentando.",
     "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo."
+  },
+  "assistantAuth": {
+    "company": {
+      "title": "Conectar {assistant}",
+      "body": "{assistant} quiere trabajar con Comprobify por ti. Elige la empresa con la que trabajará: podrá ver y hacer en ella lo que tú puedes, nada más.",
+      "company": "Empresa",
+      "test": "{name} · Ambiente de pruebas",
+      "none": "Ninguna de tus empresas tiene Asistentes IA en su plan. El dueño de la empresa puede agregarlo en Plan y pagos.",
+      "continue": "Continuar",
+      "continuing": "Continuando…"
+    },
+    "consent": {
+      "title": "Autorizar a {assistant}",
+      "body": "{assistant} actuará como tú en {company}, con tus permisos.",
+      "site": "Sitio del asistente: {site}",
+      "revoke": "Puedes desconectarlo cuando quieras en Asistentes conectados, en tu cuenta.",
+      "test": "Es el ambiente de pruebas de la empresa: lo que haga el asistente no tiene validez tributaria.",
+      "level": "Qué podrá hacer",
+      "levels": {
+        "read": "Consultar",
+        "write": "Consultar y realizar operaciones"
+      },
+      "levelHints": {
+        "read": "Ver comprobantes, clientes, productos, cifras, cuentas por cobrar y stock.",
+        "write": "Además emitir, anular, registrar cobros y ajustar stock. Cada operación te muestra antes lo que hará y espera que la confirmes."
+      },
+      "writeUnavailable": "Ver comprobantes, clientes, productos, cifras, cuentas por cobrar y stock. El plan de la empresa permite solo consultar.",
+      "authorize": "Autorizar",
+      "authorizing": "Autorizando…",
+      "cancel": "Cancelar"
+    },
+    "expired": {
+      "title": "El enlace ya no sirve",
+      "body": "Esta autorización venció o no es válida. Vuelve a conectar Comprobify desde tu asistente."
+    },
+    "errors": {
+      "FEATURE_NOT_ENABLED": "El plan de esta empresa no incluye Asistentes IA.",
+      "NOT_A_MEMBER": "Ya no eres miembro de esta empresa.",
+      "ASSISTANT_NOT_FOUND": "Este asistente ya no está registrado. Vuelve a conectar desde tu asistente.",
+      "SESSION_EXPIRED": "Tu sesión terminó. Vuelve a conectar desde tu asistente.",
+      "UNKNOWN": "No se pudo completar. Vuelve a intentarlo desde tu asistente."
+    }
+  },
+  "assistants": {
+    "mineTitle": "Asistentes conectados",
+    "mineDescription": "Los asistentes de IA (Claude, ChatGPT y otros) que autorizaste a trabajar como tú. Cada uno, en una empresa. Desconectarlo lo detiene en su siguiente pedido.",
+    "companyTitle": "Asistentes de IA",
+    "companyDescription": "Los asistentes que los miembros conectaron a esta empresa. Cada uno actúa como quien lo conectó, con sus permisos. Desconectarlo lo detiene en su siguiente pedido.",
+    "table": {
+      "assistant": "Asistente",
+      "company": "Empresa",
+      "member": "Conectado por",
+      "access": "Puede",
+      "granted": "Desde",
+      "actions": "Acciones"
+    },
+    "levels": {
+      "read": "Consultar",
+      "write": "Consultar y operar"
+    },
+    "test": "Ambiente de pruebas",
+    "formerCompany": "Una empresa de la que ya no eres miembro",
+    "empty": "Ningún asistente conectado",
+    "emptyHint": "Conecta Comprobify desde tu asistente de IA: te pedirá iniciar sesión aquí y elegir la empresa.",
+    "revoke": "Desconectar",
+    "revokeName": "Desconectar {name}",
+    "revokeDialog": {
+      "title": "¿Desconectar {name}?",
+      "description": "Deja de funcionar en su siguiente pedido. Para usarlo otra vez, hay que conectarlo de nuevo desde el asistente."
+    },
+    "revoked": "Asistente desconectado"
+  },
+  "assistantsError": {
+    "ASSISTANT_GRANT_NOT_FOUND": "Ese asistente ya estaba desconectado.",
+    "SESSION_EXPIRED": "Tu sesión terminó. Vuelve a iniciar sesión.",
+    "FORBIDDEN": "No tienes permiso para hacer esto.",
+    "UNKNOWN": "No se pudo desconectar. Vuelve a intentarlo."
   }
 }

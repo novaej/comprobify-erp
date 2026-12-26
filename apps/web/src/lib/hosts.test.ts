@@ -69,4 +69,17 @@ describe('the API host', () => {
     expect(isApiPath('/v1/openapi.json')).toBe(true);
     expect(isApiPath('/es/v1')).toBe(false);
   });
+
+  // ADR-074: the MCP server and its RFC 9728 metadata; the OAuth server stays on the app host.
+  it('takes the MCP server and its resource metadata, not the authorization server', () => {
+    const on = (pathname: string) =>
+      apiHostRefuses({ host: 'api.comprobify.com', pathname }, apiUrl);
+    expect(on('/mcp')).toBe(false);
+    expect(on('/.well-known/oauth-protected-resource/mcp')).toBe(false);
+    expect(on('/.well-known/oauth-authorization-server/api/auth')).toBe(true);
+    expect(on('/api/auth/oauth2/token')).toBe(true);
+    expect(
+      apiHostRefuses({ host: 'app.comprobify.com', pathname: '/api/auth/oauth2/token' }, apiUrl),
+    ).toBe(false);
+  });
 });

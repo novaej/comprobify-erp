@@ -17,6 +17,7 @@ import {
   type Auth,
   type EmailLocale,
   type Identity,
+  type RateLimiter,
   type IssueDeps,
   type Jobs,
   type SriClient,
@@ -43,6 +44,8 @@ export type Runtime = {
   jobs: Jobs;
   identity: Identity;
   auth: Auth;
+  // The same limiter identity uses, for the OAuth routes the web mounts (ADR-074).
+  rateLimiter: RateLimiter;
   keyCipher: KeyCipher;
   // What createInvoice and correctInvoice need from config (FR-DOC-2, FR-DOC-9).
   issueDeps: IssueDeps;
@@ -116,6 +119,7 @@ async function start(): Promise<Runtime> {
     db: db.identity,
     secret: env.AUTH_SECRET,
     appUrl: env.APP_URL,
+    apiUrl: env.API_URL ?? null,
     emails: {
       verification: (to, locale, token) =>
         sendLink(to, locale, 'verifyEmail', link(locale, 'verify-email', token)),
@@ -125,10 +129,11 @@ async function start(): Promise<Runtime> {
     // Sets cookies from server actions; must stay last.
     plugins: [nextCookies()],
   });
+  const rateLimiter = createRateLimiter(db.identity, () => systemClock.now(), logger);
   const identity = createIdentity({
     auth,
     db: db.identity,
-    rateLimiter: createRateLimiter(db.identity, () => systemClock.now(), logger),
+    rateLimiter,
     clock: systemClock,
     idleMinutesFor: (tenantId) => sessionIdleMinutes(db, tenantId),
     signUpOpen: env.SIGN_UP_OPEN ?? true,
@@ -143,6 +148,7 @@ async function start(): Promise<Runtime> {
     jobs,
     identity,
     auth,
+    rateLimiter,
     keyCipher,
     // ADR-014. The web's mock never sent anything, so it reads unknown keys as voided.
     sri: env.SRI_MOCK_MODE

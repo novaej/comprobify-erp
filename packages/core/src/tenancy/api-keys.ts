@@ -12,6 +12,7 @@ import {
   schema,
   sql,
   type Database,
+  type Tx,
 } from '@comprobify/db';
 import { z } from 'zod';
 import { recordAudit } from '../audit';
@@ -327,11 +328,43 @@ export type ApiKeySummary = {
   issuePoints: { id: string; code: string; branchName: string; documentTypes: string[] }[];
 };
 
+// The active issue points the actor may use (a key's, or a member's restriction), with the
+// document types each issues.
+function pointsFor(ctx: ActorContext, tx: Tx['db']): Promise<ApiKeySummary['issuePoints']> {
+  const { branches, issuePoints } = schema;
+  return tx
+    .select({
+      id: issuePoints.id,
+      code: sql<string>`${branches.code} || '-' || ${issuePoints.code}`,
+      branchName: branches.name,
+      documentTypes: sql<string[]>`array(
+        SELECT t.document_type FROM ${schema.issuePointDocumentTypes} t
+        WHERE t.issue_point_id = ${issuePoints.id} AND t.active ORDER BY t.document_type)`,
+    })
+    .from(issuePoints)
+    .innerJoin(branches, eq(branches.id, issuePoints.branchId))
+    .where(
+      and(
+        eq(issuePoints.active, true),
+        ctx.issuePointIds ? inArray(issuePoints.id, [...ctx.issuePointIds]) : undefined,
+      ),
+    )
+    .orderBy(branches.code, issuePoints.code);
+}
+
+// The same for any actor, a person through an assistant included (ADR-074).
+export async function usableIssuePoints(
+  ctx: ActorContext,
+  db: Database,
+): Promise<ApiKeySummary['issuePoints']> {
+  return db.withTenant({ tenantId: ctx.tenantId }, ({ db: tx }) => pointsFor(ctx, tx));
+}
+
 // Who a request is, for the API's /v1/me: the company, the key and where it may issue.
 export async function apiKeySummary(ctx: ActorContext, db: Database): Promise<ApiKeySummary> {
   if (!ctx.apiKeyId) throw new DomainError('FORBIDDEN', 'Only an API key has a key to describe');
   const keyId = ctx.apiKeyId;
-  const { apiKeys, tenants, branches, issuePoints } = schema;
+  const { apiKeys, tenants } = schema;
   return db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
     const [row] = await tx
       .select({
@@ -347,24 +380,7 @@ export async function apiKeySummary(ctx: ActorContext, db: Database): Promise<Ap
       .innerJoin(tenants, eq(tenants.id, apiKeys.tenantId))
       .where(eq(apiKeys.id, keyId));
     if (!row) throw new DomainError('NOT_FOUND', 'API key not found');
-    const points = await tx
-      .select({
-        id: issuePoints.id,
-        code: sql<string>`${branches.code} || '-' || ${issuePoints.code}`,
-        branchName: branches.name,
-        documentTypes: sql<string[]>`array(
-          SELECT t.document_type FROM ${schema.issuePointDocumentTypes} t
-          WHERE t.issue_point_id = ${issuePoints.id} AND t.active ORDER BY t.document_type)`,
-      })
-      .from(issuePoints)
-      .innerJoin(branches, eq(branches.id, issuePoints.branchId))
-      .where(
-        and(
-          eq(issuePoints.active, true),
-          ctx.issuePointIds ? inArray(issuePoints.id, [...ctx.issuePointIds]) : undefined,
-        ),
-      )
-      .orderBy(branches.code, issuePoints.code);
+    const points = await pointsFor(ctx, tx);
     return {
       company: {
         id: ctx.tenantId,

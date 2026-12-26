@@ -30,7 +30,8 @@ export function hostRedirect(
 // ADR-067: with API_URL set apart, its host answers only the API (and /health, for the proxy in
 // front), and no other host answers the API. A wrong host gets a 404, not a redirect: an API
 // client following one would send its key to a page.
-const API_PATH = /^\/(?:v1|mcp)(?:\/|$)/;
+// The MCP server's RFC 9728 metadata goes with it.
+const API_PATH = /^\/(?:v1|mcp|\.well-known\/oauth-protected-resource)(?:\/|$)/;
 
 export const isApiPath = (pathname: string) => API_PATH.test(pathname);
 

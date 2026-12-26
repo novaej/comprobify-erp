@@ -1,8 +1,13 @@
-import { chooseActiveOrganization, listOrganizations } from '@comprobify/core';
+import {
+  chooseActiveOrganization,
+  listMyAssistantGrants,
+  listOrganizations,
+} from '@comprobify/core';
 import { buttonVariants } from '@comprobify/ui/components/button';
 import { Building2 } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import type { ReactNode } from 'react';
+import { AssistantGrants } from '@/components/assistant-grants';
 import { Notice } from '@/components/auth-shell';
 import { EmptyState } from '@/components/empty-state';
 import { PageHeader } from '@/components/page-header';
@@ -13,6 +18,7 @@ import { ToneBadge } from '@/components/tone-badge';
 import { Link } from '@/i18n/navigation';
 import { getRuntime } from '@/server/runtime';
 import { requireSession } from '@/server/session';
+import { revokeMyAssistantAction } from './actions';
 import { NameSettings } from './name';
 import { Sessions } from './sessions';
 import { TwoFactorSettings } from './two-factor';
@@ -34,11 +40,19 @@ export default async function AccountPage({
   setRequestLocale(locale);
   const session = await requireSession(locale);
   const { db } = await getRuntime();
-  const organizations = await listOrganizations(db, session.user.id);
+  const [organizations, grants] = await Promise.all([
+    listOrganizations(db, session.user.id),
+    listMyAssistantGrants(db, session.user.id),
+  ]);
+  const day = new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es-EC', {
+    dateStyle: 'medium',
+    timeZone: 'America/Guayaquil',
+  });
   // The same rule as the shell, so both show the same active organization.
   const active = chooseActiveOrganization(organizations, session.activeTenantId);
   const t = await getTranslations('account');
   const tSecurity = await getTranslations('security');
+  const tAssistants = await getTranslations('assistants');
   const inShell =
     active !== null && !(active.entry.requireTwoFactor && !session.user.twoFactorEnabled);
 
@@ -105,6 +119,28 @@ export default async function AccountPage({
       <SectionCard title={t('sessionsTitle')} description={t('sessionsDescription')}>
         <Sessions />
       </SectionCard>
+      <section aria-labelledby="assistants-heading" className="space-y-3 pt-2">
+        <div>
+          <h2 id="assistants-heading" className="text-base font-semibold">
+            {tAssistants('mineTitle')}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">{tAssistants('mineDescription')}</p>
+        </div>
+        <AssistantGrants
+          labelledBy="assistants-heading"
+          whoLabel={tAssistants('table.company')}
+          revokeAction={revokeMyAssistantAction}
+          grants={grants.map((grant) => ({
+            id: grant.id,
+            assistant: grant.assistant,
+            who: grant.companyName ?? tAssistants('formerCompany'),
+            whoDetail: null,
+            test: grant.test,
+            write: grant.scopes.includes('mcp:write'),
+            grantedAt: grant.grantedAt ? day.format(grant.grantedAt) : '—',
+          }))}
+        />
+      </section>
     </div>
   );
 

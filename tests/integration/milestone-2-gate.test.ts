@@ -58,7 +58,7 @@ describe('Milestone 2 gate: a feature switched per company', () => {
       { email: `gate.${randomUUID()}@example.com`, role: 'SALES', locale: 'es' },
       {
         jobs,
-        appUrl: 'http://app.test',
+        appUrl: 'https://app.test',
         rateLimiter: createRateLimiter(db.identity, () => clock.now()),
       },
     );
