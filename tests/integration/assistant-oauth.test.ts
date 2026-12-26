@@ -1,4 +1,5 @@
 import {
+  authServerMetadata,
   findAssistantGrant,
   listCompanyAssistantGrants,
   listMyAssistantGrants,
@@ -72,6 +73,29 @@ describe('assistant OAuth', () => {
       }),
     );
     expect(refreshed.status).toBe(200);
+  });
+
+  it('advertises only what it serves, and refuses a token without a person', async () => {
+    const metadata = (await (
+      await authServerMetadata(f.auth)(
+        new Request(`${f.appUrl}/.well-known/oauth-authorization-server/api/auth`),
+      )
+    ).json()) as Record<string, unknown>;
+    expect(metadata.grant_types_supported).toEqual(['authorization_code', 'refresh_token']);
+    expect(metadata).not.toHaveProperty('introspection_endpoint');
+    expect(metadata).not.toHaveProperty('backchannel_logout_supported');
+
+    const registered = await f.call('/oauth2/register', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        client_name: 'Máquina',
+        redirect_uris: ['https://example.com/callback'],
+        grant_types: ['client_credentials'],
+        token_endpoint_auth_method: 'client_secret_post',
+      }),
+    });
+    expect(registered.status).toBeGreaterThanOrEqual(400);
   });
 
   it('refuses a company whose plan lacks the assistants', async () => {

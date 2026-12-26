@@ -46,6 +46,9 @@ export function oauthPlugins(resource: string) {
       scopes: SCOPES,
       accessTokenExpiresIn: ACCESS_TOKEN_SECONDS,
       refreshTokenExpiresIn: REFRESH_TOKEN_SECONDS,
+      // Every token is a person's grant: no client_credentials, which open registration would
+      // otherwise hand to anyone.
+      grantTypes: ['authorization_code', 'refresh_token'],
       // Assistants register themselves (RFC 7591), for those without a metadata document. Open
       // to anyone, as MCP expects, and limited per address in the web's handler.
       allowDynamicClientRegistration: true,
@@ -86,8 +89,26 @@ export function authorizeAgainPath(signedQuery: string): string {
   return `/api/auth/oauth2/authorize?${query.toString()}`;
 }
 
+// What the plugin advertises but the web doesn't serve: introspection isn't on its allow-list,
+// and no client is told about a sign-out.
+const UNSERVED = [
+  'introspection_endpoint',
+  'introspection_endpoint_auth_methods_supported',
+  'introspection_endpoint_auth_signing_alg_values_supported',
+  'backchannel_logout_supported',
+  'backchannel_logout_session_supported',
+];
+
 // RFC 8414: the authorization server's metadata, for the web's /.well-known route.
-export const authServerMetadata = (auth: Auth) => oauthProviderAuthServerMetadata(auth);
+export const authServerMetadata = (auth: Auth) => async (request: Request) => {
+  const response = await oauthProviderAuthServerMetadata(auth)(request);
+  if (!response.ok) return response;
+  const metadata = (await response.json()) as Record<string, unknown>;
+  for (const key of UNSERVED) delete metadata[key];
+  const headers = new Headers(response.headers);
+  headers.delete('content-length');
+  return new Response(JSON.stringify(metadata), { status: response.status, headers });
+};
 
 // The query the plugin signed when it sent the user to our page: checked before a page shows
 // anything from it (which assistant, which scopes).
