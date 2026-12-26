@@ -18,7 +18,7 @@
     "dev": "turbo run dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint .",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",
     "stack:down": "docker compose -f infra/compose.yaml down",
     "stack:up": "docker compose -f infra/compose.yaml up -d --build --wait",
     "super-admin": "pnpm --filter @comprobify/worker super-admin",
